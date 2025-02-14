@@ -1,0 +1,40 @@
+{
+    "path": {
+        "old": "/MASIVO/pnl/REANALISIS/@bbdd@/%Y/%m/",
+        "new": "/MASIVO/pnl/REANALISIS/IBERA_Land/@bbdd@/%Y/%m/"
+    },
+    "BBDD": {
+        "BDAUT": {
+            "namefile": "@var@_%Y%m%d%H",
+            "column_values": {
+                "pcp24h": "PACU7a7",
+                "Tx24h": "TMAXK",
+                "Tn24h": "TMINK"
+            }
+        },
+        "BNDC": {
+            "namefile": "@var@_%Y%m%d%H_bndc",
+            "column_values": {
+                "pcp24h": "PRECIP",
+                "Tx24h": "TMAX",
+                "Tn24h": "TMIN"
+            }
+        },
+        "SEMA": {
+            "namefile": "@var@_%Y%m%d%H",
+            "column_values": {
+                "pcp24h": "PACU7a7",
+                "Tx24h": "TMAXK",
+                "Tn24h": "TMINK"
+            }
+        },
+        "SIAR": {
+            "namefile": "@var@_%Y%m%d%H",
+            "column_values": {
+                "pcp24h": "PACU7a7",
+                "Tx24h": "TMAXK",
+                "Tn24h": "TMINK"
+            }
+        }
+    }
+}
