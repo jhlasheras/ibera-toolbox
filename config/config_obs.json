@@ -1,7 +1,9 @@
 {
     "path": {
         "old": "/MASIVO/pnl/REANALISIS/@bbdd@/%Y/%m/",
-        "new": "/MASIVO/pnl/REANALISIS/IBERA_Land/@bbdd@/%Y/%m/"
+        "new": "/MASIVO/pnl/REANALISIS/IBERA_Land/@bbdd@/%Y/%m/",
+        "nc": "/MASIVO/pnl/REANALISIS/IBERA_Land/summary/@bbdd@/",
+        "maps": "/MASIVO/pnl/REANALISIS/IBERA_Land/summary/@bbdd@/@region@/%Y/"
     },
     "BBDD": {
         "BDAUT": {
