@@ -8,7 +8,8 @@ INCH_TO_CM = 1. / 2.54
 
 
 def create_figure_and_axes(
-    fig_width=14.0, fig_height=14.0, ncols=1, nrows=1, title=None, projection=None, extent=None
+    fig_width=14.0, fig_height=14.0, ncols=1, nrows=1, title=None,
+    xlabel=None, ylabel=None, projection=None, extent=None
 ):
     """
     Create a Matplotlib figure and axes with optional Cartopy projection.
@@ -63,6 +64,8 @@ def create_figure_and_axes(
                 show_bot_labs = row == (nrows - 1)
                 axes[row][col] = format_axis(
                     axes[row][col],
+                    xlabel=xlabel,
+                    ylabel=ylabel,
                     extent=extent,
                     left_label=show_left_labs,
                     bottom_label=show_bot_labs
@@ -74,6 +77,8 @@ def create_figure_and_axes(
 def format_axis(
     ax,
     title=None,
+    xlabel=None,
+    ylabel=None,
     extent=None,
     font_size=8,
     left_label=True,
@@ -115,13 +120,19 @@ def format_axis(
         if extent is not None:
             ax.set_extent(extent, crs=ccrs.PlateCarree())
     
-    elif extent is not None:
-        """
-        In process...
-        x_min, x_max, y_min, y_max = extent
-        ax.set_xlim([x_min, x_max])
-        ax.set_ylim([y_min, y_max])
-        """
+    else:
+        ax.grid(True, which='both', linestyle=':', linewidth=0.8, alpha=0.7)
+        ax.tick_params(
+            axis='both', which='major', labelsize=font_size, direction='in'
+        )
+        if bottom_label:
+            ax.set_xlabel(xlabel, size=font_size)
+        if left_label:
+            ax.set_ylabel(ylabel, size=font_size)
+        if extent is not None:
+            x_min, x_max, y_min, y_max = extent
+            ax.set_xlim(x_min, x_max)
+            ax.set_ylim(y_min, y_max)
 
     return ax
 
