@@ -49,6 +49,9 @@ def main():
         "--config_obs", type=str, help="obs configuration file [.json]"
     )
     parser.add_argument(
+        "--database", type=str, help="name of the database to be processed"
+    )
+    parser.add_argument(
         "--var", type=str, default="pcp24h",
         help=(
             "variable to plot. Possible values are: pcp24h, Tx24h,"
@@ -74,7 +77,10 @@ def main():
     data_obs = read_json(args.config_obs)
     path_nc = data_obs["path"]["nc"]
     path_maps = data_obs["path"]["maps"]
-    databases = list(data_obs["BBDD"].keys())
+    if args.database:
+        databases = [args.database]
+    else:
+        databases = list(data_obs["BBDD"].keys())
     # var
     var_name = args.var
     var_nc = f"n_records_{var_name}"

@@ -37,6 +37,13 @@
                 "Tx24h": "TMAXK",
                 "Tn24h": "TMINK"
             }
+        },
+        "IPMA": {
+            "namefile": "@var@_%Y%m%d%H",
+            "column_values": {
+                "Tx24h": "TMAXK",
+                "Tn24h": "TMINK"
+            }
         }
     }
 }

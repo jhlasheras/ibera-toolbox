@@ -79,6 +79,9 @@ def main():
         "--config_obs", type=str, help="obs configuration file [.json]"
     )
     parser.add_argument(
+        "--database", type=str, help="name of the database to be processed"
+    )
+    parser.add_argument(
         "--year_ini", type=int, default=2008,
         help="initial year for summary station's data"
     )
@@ -105,7 +108,10 @@ def main():
     data_obs = read_json(args.config_obs)
     path_obs = data_obs["path"]["new"]
     path_nc_outputs = data_obs["path"]["nc"]
-    databases = list(data_obs["BBDD"].keys())
+    if args.database:
+        databases = [args.database]
+    else:
+        databases = list(data_obs["BBDD"].keys())
     # dates
     year_ini = args.year_ini
     year_end = args.year_end
