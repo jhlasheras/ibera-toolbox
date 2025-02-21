@@ -10,7 +10,18 @@ import cartopy.crs as ccrs
 from visualization import create_figure_and_axes
 
 namefile_nc = "n_records_@var@_@bbdd@.nc"
-region_limits = {"IP": [-10., 4.5, 35., 45.], "CI": [-18.5, 1., 27.5, 35.]}
+region_plot_params = {
+    "IP": {
+        "extent": [-10., 4.5, 35., 45.],
+        "fig_hgt": 10.0,
+        "size_point": 6.
+    },
+    "CI": {
+        "extent": [-18.5, -13.2, 27.5, 29.5],
+        "fig_hgt": 8.0,
+        "size_point": 10.
+    }
+}
 
 
 def read_json(file_json):
@@ -48,7 +59,7 @@ def main():
         "--region", type=str, default="IP",
         help=(
             "region to plot. Possible values are 'IP': [-10., 4.5, 35., 45.]"
-            " and 'CI': [-18.5, 1., 27.5, 35.]"
+            " and 'CI': [-18.5, -13.2, 27.5, 29.5]. Default is IP"
         )
     )
 
@@ -69,6 +80,10 @@ def main():
     var_nc = f"n_records_{var_name}"
     # region
     region_to_plot = args.region
+    fig_hgt = region_plot_params[region_to_plot]["fig_hgt"]
+    map_ext = region_plot_params[region_to_plot]["extent"]
+    lon_min, lon_max, lat_min, lat_max = map_ext
+    size_point = region_plot_params[region_to_plot]["size_point"]
 
     # loop for database
     for db in databases:
@@ -82,56 +97,77 @@ def main():
         dates = pd.to_datetime(ds.time.values)
         # loop for date
         for date in dates:
+            # data filtering
             data_date = ds[var_nc].sel(time=date)
-            data_filter = data_date.where(data_date > 0, drop=True)
-            lats = data_filter.lat.values
-            lons = data_filter.lon.values
-            values = data_filter.values
-            # create fig
-            fig, axs = create_figure_and_axes(
-                fig_height=10.0,
-                title=f"{db}\nLocations for {var_name}",
-                projection="latlon",
-                extent=region_limits[region_to_plot]
+            mask_region = (
+                (data_date.lat >= lat_min) & (data_date.lat <= lat_max) &
+                (data_date.lon >= lon_min) & (data_date.lon <= lon_max)
             )
-            sc = axs[0][0].scatter(
-                data_filter.lon.values,
-                data_filter.lat.values,
-                s=6.,
-                c=data_filter.values,
-                cmap="Reds",
-                vmin=0,
-                vmax=31,
-                edgecolor="black",
-                linewidths=0.5,
-                zorder=3,
-                transform=ccrs.PlateCarree()
-            )
-            cbar = fig.colorbar(
-                sc, ax=axs[0][0], orientation="vertical", shrink=0.9
-            )
-            cbar.set_label(
-                f"Number of days available (month: {date.strftime('%Y%m')})",
-                fontsize=8
-            )
-            cbar.ax.tick_params(labelsize=8)
-            # save fig
-            path_destin = date.strftime(
-                (path_maps.replace("@bbdd@", db)
-                          .replace("@region@", region_to_plot)
+            try:
+                data_filter_region = data_date.where(mask_region, drop=True)
+                data_filter = data_filter_region.where(
+                    data_filter_region > 0, drop=True
                 )
-            )
-            os.makedirs(path_destin, exist_ok=True)
-            fig_name = date.strftime(
-                os.path.join(
-                    path_destin,
-                    f"locations_{db}_{var_name}_{region_to_plot}_%Y%m.png"
+                if data_filter.size > 0:
+                    is_empty = False
+                else:
+                    is_empty = True
+            except ValueError:
+                is_empty = True
+            if not is_empty:
+                lats = data_filter.lat.values
+                lons = data_filter.lon.values
+                values = data_filter.values
+                # create fig
+                fig, axs = create_figure_and_axes(
+                    fig_height=fig_hgt,
+                    title=f"{db}\nLocations for {var_name}",
+                    projection="latlon",
+                    extent=map_ext
                 )
-            )
-            print(f"INFO: saving figure '{fig_name}'")
-            fig.savefig(fig_name, dpi=300, bbox_inches='tight', pad_inches=0.05)
-            plt.close(fig)
-        
+                sc = axs[0][0].scatter(
+                    data_filter.lon.values,
+                    data_filter.lat.values,
+                    s=size_point,
+                    c=data_filter.values,
+                    cmap="Reds",
+                    vmin=0,
+                    vmax=31,
+                    edgecolor="black",
+                    linewidths=0.5,
+                    zorder=3,
+                    transform=ccrs.PlateCarree()
+                )
+                cbar = fig.colorbar(
+                    sc, ax=axs[0][0], orientation="vertical", shrink=0.9
+                )
+                cbar.set_label(
+                    (
+                        "Number of days available (month: "
+                        f"{date.strftime('%Y%m')})"
+                    ),
+                    fontsize=8
+                )
+                cbar.ax.tick_params(labelsize=8)
+                # save fig
+                path_destin = date.strftime(
+                    (path_maps.replace("@bbdd@", db)
+                              .replace("@region@", region_to_plot)
+                    )
+                )
+                os.makedirs(path_destin, exist_ok=True)
+                fig_name = date.strftime(
+                    os.path.join(
+                        path_destin,
+                        f"locations_{db}_{var_name}_{region_to_plot}_%Y%m.png"
+                    )
+                )
+                print(f"INFO: saving figure '{fig_name}'")
+                fig.savefig(
+                    fig_name, dpi=300, bbox_inches="tight", pad_inches=0.05
+                )
+                plt.close(fig)
+
         ds.close()
 
 
