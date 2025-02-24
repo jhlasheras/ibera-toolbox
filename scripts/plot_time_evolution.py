@@ -40,6 +40,9 @@ def plot_time(path, fuentes, variable, title, fig_width=20, fig_height=5, save_f
         # Crear DataFrame
         df = pd.DataFrame({"Year": years, fuente: num_data})
         dataframes.append(df)
+        
+        #Cierre del dataset
+        dataset.close() 
 
     # Combinar todos los DataFrames
     df_combined = dataframes[0]
@@ -81,5 +84,6 @@ def plot_time(path, fuentes, variable, title, fig_width=20, fig_height=5, save_f
 
     # Mostrar el gráfico
     plt.show()
+    plt.close(fig)
     
     return (df_combined)
