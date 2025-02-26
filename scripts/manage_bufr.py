@@ -14,8 +14,101 @@ import cartopy.feature as cfeature
 
 
 import pandas as pd
-from eccodes import codes_bufr_new_from_file, codes_get_array, codes_get, codes_set, codes_release
+from eccodes import codes_bufr_new_from_file, codes_keys_iterator_new, codes_keys_iterator_next, codes_keys_iterator_get_name, codes_get_size, codes_get_array, codes_get, codes_set, codes_keys_iterator_delete, codes_release
 from datetime import datetime
+
+
+file_test = "/home/spred/pn70/files_test/ob1993052806"
+
+
+def get_n_msgs_and_keys_from_bufr(bufr_file):
+    with open(bufr_file, "rb") as f:
+        cnt = 0
+        keys_avail = []
+        while True:
+            bufr_msg = codes_bufr_new_from_file(f)
+            if bufr_msg is None:
+                break
+            
+            codes_set(bufr_msg, 'unpack', 1)
+            keys = codes_keys_iterator_new(bufr_msg)
+            while codes_keys_iterator_next(keys):
+                key = codes_keys_iterator_get_name(keys)
+                if key not in keys_avail:
+                    keys_avail.append(key)
+
+            codes_keys_iterator_delete(keys)
+            codes_release(bufr_msg)
+            cnt += 1
+
+    return cnt, keys_avail
+
+
+def read_bufr_test(bufr_file, keys_get):
+    """
+    Reads BUFR file and return data as a dict with the selected keys
+
+    Args:
+        bufr_file (str): BUFR file
+        keys_get (list): list with the name of the keys to be extracted
+
+    """
+    with open(bufr_file, "rb") as f:
+        iterator = 1
+        data = {}
+        while True:
+            bufr_msg = codes_bufr_new_from_file(f)
+            if bufr_msg is None:
+                break
+            
+            codes_set(bufr_msg, 'unpack', 1)
+            keys = codes_keys_iterator_new(bufr_msg)
+            data[f"msg_{iterator}"] = {}
+            while codes_keys_iterator_next(keys):
+                key = codes_keys_iterator_get_name(keys)
+                if key in keys_get:
+                    try:
+                        size = codes_get_size(bufr_msg, key)
+                        if size == 1:
+                            value = codes_get(bufr_msg, key)
+                            data[f"msg_{iterator}"][key] = value
+                        elif size > 0:
+                            value = codes_get_array(bufr_msg, key)
+                            data[f"msg_{iterator}"][key] = value
+                        else:
+                            print(f"INFO: key '{key}' is found but it has not values")
+                    except HashArrayNoMatchError:
+                        print(f"INFO: key '{key}' is found but it can not be readed")
+                        pass
+
+            codes_keys_iterator_delete(keys)
+            codes_release(bufr_msg)
+            iterator += 1
+    
+    return data
+
+
+def get_data_from_bufr(bufr_file, keys_get):
+    """
+    Retrieve data from BUFR file as a pd.DataFrame object
+
+    Args:
+        bufr_file (str): BUFR file
+        keys_get (list): list with the name of the keys to be extracted
+
+    """
+    data_bufr = read_bufr_test(bufr_file, keys_get)
+    data_df = {}
+    data_df["msg"] = []
+    for key in keys_get:
+        data_df[key] = []
+    for msg, data_msg in data_bufr.items():
+        data_df["msg"].append(msg)
+        for key in keys_get:
+            data_df[key].append(data_msg[key])
+    df = pd.DataFrame(data_df)
+    return df.copy()
+
 
 def read_bufr(bufr_file, save_file=False):
     """ Reads BUFR file and create DataFrame with observations"""
