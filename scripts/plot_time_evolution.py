@@ -80,7 +80,7 @@ def plot_time(path, fuentes, variable, title, fig_width=20, fig_height=5, save_f
 
     # Guardar la figura si es necesario
     if save_fig:
-        fig.savefig(f"{variable}_num.jpg", format='jpg', dpi=400, facecolor='white', bbox_inches='tight')
+        fig.savefig(f"{path}{variable}_num.jpg", format='jpg', dpi=400, facecolor='white', bbox_inches='tight')
 
     # Mostrar el gráfico
     plt.show()
