@@ -36,8 +36,7 @@ def build_dataset(df, stations_data, var_name):
             attrs={
                 "coordinates": "time stations",
                 "units": "1",
-                "long_name":
-                    "number of days in each month with precipitation records"
+                "long_name": "number of records in each month"
             }
         )},
         coords={
@@ -71,8 +70,8 @@ def build_dataset(df, stations_data, var_name):
 def main():
     parser = argparse.ArgumentParser(
         description=(
-            "Compute the number of days available for each station and save "
-            "the data in a netCDF file"
+            "Compute the number of records available for each station and "
+            "save the data in a netCDF file"
         )
     )
     parser.add_argument(
@@ -93,7 +92,7 @@ def main():
         "--var", type=str, default="pcp24h",
         help=(
             "variable to get the summary. Possible values are: pcp24h, Tx24h,"
-            " Tn24h. Default is pcp24h"
+            " Tn24h, mslp, pcp6h, rh2m, T2m, ws10m. Default is pcp24h"
         )
     )
 
@@ -104,10 +103,17 @@ def main():
             "with the '--config_obs' argument"
         )
 
-    # obs info
+    # obs info + subset of the reanalysis
     data_obs = read_json(args.config_obs)
-    path_obs = data_obs["path"]["new"]
-    path_nc_outputs = data_obs["path"]["nc"]
+    if args.var in varname_conv:
+        path_obs = data_obs["path"]["proc"]["ascii"]
+        subreanalysis = "IBERA_Land"
+    else:
+        path_obs = data_obs["path"]["proc"]["bufr"]
+        subreanalysis = "IBERA"
+    path_nc_outputs = data_obs["path"]["nc"].replace(
+        "@subreanalysis@", subreanalysis
+    )
     if args.database:
         databases = [args.database]
     else:
@@ -123,7 +129,10 @@ def main():
     n_months = len(months_to_find)
     # var
     var_name = args.var
-    var_get = varname_conv[var_name]
+    if var_name in varname_conv:
+        var_get = varname_conv[var_name]
+    else:
+        var_get = var_name
 
     # loop for database
     for db in databases:
@@ -160,7 +169,7 @@ def main():
                 filename = date.strftime(
                     os.path.join(
                         path_obs.replace("@bbdd@", db),
-                        data_obs["BBDD"][db]["namefile"].replace(
+                        data_obs["BBDD"][db]["ascii"]["namefile"].replace(
                             "@var@", var_get
                         )
                     )
@@ -226,7 +235,10 @@ def main():
         print(f"INFO: Data saved in '{file_nc}'")
 
         # reset name of variable after possible change in K
-        var_get = varname_conv[var_name]
+        if var_name in varname_conv:
+            var_get = varname_conv[var_name]
+        else:
+            var_get = var_name
 
 
 if __name__ == "__main__":

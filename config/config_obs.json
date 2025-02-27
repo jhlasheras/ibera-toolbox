@@ -1,25 +1,61 @@
 {
     "path": {
-        "old": "/MASIVO/pnl/REANALISIS/@bbdd@/%Y/%m/",
-        "new": "/MASIVO/pnl/REANALISIS/IBERA_Land/@bbdd@/%Y/%m/",
-        "nc": "/MASIVO/pnl/REANALISIS/IBERA_Land/summary/@bbdd@/",
-        "maps": "/MASIVO/pnl/REANALISIS/IBERA_Land/summary/@bbdd@/@region@/%Y/"
+        "orig": {
+            "ascii": "/MASIVO/pnl/REANALISIS/@bbdd@/%Y/%m/",
+            "bufr": "/MASIVO/harmonie/ibera/observations/bufr/@bbdd@/%Y/"
+        },
+        "proc": {
+            "ascii": "/MASIVO/pnl/REANALISIS/IBERA_Land/@bbdd@/%Y/%m/",
+            "bufr": "/MASIVO/pnl/REANALISIS/IBERA/@bbdd@/%Y/%m/%d"
+        },
+        "nc": "/MASIVO/pnl/REANALISIS/@subreanalysis@/summary/@bbdd@/",
+        "maps": "/MASIVO/pnl/REANALISIS/@subreanalysis@/summary/@bbdd@/@region@/%Y/"
     },
     "BBDD": {
         "BDAUT": {
-            "namefile": "@var@_%Y%m%d%H",
-            "column_values": {
-                "pcp24h": "PACU7a7",
-                "Tx24h": "TMAXK",
-                "Tn24h": "TMINK"
+            "ascii": {
+                "namefile": "@var@_%Y%m%d%H",
+                "column_values": {
+                    "pcp24h": "PACU7a7",
+                    "Tx24h": "TMAXK",
+                    "Tn24h": "TMINK"
+                }
+            },
+            "bufr": {
+                "namefile": {
+                    "tar": "ob%Y%m.tar",
+                    "untar": "ob%Y%m%d%H"
+                },
+                "column_values": {
+                    "mslp": "pressureReducedToMeanSeaLevel",
+                    "pcp6h": "totalPrecipitationPast6Hours", 
+                    "rh2m": "relativeHumidity",
+                    "T2m": "airTemperatureAt2M",
+                    "ws10m": "windSpeedAt10M"
+                }
             }
         },
         "BNDC": {
-            "namefile": "@var@_%Y%m%d%H_bndc",
-            "column_values": {
-                "pcp24h": "PRECIP",
-                "Tx24h": "TMAX",
-                "Tn24h": "TMIN"
+            "ascii": {
+                "namefile": "@var@_%Y%m%d%H_bndc",
+                "column_values": {
+                    "pcp24h": "PRECIP",
+                    "Tx24h": "TMAX",
+                    "Tn24h": "TMIN"
+                }
+            },
+            "bufr": {
+                "namefile": {
+                    "tar": "ob%Y%m.tar",
+                    "untar": "ob%Y%m%d%H"
+                },
+                "column_values": {
+                    "mslp": "pressureReducedToMeanSeaLevel",
+                    "pcp6h": "totalPrecipitationPast6Hours", 
+                    "rh2m": "relativeHumidity",
+                    "T2m": "airTemperatureAt2M",
+                    "ws10m": "windSpeedAt10M"
+                }
             }
         },
         "SEMA": {
@@ -39,10 +75,61 @@
             }
         },
         "IPMA": {
-            "namefile": "@var@_%Y%m%d%H",
-            "column_values": {
-                "Tx24h": "TMAXK",
-                "Tn24h": "TMINK"
+            "ascii": {
+                "namefile": "@var@_%Y%m%d%H",
+                "column_values": {
+                    "Tx24h": "TMAXK",
+                    "Tn24h": "TMINK"
+                }
+            },
+            "bufr": {
+                "namefile": {
+                    "tar": "ob%Y%m.tar",
+                    "untar": "ob%Y%m%d%H"
+                },
+                "column_values": {
+                    "mslp": "pressureReducedToMeanSeaLevel",
+                    "pcp6h": "totalPrecipitationPast6Hours", 
+                    "rh2m": "relativeHumidity",
+                    "T2m": "airTemperatureAt2M",
+                    "ws10m": "windSpeedAt10M"
+                }
+            }
+        },
+        "arraFrance": {
+            "ascii": {
+                "namefile": "@var@_%Y%m%d%H"
+            },
+            "bufr": {
+                "namefile": {
+                    "tar": "ob%Y%m.tar",
+                    "untar": "ob%Y%m%d%H"
+                },
+                "column_values": {
+                    "mslp": "pressureReducedToMeanSeaLevel",
+                    "pcp6h": "totalPrecipitationPast6Hours", 
+                    "rh2m": "relativeHumidity",
+                    "T2m": "airTemperatureAt2M",
+                    "ws10m": "windSpeedAt10M"
+                }
+            }
+        },
+        "mars": {
+            "ascii": {
+                "namefile": "@var@_%Y%m%d%H"
+            },
+            "bufr": {
+                "namefile": {
+                    "tar": "ob%Y%m.tar",
+                    "untar": "ob%Y%m%d%H"
+                },
+                "column_values": {
+                    "mslp": "pressureReducedToMeanSeaLevel",
+                    "pcp6h": "totalPrecipitationPast6Hours", 
+                    "rh2m": "relativeHumidity",
+                    "T2m": "airTemperatureAt2M",
+                    "ws10m": "windSpeedAt10M"
+                }
             }
         }
     }

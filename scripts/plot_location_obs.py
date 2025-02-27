@@ -22,6 +22,7 @@ region_plot_params = {
         "size_point": 10.
     }
 }
+vars_surface = ["pcp24h", "Tx24h", "Tn24h"]
 
 
 def read_json(file_json):
@@ -54,8 +55,8 @@ def main():
     parser.add_argument(
         "--var", type=str, default="pcp24h",
         help=(
-            "variable to plot. Possible values are: pcp24h, Tx24h,"
-            " Tn24h. Default is pcp24h"
+            "variable to get the summary. Possible values are: pcp24h, Tx24h,"
+            " Tn24h, mslp, pcp6h, rh2m, T2m, ws10m. Default is pcp24h"
         )
     )
     parser.add_argument(
@@ -73,10 +74,18 @@ def main():
             "with the '--config_obs' argument"
         )
 
-    # obs info
+    # obs info + subset of the reanalysis
     data_obs = read_json(args.config_obs)
-    path_nc = data_obs["path"]["nc"]
-    path_maps = data_obs["path"]["maps"]
+    if args.var in vars_surface:
+        subreanalysis = "IBERA_Land"
+        max_records = 31
+    else:
+        subreanalysis = "IBERA"
+        max_records = 31 * 8
+    path_nc = data_obs["path"]["nc"].replace("@subreanalysis@", subreanalysis)
+    path_maps = data_obs["path"]["maps"].replace(
+        "@subreanalysis@", subreanalysis
+    )
     if args.database:
         databases = [args.database]
     else:
@@ -138,7 +147,7 @@ def main():
                     c=data_filter.values,
                     cmap="Reds",
                     vmin=0,
-                    vmax=31,
+                    vmax=max_records,
                     edgecolor="black",
                     linewidths=0.5,
                     zorder=3,
@@ -149,7 +158,7 @@ def main():
                 )
                 cbar.set_label(
                     (
-                        "Number of days available (month: "
+                        "Number of records available (month: "
                         f"{date.strftime('%Y%m')})"
                     ),
                     fontsize=8
@@ -157,8 +166,9 @@ def main():
                 cbar.ax.tick_params(labelsize=8)
                 # save fig
                 path_destin = date.strftime(
-                    (path_maps.replace("@bbdd@", db)
-                              .replace("@region@", region_to_plot)
+                    (
+                        path_maps.replace("@bbdd@", db)
+                                 .replace("@region@", region_to_plot)
                     )
                 )
                 os.makedirs(path_destin, exist_ok=True)
