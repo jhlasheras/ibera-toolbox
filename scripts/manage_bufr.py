@@ -14,11 +14,8 @@ import cartopy.feature as cfeature
 
 
 import pandas as pd
-from eccodes import codes_bufr_new_from_file, codes_keys_iterator_new, codes_keys_iterator_next, codes_keys_iterator_get_name, codes_get_size, codes_get_array, codes_get, codes_set, codes_keys_iterator_delete, codes_release
+from eccodes import codes_bufr_new_from_file, codes_keys_iterator_new, codes_keys_iterator_next, codes_keys_iterator_get_name, codes_get_size, codes_get_array, codes_get, codes_set, codes_keys_iterator_delete, codes_release, CODES_MISSING_LONG, CODES_MISSING_DOUBLE
 from datetime import datetime
-
-
-file_test = "/home/spred/pn70/files_test/ob1993052806"
 
 
 def get_n_msgs_and_keys_from_bufr(bufr_file):
@@ -71,9 +68,13 @@ def read_bufr_test(bufr_file, keys_get):
                         size = codes_get_size(bufr_msg, key)
                         if size == 1:
                             value = codes_get(bufr_msg, key)
+                            if value == CODES_MISSING_LONG or value == CODES_MISSING_DOUBLE:
+                                value = np.nan
                             data[f"msg_{iterator}"][key] = value
                         elif size > 0:
-                            value = codes_get_array(bufr_msg, key)
+                            value = np.array(codes_get_array(bufr_msg, key), dtype=float)
+                            value[value == CODES_MISSING_LONG] = np.nan
+                            value[value == CODES_MISSING_DOUBLE] = np.nan
                             data[f"msg_{iterator}"][key] = value
                         else:
                             print(f"INFO: key '{key}' is found but it has not values")
@@ -105,7 +106,10 @@ def get_data_from_bufr(bufr_file, keys_get):
     for msg, data_msg in data_bufr.items():
         data_df["msg"].append(msg)
         for key in keys_get:
-            data_df[key].append(data_msg[key])
+            try:
+                data_df[key].append(data_msg[key])
+            except KeyError:
+                data_df[key].append(np.nan)
     df = pd.DataFrame(data_df)
     return df.copy()
 
