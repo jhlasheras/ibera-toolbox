@@ -20,6 +20,11 @@ region_plot_params = {
         "extent": [-18.5, -13.2, 27.5, 29.5],
         "fig_hgt": 8.0,
         "size_point": 10.
+    },
+    "FR": {
+        "extent": [-5., 10., 41., 52.],
+        "fig_hgt": 10.0,
+        "size_point": 8.
     }
 }
 vars_surface = ["pcp24h", "Tx24h", "Tn24h"]
