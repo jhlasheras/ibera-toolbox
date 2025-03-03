@@ -177,9 +177,11 @@ def main():
                 # check file exists
                 if os.path.isfile(filename):
                     df_day = pd.read_csv(
-                        filename, sep="\t", index_col="IND"
+                        filename,
+                        sep="\t",
+                        dtype={"IND": str},
+                        index_col="IND"
                     )
-                    df_day.index = df_day.index.astype(str)
                     repeated_stations = []
                     for station in df_day.index:
                         try:
