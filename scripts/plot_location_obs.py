@@ -12,19 +12,32 @@ from visualization import create_figure_and_axes
 namefile_nc = "n_records_@var@_@bbdd@.nc"
 region_plot_params = {
     "IP": {
+        "proj": "latlon",
         "extent": [-10., 4.5, 35., 45.],
         "fig_hgt": 10.0,
-        "size_point": 6.
+        "size_point": 6.,
+        "admins": True
     },
     "CI": {
+        "proj": "latlon",
         "extent": [-18.5, -13.2, 27.5, 29.5],
         "fig_hgt": 8.0,
-        "size_point": 10.
+        "size_point": 10.,
+        "admins": True
     },
     "FR": {
+        "proj": "latlon",
         "extent": [-5., 10., 41., 52.],
         "fig_hgt": 10.0,
-        "size_point": 8.
+        "size_point": 8.,
+        "admins": True
+    },
+    "IBxxl": {
+        "proj": "lambert",
+        "extent": [-22., 9.0, 25.5, 47.5],
+        "fig_hgt": 10.0,
+        "size_point": 10.,
+        "admins": False
     }
 }
 vars_surface = ["pcp24h", "Tx24h", "Tn24h"]
@@ -104,6 +117,8 @@ def main():
     map_ext = region_plot_params[region_to_plot]["extent"]
     lon_min, lon_max, lat_min, lat_max = map_ext
     size_point = region_plot_params[region_to_plot]["size_point"]
+    proj_map = region_plot_params[region_to_plot]["proj"]
+    show_admins = region_plot_params[region_to_plot]["admins"]
 
     # loop for database
     for db in databases:
@@ -142,8 +157,9 @@ def main():
                 fig, axs = create_figure_and_axes(
                     fig_height=fig_hgt,
                     title=f"{db}\nLocations for {var_name}",
-                    projection="latlon",
-                    extent=map_ext
+                    projection=proj_map,
+                    extent=map_ext,
+                    draw_admin_levels=show_admins
                 )
                 sc = axs[0][0].scatter(
                     data_filter.lon.values,

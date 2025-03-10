@@ -9,7 +9,8 @@ INCH_TO_CM = 1. / 2.54
 
 def create_figure_and_axes(
     fig_width=14.0, fig_height=14.0, ncols=1, nrows=1, title=None,
-    xlabel=None, ylabel=None, projection=None, extent=None
+    xlabel=None, ylabel=None, projection=None, extent=None,
+    draw_admin_levels=False
 ):
     """
     Create a Matplotlib figure and axes with optional Cartopy projection.
@@ -20,10 +21,14 @@ def create_figure_and_axes(
         ncols (int): Number of columns in the subplot grid. Default is 1.
         nrows (int): Number of rows in the subplot grid. Default is 1.
         title (str): Title of the entire figure. Default is None.
+        xlabel (str): Label for x-axis. Default is None
+        ylabel (str): Label for y-axis. Default is None
         projection (str): Projection type ('latlon' or 'lambert').
             Default is None.
         extent (list): Values [x_min, x_max, y_min, y_max] of axis. Default is
             None
+        draw_admin_levels (bool): If True, draw administrative bounds on map.
+            Default is False.
 
     Returns:
         Tuple[plt.Figure, plt.Axes]: The created figure and axes object(s).
@@ -68,7 +73,8 @@ def create_figure_and_axes(
                     ylabel=ylabel,
                     extent=extent,
                     left_label=show_left_labs,
-                    bottom_label=show_bot_labs
+                    bottom_label=show_bot_labs,
+                    draw_admin_levels=draw_admin_levels
                 )
 
     return fig, axes
@@ -82,7 +88,8 @@ def format_axis(
     extent=None,
     font_size=8,
     left_label=True,
-    bottom_label=True
+    bottom_label=True,
+    draw_admin_levels=False
 ):
     """
     Format axis with some map features or axis params.
@@ -90,11 +97,15 @@ def format_axis(
     Args:
         ax (plt.Axes): The axis to format.
         title (str): Title of the plot. Default is None.
+        xlabel (str): Label for x-axis. Default is None
+        ylabel (str): Label for y-axis. Default is None
         extent (Tuple): Geographic/axis extent (xmin, xmax, ymin, ymax).
             Default is None.
         font_size (int): Font size for title of axis. Default is 8.
         left_label (bool): Show left label. Default is True.
         bottom_label (bool): Show bottom label. Default is True.
+        draw_admin_levels (bool): If True, draw administrative bounds on map.
+            Default is False.
 
     """
     if title:
@@ -102,13 +113,25 @@ def format_axis(
 
     if getattr(ax, 'projection', None) is not None:
         if isinstance(ax.projection, ccrs.Projection):
-            ax.add_feature(cfeature.COASTLINE, linewidth=1)
-            ax.add_feature(cfeature.BORDERS, linewidth=0.5)
-            ax.add_feature(cfeature.LAND)
-            ax.add_feature(cfeature.OCEAN)
+            ax.add_feature(cfeature.COASTLINE, linewidth=0.3)
+            ax.add_feature(cfeature.BORDERS, linewidth=0.3)
+            ax.add_feature(cfeature.LAND, facecolor='#D9D9D9')
+            if draw_admin_levels:
+                ax.add_feature(
+                    cfeature.NaturalEarthFeature(
+                        'cultural', 'admin_1_states_provinces_lines', '10m'
+                    ),
+                    linewidth=0.15,
+                    edgecolor="black",
+                    facecolor="none"
+                )
 
             gridlines = ax.gridlines(
-                draw_labels=True, x_inline=False, y_inline=False, alpha=0.4
+                draw_labels=True,
+                x_inline=False,
+                y_inline=False,
+                linestyle=":",
+                alpha=0.7
             )
             gridlines.top_labels = False
             gridlines.right_labels = False
