@@ -6,6 +6,19 @@ from visualization import create_figure_and_axes
 import matplotlib.dates as mdates
 import os
 
+
+def filter_domain(dataset):
+    """
+    Filtra las observaciones dentro del dominio de lon, lat: [-22., 9.0, 25.5, 47.5]
+    """
+    lon_min, lon_max = -22, 9.0
+    lat_min, lat_max = 25.5, 47.5
+    
+    mask = (dataset.lon >= lon_min) & (dataset.lon <= lon_max) & \
+           (dataset.lat >= lat_min) & (dataset.lat <= lat_max)
+    
+    return dataset.where(mask, drop=True)
+
 def plot_time(path, fuentes, variable, fig_width=40, fig_height=10, save_fig=False):
     """
     Genera un gráfico de barras apiladas con datos de distintas fuentes usando create_figure_and_axes.
@@ -14,6 +27,8 @@ def plot_time(path, fuentes, variable, fig_width=40, fig_height=10, save_fig=Fal
 
     for fuente in fuentes:
         dataset = xr.open_dataset(f"{path}/{fuente}/n_records_{variable}_{fuente}.nc")
+        dataset = filter_domain(dataset)  # Aplicar filtro de dominio
+
         dataset_year = dataset.groupby('time.year')
         years = np.array(list(dataset_year.groups.keys()))
         years = years[years >= 1990]  # Filtrar años antes de 1990
@@ -54,6 +69,8 @@ def plot_time_month(path, fuentes, variable, fig_width=40, fig_height=10, save_f
 
     for fuente in fuentes:
         dataset = xr.open_dataset(f"{path}/{fuente}/n_records_{variable}_{fuente}.nc")
+        dataset = filter_domain(dataset)  # Aplicar filtro de dominio
+
         time = dataset.time.values
         data = getattr(dataset, f"n_records_{variable}").sum(dim="stations").values
         years = np.array([t.astype('datetime64[Y]').astype(int) + 1970 for t in time])
