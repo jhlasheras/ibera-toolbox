@@ -19,7 +19,7 @@ def filter_domain(dataset):
     
     return dataset.where(mask, drop=True)
 
-def plot_time(path, fuentes, variable, fig_width=40, fig_height=10, save_fig=False):
+def plot_time(path, fuentes, variable, fig_width=40, fig_height=10, font_size=10, save_fig=False):
     """
     Genera un gráfico de barras apiladas con datos de distintas fuentes usando create_figure_and_axes.
     """
@@ -45,13 +45,16 @@ def plot_time(path, fuentes, variable, fig_width=40, fig_height=10, save_fig=Fal
     df_combined.sort_values(by="Year", inplace=True)
     df_combined.set_index("Year", inplace=True)
 
-    fig, axes = create_figure_and_axes(fig_width=fig_width, fig_height=fig_height, title=variable, ncols=1, nrows=1)
+    fig, axes = create_figure_and_axes(fig_width=fig_width, fig_height=fig_height, title=variable, ncols=1, nrows=1, font_size=font_size)
     ax = axes[0][0]
     df_combined.plot(kind="bar", stacked=True, colormap="coolwarm", ax=ax)
     ax.set_ylabel('Number of Records (sum)', fontsize=15)
     ax.set_xlabel('Year', fontsize=15)
+    ax.grid(axis='y', linestyle='--', alpha=0.7)
+    ax.set_title(ax.get_title(), fontsize=26, fontweight='bold')
     handles, labels = ax.get_legend_handles_labels()
-    ax.legend(handles, labels, title="", prop={'size': 15})
+    ax.legend(handles, labels, title="", prop={'size': 13})
+    
 
     if save_fig:
         fig.savefig(f"{path}timeseries/timeseries_{variable}_BarDiagram.png", format='png', dpi=400, facecolor='white', bbox_inches='tight')
@@ -61,7 +64,7 @@ def plot_time(path, fuentes, variable, fig_width=40, fig_height=10, save_fig=Fal
     return df_combined
 
 
-def plot_time_month(path, fuentes, variable, fig_width=40, fig_height=10, save_fig=False):
+def plot_time_month(path, fuentes, variable, fig_width=40, fig_height=10, font_size=12, save_fig=False):
     """
     Genera gráficos de líneas mostrando la evolución mensual del número de observaciones.
     """
@@ -99,11 +102,11 @@ def plot_time_month(path, fuentes, variable, fig_width=40, fig_height=10, save_f
         # Ajustar al inicio de la década si no termina en 0
         decade_start = (start_year // 10) * 10
 
-        fig, axes = create_figure_and_axes(fig_width=fig_width, fig_height=fig_height, ncols=1, nrows=1)
+        fig, axes = create_figure_and_axes(fig_width=fig_width, fig_height=fig_height, ncols=1, nrows=1, font_size=font_size)
         ax = axes[0][0]  # Acceder al único eje
 
         for fuente, (time, data) in data_dict["fuentes"].items():
-            ax.plot(time, data, linestyle="-", marker='o', label=fuente)
+            ax.plot(time, data, linestyle="-", marker='o', markersize=2, label=fuente)
 
         # Formatear ejes
         ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 4, 7, 10]))  # Mostrar meses específicos
@@ -116,7 +119,7 @@ def plot_time_month(path, fuentes, variable, fig_width=40, fig_height=10, save_f
         secax.tick_params(axis="x", rotation=0, pad=15)
         ax.set_ylabel("Number of Records", fontsize=15)
 
-        ax.set_title(f"{variable} {decade_start}'s", fontsize=20)
+        ax.set_title(f"{variable} {decade_start}'s", fontsize=font_size, fontweight='bold')
         ax.legend()
         ax.grid(True, linestyle="--", alpha=0.6)
 
