@@ -1,15 +1,15 @@
 import os
 import argparse
 import json
+
 import pandas as pd
-from datetime import datetime
 import xarray as xr
 import matplotlib.pyplot as plt
 import cartopy.crs as ccrs
 
 from visualization import create_figure_and_axes
 
-namefile_nc = "n_records_@var@_@bbdd@.nc"
+NAMEFILE_NC = "n_records_@var@_@bbdd@.nc"
 region_plot_params = {
     "IP": {
         "proj": "latlon",
@@ -51,7 +51,7 @@ def read_json(file_json):
         file_json (str): Filename of the JSON file
 
     """
-    with open(file_json, 'r') as file:
+    with open(file_json, 'r', encoding='utf-8') as file:
         data = json.load(file)
     return data
 
@@ -126,7 +126,7 @@ def main():
         # load dataset
         filename_nc = os.path.join(
             path_nc.replace("@bbdd@", db),
-            namefile_nc.replace("@var@", var_name).replace("@bbdd@", db)
+            NAMEFILE_NC.replace("@var@", var_name).replace("@bbdd@", db)
         )
         ds = xr.open_dataset(filename_nc)
         dates = pd.to_datetime(ds.time.values)
@@ -150,9 +150,6 @@ def main():
             except ValueError:
                 is_empty = True
             if not is_empty:
-                lats = data_filter.lat.values
-                lons = data_filter.lon.values
-                values = data_filter.values
                 # create fig
                 fig, axs = create_figure_and_axes(
                     fig_height=fig_hgt,

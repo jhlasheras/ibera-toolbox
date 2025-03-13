@@ -1,9 +1,9 @@
 import os
 import argparse
 import json
-import math
+from datetime import datetime
+
 import pandas as pd
-from datetime import datetime, timedelta
 import xarray as xr
 
 varname_conv = {
@@ -19,13 +19,13 @@ def read_json(file_json):
         file_json (str): Filename of the JSON file
 
     """
-    with open(file_json, 'r') as file:
+    with open(file_json, 'r', encoding='utf-8') as file:
         data = json.load(file)
     return data
 
 
 def build_dataset(df, stations_data, var_name):
-    df_crop = df.loc[df.any(axis=1)].copy()
+    df_crop= df.loc[df.any(axis=1)].copy()
     values = df_crop.values.copy()
     dates = df_crop.index.values.copy()
     stations_list = df_crop.columns.values.copy()
