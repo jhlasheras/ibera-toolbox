@@ -19,7 +19,7 @@ def filter_domain(dataset):
     
     return dataset.where(mask, drop=True)
 
-def plot_time(path, fuentes, variable, fig_width=40, fig_height=10, font_size=10, save_fig=False):
+def plot_yearly_cumulative_ts(path, fuentes, variable, fig_width=40, fig_height=10, font_size=10, save_fig=False):
     """
     Genera un gráfico de barras apiladas con datos de distintas fuentes usando create_figure_and_axes.
     """
@@ -64,7 +64,7 @@ def plot_time(path, fuentes, variable, fig_width=40, fig_height=10, font_size=10
     return df_combined
 
 
-def plot_time_month(path, fuentes, variable, fig_width=40, fig_height=10, font_size=12, save_fig=False):
+def plot_monthly_obs_ts(path, fuentes, variable, fig_width=40, fig_height=10, font_size=12, save_fig=False):
     """
     Genera gráficos de líneas mostrando la evolución mensual del número de observaciones.
     """
