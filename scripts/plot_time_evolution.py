@@ -106,7 +106,7 @@ def plot_monthly_obs_ts(path, fuentes, variable, fig_width=40, fig_height=10, fo
         ax = axes[0][0]  # Acceder al único eje
 
         for fuente, (time, data) in data_dict["fuentes"].items():
-            ax.plot(time, data, linestyle="-", marker='o', markersize=2, label=fuente)
+            ax.plot(time, data, linestyle="-", marker='o', markersize=4, label=fuente)
 
         # Formatear ejes
         ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 4, 7, 10]))  # Mostrar meses específicos
