@@ -8,7 +8,7 @@ INCH_TO_CM = 1. / 2.54
 
 
 def create_figure_and_axes(
-    fig_width=14.0, fig_height=14.0, ncols=1, nrows=1, title=None, projection=None, extent=None
+    fig_width=14.0, fig_height=14.0, ncols=1, nrows=1, title=None, font_size=10, projection=None, extent=None
 ):
     """
     Create a Matplotlib figure and axes with optional Cartopy projection.
@@ -44,10 +44,10 @@ def create_figure_and_axes(
         nrows=nrows,
         ncols=ncols,
         figsize=(fig_width * INCH_TO_CM, fig_height * INCH_TO_CM),
-        subplot_kw={"projection": proj} if proj else {}
+        subplot_kw={"projection": proj} if proj else {},
     )
     if title:
-        fig.suptitle(title)
+        fig.suptitle(title, fontsize=font_size, fontweight='bold')
 
     # Ensure axes is always a 2D array
     if nrows == 1:
@@ -64,6 +64,7 @@ def create_figure_and_axes(
                 axes[row][col] = format_axis(
                     axes[row][col],
                     extent=extent,
+                    font_size=font_size,
                     left_label=show_left_labs,
                     bottom_label=show_bot_labs
                 )
@@ -75,7 +76,7 @@ def format_axis(
     ax,
     title=None,
     extent=None,
-    font_size=8,
+    font_size=10,
     left_label=True,
     bottom_label=True
 ):
@@ -93,7 +94,7 @@ def format_axis(
 
     """
     if title:
-        ax.set_title(title, size=font_size)
+        ax.set_title(title, fontsize=font_size, fontweight='bold')
 
     if getattr(ax, 'projection', None) is not None:
         if isinstance(ax.projection, ccrs.Projection):
