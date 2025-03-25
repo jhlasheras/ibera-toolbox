@@ -1,3 +1,5 @@
+"""Module providing functions for an easier visualization"""
+
 import json
 import matplotlib.pyplot as plt
 from matplotlib.colors import from_levels_and_colors
@@ -9,8 +11,8 @@ INCH_TO_CM = 1. / 2.54
 
 def create_figure_and_axes(
     fig_width=14.0, fig_height=14.0, ncols=1, nrows=1, title=None,
-    xlabel=None, ylabel=None, projection=None, extent=None,
-    draw_admin_levels=False
+    xlabel=None, ylabel=None, font_size=10, projection=None,
+    extent=None, draw_admin_levels=False
 ):
     """
     Create a Matplotlib figure and axes with optional Cartopy projection.
@@ -23,6 +25,7 @@ def create_figure_and_axes(
         title (str): Title of the entire figure. Default is None.
         xlabel (str): Label for x-axis. Default is None
         ylabel (str): Label for y-axis. Default is None
+        font_size (int): Font size for title and axis labels. Default is 10.
         projection (str): Projection type ('latlon' or 'lambert').
             Default is None.
         extent (list): Values [x_min, x_max, y_min, y_max] of axis. Default is
@@ -53,7 +56,7 @@ def create_figure_and_axes(
         subplot_kw={"projection": proj} if proj else {}
     )
     if title:
-        fig.suptitle(title)
+        fig.suptitle(title, fontsize=font_size, fontweight='bold')
 
     # Ensure axes is always a 2D array
     if nrows == 1:
@@ -72,6 +75,7 @@ def create_figure_and_axes(
                     xlabel=xlabel,
                     ylabel=ylabel,
                     extent=extent,
+                    font_size=font_size,
                     left_label=show_left_labs,
                     bottom_label=show_bot_labs,
                     draw_admin_levels=draw_admin_levels
@@ -86,7 +90,7 @@ def format_axis(
     xlabel=None,
     ylabel=None,
     extent=None,
-    font_size=8,
+    font_size=10,
     left_label=True,
     bottom_label=True,
     draw_admin_levels=False
@@ -101,7 +105,7 @@ def format_axis(
         ylabel (str): Label for y-axis. Default is None
         extent (Tuple): Geographic/axis extent (xmin, xmax, ymin, ymax).
             Default is None.
-        font_size (int): Font size for title of axis. Default is 8.
+        font_size (int): Font size for title of axis. Default is 10.
         left_label (bool): Show left label. Default is True.
         bottom_label (bool): Show bottom label. Default is True.
         draw_admin_levels (bool): If True, draw administrative bounds on map.
@@ -109,7 +113,7 @@ def format_axis(
 
     """
     if title:
-        ax.set_title(title, size=font_size)
+        ax.set_title(title, fontsize=font_size)
 
     if getattr(ax, 'projection', None) is not None:
         if isinstance(ax.projection, ccrs.Projection):
@@ -139,10 +143,10 @@ def format_axis(
             gridlines.bottom_labels = bottom_label
             gridlines.xlabel_style = {"size": font_size, "rotation": 0}
             gridlines.ylabel_style = {"size": font_size, "rotation": 0}
-    
+
         if extent is not None:
             ax.set_extent(extent, crs=ccrs.PlateCarree())
-    
+
     else:
         ax.grid(True, which='both', linestyle=':', linewidth=0.8, alpha=0.7)
         ax.tick_params(
@@ -184,7 +188,7 @@ def load_palette_attrs_from_json(file_json, name):
         name (str): Name of the palette to load.
 
     """
-    with open(file_json, 'r') as file:
+    with open(file_json, 'r', encoding='utf-8') as file:
         data = json.load(file)
 
     if name not in data:
@@ -195,4 +199,3 @@ def load_palette_attrs_from_json(file_json, name):
     colors = [tuple(color) for color in palette["colors"]]
     extend = palette["extend"]
     return breaks, colors, extend
-
