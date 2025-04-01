@@ -61,25 +61,34 @@ def read_bufr_test(bufr_file, keys_get):
             codes_set(bufr_msg, 'unpack', 1)
             keys = codes_keys_iterator_new(bufr_msg)
             data[f"msg_{iterator}"] = {}
+            n_subsets = {}
             while codes_keys_iterator_next(keys):
                 key = codes_keys_iterator_get_name(keys)
                 if key in keys_get:
+                    if key in n_subsets:
+                        n_subsets[key] += 1
+                    else:
+                        n_subsets[key] = 1
+                        data[f"msg_{iterator}"][key] = {}
+
+                    subset_number = n_subsets[key]
+                    key_to_find = f"#{subset_number}#{key}"
                     try:
-                        size = codes_get_size(bufr_msg, key)
+                        size = codes_get_size(bufr_msg, key_to_find)
                         if size == 1:
-                            value = codes_get(bufr_msg, key)
+                            value = codes_get(bufr_msg, key_to_find)
                             if value == CODES_MISSING_LONG or value == CODES_MISSING_DOUBLE:
                                 value = np.nan
-                            data[f"msg_{iterator}"][key] = value
+                            data[f"msg_{iterator}"][key][str(subset_number)] = value
                         elif size > 0:
-                            value = np.array(codes_get_array(bufr_msg, key), dtype=float)
+                            value = np.array(codes_get_array(bufr_msg, key_to_find), dtype=float)
                             value[value == CODES_MISSING_LONG] = np.nan
                             value[value == CODES_MISSING_DOUBLE] = np.nan
-                            data[f"msg_{iterator}"][key] = value
+                            data[f"msg_{iterator}"][key][str(subset_number)] = value
                         else:
-                            print(f"INFO: key '{key}' is found but it has not values")
+                            print(f"INFO: key '{key}' (subset '{subset_number}') is found but it has not values")
                     except HashArrayNoMatchError:
-                        print(f"INFO: key '{key}' is found but it can not be readed")
+                        print(f"INFO: key '{key}' (subset '{subset_number}') is found but it can not be readed")
                         pass
 
             codes_keys_iterator_delete(keys)
@@ -107,7 +116,10 @@ def get_data_from_bufr(bufr_file, keys_get):
         data_df["msg"].append(msg)
         for key in keys_get:
             try:
-                data_df[key].append(data_msg[key])
+                if len(data_msg[key]) > 1:
+                    data_df[key].append(data_msg[key])
+                else:
+                    data_df[key].append(next(iter(data_msg[key].values())))
             except KeyError:
                 data_df[key].append(np.nan)
     df = pd.DataFrame(data_df)
