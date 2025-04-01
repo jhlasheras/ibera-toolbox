@@ -152,7 +152,7 @@ def get_data_from_bufr(bufr_file, keys_get):
     return df.copy()
 
 
-def read_bufr(bufr_file, save_file=False):
+def read_bufr_ascat(bufr_file, save_file=False):
     """ Reads BUFR file and create DataFrame with observations"""
 
     # Initialize a list to store data
