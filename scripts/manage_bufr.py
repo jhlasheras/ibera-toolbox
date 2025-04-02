@@ -1,24 +1,24 @@
-import sys
-import traceback
-from glob import glob
+"""Module providing functions for data extraction from bufr files"""
 
-from eccodes import *
-from netCDF4 import Dataset
-from datetime import datetime, timedelta
-import numpy as np
-import xarray as xr
-
-import matplotlib.pyplot as plt
-import cartopy.crs as ccrs
-import cartopy.feature as cfeature
-
-
-import pandas as pd
-from eccodes import codes_bufr_new_from_file, codes_keys_iterator_new, codes_keys_iterator_next, codes_keys_iterator_get_name, codes_get_size, codes_get_array, codes_get, codes_set, codes_keys_iterator_delete, codes_release, CODES_MISSING_LONG, CODES_MISSING_DOUBLE
 from datetime import datetime
+import numpy as np
+import pandas as pd
+from eccodes import (
+    codes_bufr_new_from_file, codes_keys_iterator_new,
+    codes_keys_iterator_next, codes_keys_iterator_get_name, codes_get_size,
+    codes_get_array, codes_get, codes_set, codes_keys_iterator_delete,
+    codes_release, CODES_MISSING_LONG, CODES_MISSING_DOUBLE,
+    HashArrayNoMatchError
+)
 
 
 def get_n_msgs_and_keys_from_bufr(bufr_file):
+    """Compute the number of messages and the keys available in the file
+    
+    Args:
+        bufr_file (str): BUFR file
+    
+    """
     with open(bufr_file, "rb") as f:
         cnt = 0
         keys_avail = []
@@ -26,7 +26,7 @@ def get_n_msgs_and_keys_from_bufr(bufr_file):
             bufr_msg = codes_bufr_new_from_file(f)
             if bufr_msg is None:
                 break
-            
+
             codes_set(bufr_msg, 'unpack', 1)
             keys = codes_keys_iterator_new(bufr_msg)
             while codes_keys_iterator_next(keys):
@@ -57,44 +57,63 @@ def read_bufr_test(bufr_file, keys_get):
             bufr_msg = codes_bufr_new_from_file(f)
             if bufr_msg is None:
                 break
-            
+
             codes_set(bufr_msg, 'unpack', 1)
             keys = codes_keys_iterator_new(bufr_msg)
             data[f"msg_{iterator}"] = {}
             n_subsets = {}
+
+            # loop for keys
             while codes_keys_iterator_next(keys):
                 key = codes_keys_iterator_get_name(keys)
+                # only retrieve data from selected keys
                 if key in keys_get:
+                    # update number of subset for key
                     if key in n_subsets:
                         n_subsets[key] += 1
                     else:
                         n_subsets[key] = 1
                         data[f"msg_{iterator}"][key] = {}
 
+                    # retrieve data from selected subset
                     subset_number = n_subsets[key]
                     key_to_find = f"#{subset_number}#{key}"
                     try:
                         size = codes_get_size(bufr_msg, key_to_find)
                         if size == 1:
+                            # get float/int
                             value = codes_get(bufr_msg, key_to_find)
-                            if value == CODES_MISSING_LONG or value == CODES_MISSING_DOUBLE:
+                            if (
+                                value == CODES_MISSING_LONG
+                                or value == CODES_MISSING_DOUBLE
+                            ):
                                 value = np.nan
                             data[f"msg_{iterator}"][key][str(subset_number)] = value
                         elif size > 0:
-                            value = np.array(codes_get_array(bufr_msg, key_to_find), dtype=float)
+                            # get array
+                            value = np.array(
+                                codes_get_array(bufr_msg, key_to_find),
+                                dtype=float
+                            )
                             value[value == CODES_MISSING_LONG] = np.nan
                             value[value == CODES_MISSING_DOUBLE] = np.nan
                             data[f"msg_{iterator}"][key][str(subset_number)] = value
                         else:
-                            print(f"INFO: key '{key}' (subset '{subset_number}') is found but it has not values")
+                            print(
+                                f"INFO: key '{key}' (subset '{subset_number}'"
+                                ") is found but it has not values"
+                            )
                     except HashArrayNoMatchError:
-                        print(f"INFO: key '{key}' (subset '{subset_number}') is found but it can not be readed")
-                        pass
+                        print(
+                            f"INFO: key '{key}' (subset '{subset_number}') "
+                            "is found but it can not be readed"
+                        )
 
+            # release memory
             codes_keys_iterator_delete(keys)
             codes_release(bufr_msg)
             iterator += 1
-    
+
     return data
 
 
@@ -107,15 +126,22 @@ def get_data_from_bufr(bufr_file, keys_get):
         keys_get (list): list with the name of the keys to be extracted
 
     """
+    # get data from bufr
     data_bufr = read_bufr_test(bufr_file, keys_get)
+
+    # initialize dict for pd.DataFrame
     data_df = {}
     data_df["msg"] = []
     for key in keys_get:
         data_df[key] = []
+
+    # fill dict with data
     for msg, data_msg in data_bufr.items():
         data_df["msg"].append(msg)
         for key in keys_get:
             try:
+                # keys split into subsets appear as dicts with the subset
+                # number as the dict key
                 if len(data_msg[key]) > 1:
                     data_df[key].append(data_msg[key])
                 else:
