@@ -4,7 +4,7 @@ import cartopy.feature as cfeature
 import numpy as np
 import xarray as xr
 
-def plot_geo(ds, var, channel_idx=1, time_idx=None, cmap='viridis', figsize=(8, 6), ax=None):
+def plot_geo(ds, var, channel_idx=1, time_idx=None, cmap='viridis', figsize=(8, 6), ax=None, **kwargs):
     """
     Scatter plot for geostationary satellite dataset with optional basemap.
     
@@ -40,7 +40,7 @@ def plot_geo(ds, var, channel_idx=1, time_idx=None, cmap='viridis', figsize=(8, 
         lat = ds['latitude'].values.reshape(-1)
         data = ds[var].isel( channel=channel_idx).values.reshape(-1)
         mask = ~np.isnan(data)
-        sc = ax.scatter(lon[mask], lat[mask], c=data[mask], s=1, cmap=cmap, transform=ccrs.PlateCarree())
+        sc = ax.scatter(lon[mask], lat[mask], c=data[mask], s=1, cmap=cmap, transform=ccrs.PlateCarree(), **kwargs)
         ax.set_title(f"{var} | channel={channel_idx} | ALL times")
     else:
         # Plot specific time
@@ -48,7 +48,7 @@ def plot_geo(ds, var, channel_idx=1, time_idx=None, cmap='viridis', figsize=(8, 
         lat = ds['latitude'].isel(time=time_idx).values
         data = ds[var].isel(time=time_idx, channel=channel_idx).values
         mask = ~np.isnan(data)
-        sc = ax.scatter(lon[mask], lat[mask], c=data[mask], s=1, cmap=cmap, transform=ccrs.PlateCarree())
+        sc = ax.scatter(lon[mask], lat[mask], c=data[mask], s=1, cmap=cmap, transform=ccrs.PlateCarree(), **kwargs)
         ax.set_title(f"{var} | time={time_idx} | channel={channel_idx}")
 
     if ax is not None:    # and time_idx is not None:
@@ -61,7 +61,7 @@ def plot_geo(ds, var, channel_idx=1, time_idx=None, cmap='viridis', figsize=(8, 
 
 
 def plot_sat(ds, var, channel_idx=0, time_idx=None, cmap='viridis',
-              ax=None, figsize=(14, 6), add_colorbar=True, extent=None):
+              ax=None, figsize=(14, 6), add_colorbar=True, extent=None, **kwargs):
     """
     Scatter plot of Polar Satellites (ASCAT, IASI or AVHRR) from xarray.Dataset.
 
@@ -115,7 +115,7 @@ def plot_sat(ds, var, channel_idx=0, time_idx=None, cmap='viridis',
 
         mask = ~np.isnan(data)
         sc = ax.scatter(lon[mask], lat[mask], c=data[mask], s=1,
-                        cmap=cmap, transform=ccrs.PlateCarree())
+                        cmap=cmap, transform=ccrs.PlateCarree(), **kwargs)
         ax.set_title(f"{var} | {channel_dim}={channel_idx} | ALL times")
 
     else:
@@ -135,7 +135,7 @@ def plot_sat(ds, var, channel_idx=0, time_idx=None, cmap='viridis',
         ax.set_extent(extent, crs=ccrs.PlateCarree())
 
         sc = ax.scatter(lon[mask], lat[mask], c=data[mask], s=1,
-                        cmap=cmap, transform=ccrs.PlateCarree())
+                        cmap=cmap, transform=ccrs.PlateCarree(), **kwargs)
         ax.set_title(f"{var} | time={time_idx} | {channel_dim}={channel_idx}")
 
     if add_colorbar and sc is not None:
