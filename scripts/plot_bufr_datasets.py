@@ -1,6 +1,8 @@
 import matplotlib.pyplot as plt
 import cartopy.crs as ccrs
 import cartopy.feature as cfeature
+import numpy as np
+import xarray as xr
 
 def plot_geo(ds, var, channel_idx=1, time_idx=None, cmap='viridis', figsize=(8, 6), ax=None):
     """
@@ -58,10 +60,10 @@ def plot_geo(ds, var, channel_idx=1, time_idx=None, cmap='viridis', figsize=(8, 
 
 
 
-def plot_iasi(ds, var, channel_idx=0, time_idx=None, cmap='viridis',
+def plot_sat(ds, var, channel_idx=0, time_idx=None, cmap='viridis',
               ax=None, figsize=(14, 6), add_colorbar=True, extent=None):
     """
-    Scatter plot of IASI or AVHRR variable from xarray.Dataset.
+    Scatter plot of Polar Satellites (ASCAT, IASI or AVHRR) from xarray.Dataset.
 
     Parameters
     ----------

@@ -319,7 +319,7 @@ def df_to_dataset(df, varnames):
             for i, d in enumerate(df[var]):
                 for j, k in enumerate(all_keys):
                     arr[i, j, :] = d[str(k)]
-            data_vars[var] = (['time', 'key', 'point'], arr)
+            data_vars[var] = (['time', 'channel', 'point'], arr)
         
         # list or np.ndarray
         elif isinstance(sample, (list, np.ndarray)):
@@ -341,7 +341,7 @@ def df_to_dataset(df, varnames):
     # Create Dataset
     coords = {'time': time, 'point': np.arange(n_points)}
     if all_keys is not None:
-        coords['key'] = all_keys
+        coords['channel'] = all_keys
 
     ds = xr.Dataset(data_vars, coords=coords)
     
@@ -439,7 +439,7 @@ def df_to_dataset_geo(df, varnames):
     return ds
 
 
-    def df_to_dataset_iasi(df, avhrr_var='scaledMeanAvhrrRadiance', iasi_var='scaledIasiRadiance',
+def df_to_dataset_iasi(df, avhrr_var='scaledMeanAvhrrRadiance', iasi_var='scaledIasiRadiance',
                        valid_iasi_channels=None):
     """
     Converts IASI-like DataFrame into an xarray.Dataset.
