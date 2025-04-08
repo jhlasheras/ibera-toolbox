@@ -11,10 +11,10 @@
 ibera/
 │
 ├── src/               # Reusable Python code organized by purpose
-│   ├── processing/    # Data reading and preprocessing (e.g. ERA5)
+│   ├── processing/    # Data reading and preprocessing 
 │   ├── analysis/      # Statistical analysis, validation, etc.
 │   ├── plotting/      # Visualization and plotting functions
-│   └── utils/         # General-purpose utilities (file I/O, time tools, etc.)
+│   └── utils/         # General-purpose utilities
 │
 ├── scripts/           # Executable scripts (with `if __name__ == '__main__'`)
 ├── notebooks/         # Example notebooks for exploration or demonstration
@@ -24,7 +24,6 @@ ibera/
 ├── tests/             # Unit tests for validating functionality
 │
 ├── environment.yml    # Conda environment definition
-├── requirements.txt   # (Optional) pip dependencies
 └── README.md          # This file
 
 ```
@@ -32,22 +31,14 @@ ibera/
 
 ## how to get the code
 
->>>>>>> development
 ```bash
 git clone https://gitlab.aemet.es/Harmonie_AMOD/ibera.git $YOUR_INSTALL_DIR
 ```
-
 
 ## set up the tool
 
 ### virtual environment
 
-<<<<<<< HEAD
-In the following commands, it is assumed that you are working on the **ECMWF HPC**.
-Create a conda python enviroment using the provided yml file:
-```bash
-module load conda/23.11.0-0
-=======
 Create a conda python enviroment using the provided yml file.
 
 If working on the **ECMWF HPC**:
@@ -60,17 +51,13 @@ If working on  **AEMET servers**:
 module load anaconda
 ```
 
+Create environment
 
 ```bash 
->>>>>>> development
 conda env create -f environment.yml
 ```
 
 To update the environment with following updates use
 ```bash
 conda env update -f environment.yml
-<<<<<<< HEAD
 ```
-=======
-```
->>>>>>> development
