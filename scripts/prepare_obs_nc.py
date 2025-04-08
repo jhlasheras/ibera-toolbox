@@ -6,22 +6,12 @@ from datetime import datetime
 import pandas as pd
 import xarray as xr
 
+from src.utils.utils import read_json
+
 varname_conv = {
     "pcp24h": "pluvio24", "Tx24h": "TMAX24k", "Tn24h": "TMIN24k"
 }
 
-
-def read_json(file_json):
-    """
-    Load data from JSON file
-
-    Args:
-        file_json (str): Filename of the JSON file
-
-    """
-    with open(file_json, 'r', encoding='utf-8') as file:
-        data = json.load(file)
-    return data
 
 
 def build_dataset(df, stations_data, var_name):

@@ -7,7 +7,8 @@ import xarray as xr
 import matplotlib.pyplot as plt
 import cartopy.crs as ccrs
 
-from visualization import create_figure_and_axes
+from src.plotting.visualization import create_figure_and_axes
+from src.utils.utils import read_json
 
 NAMEFILE_NC = "n_records_@var@_@bbdd@.nc"
 region_plot_params = {
@@ -41,19 +42,6 @@ region_plot_params = {
     }
 }
 vars_surface = ["pcp24h", "Tx24h", "Tn24h"]
-
-
-def read_json(file_json):
-    """
-    Load data from JSON file
-
-    Args:
-        file_json (str): Filename of the JSON file
-
-    """
-    with open(file_json, 'r', encoding='utf-8') as file:
-        data = json.load(file)
-    return data
 
 
 def main():
