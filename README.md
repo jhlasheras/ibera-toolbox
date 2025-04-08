@@ -51,13 +51,13 @@ If working on  **AEMET servers**:
 module load anaconda
 ```
 
-Create environment
+**Create environment**
 
 ```bash 
 conda env create -f environment.yml
 ```
 
-To update the environment with following updates use
+To **update the environment** with following updates use
 ```bash
 conda env update -f environment.yml
 ```
