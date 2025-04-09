@@ -1,0 +1,47 @@
+#!/bin/bash 
+#source $HOME/.bashrc
+module load ecmwf-toolbox
+
+
+TEMP=$SCRATCH                 
+
+EXP=AIBC_ibera_mc90_iasi
+BINDIR=$TEMP/hm_home/$EXP/bin
+HM_LIB=$PERM/hm_lib/$EXP/lib
+HM_SCR=$HM_LIB/scr 
+ECDIR="ec:/mdk/harmonie/$EXP"
+DDIR=$TEMP/hm_home/$EXP/archive
+ODIR=/ec/res4/scratch/$USER/hm_home/$EXP/grib_sel
+[ -d $ODIR ] || mkdir -p $ODIR
+
+export ECCODES_DEFINITION_PATH="$HM_LIB/const/eccodes/definitions:$HM_LIB/util/gl/definitions:$ECCODES_DIR/share/eccodes/definitions"
+
+DTGBEG=2016062400;DTGEND=2016062400;FCINT=03
+
+DTG=$DTGBEG
+while [ $DTG -le $DTGEND ]
+do
+  echo "${DTG}.."
+
+  YY=`echo $DTG | cut -c1-4`
+  MM=`echo $DTG | cut -c5-6`
+  DD=`echo $DTG | cut -c7-8`
+  HH=`echo $DTG | cut -c9-10`
+  ARCHIVE=$DDIR/$YY/$MM/$DD/$HH
+  [ -d $ARCHIVE ] || mkdir -p $ARCHIVE
+  cd $ARCHIVE
+
+  ls fc*[0-9]  1>/dev/null 2>/dev/null
+  if [ $? -ne 0 ]; then 
+    ls fc*gz  1>/dev/null 2>/dev/null
+    if [ $? -ne 0 ]; then 
+      echo "ecp $ECDIR/$YY/$MM/$DD/$HH/fc*gz ."
+      ecp $ECDIR/$YY/$MM/$DD/$HH/fc*gz .  || echo "data not available"
+    fi
+  fi
+
+  DTG=`$HM_SCR/mandtg $DTG + $FCINT`
+
+done # date loop
+
+exit 0
