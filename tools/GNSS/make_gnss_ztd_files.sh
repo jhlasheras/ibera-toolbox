@@ -73,6 +73,6 @@ echo "Now running Get_old_merge.sh to merge with prev GPS file from ecfs + make 
 
 echo "Now running gps_to_obsoul.py to process GPS data into obsoul format"
 cd ../../ # repo level
-PYTHONPATH=src python3 scripts/gps_to_obsoul.py $data_path "$first_year$first_mon" "$last_year$last_mon"
+python -m scripts.gps_to_obsoul $data_path "$first_year$first_mon" "$last_year$last_mon"
 
 exit
