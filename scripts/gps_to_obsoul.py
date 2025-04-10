@@ -6,7 +6,7 @@ from glob import glob
 from datetime import datetime
 import pandas as pd
 
-from processing.manage_gnss import GpsFile
+from src.processing.manage_gnss import GpsFile
 
 
 def exec_bash(command_line):
