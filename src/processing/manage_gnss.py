@@ -1,7 +1,12 @@
+"""Module providing the GpsFile class"""
+
 from datetime import datetime, timedelta
 import re
 import pandas as pd
 import numpy as np
+
+from src.utils.utils import lon_deg_standar
+from src.utils.dfutils import create_date_column_from_columns, get_values_filter_dataframe
 
 
 class GpsFile(object):
@@ -90,10 +95,10 @@ class GpsFile(object):
         # get data from gps file
         cols_gps = ["lat", "lon_standard", "stat_cent", "hgt", "ztotdel"]
         for station in self.stations:
-            values = GpsFile.get_value_dataframe(
-                self.data,
-                {"stat_cent": station, "date_str": date_to_get},
-                cols_gps
+            values = get_values_filter_dataframe(
+                df=self.data,
+                filter_dict={"stat_cent": station, "date_str": date_to_get},
+                cols=cols_gps
             )
             if values is None:
                 values = [np.nan] * len(cols_gps)
@@ -105,10 +110,10 @@ class GpsFile(object):
             cols_white_list = ["zdts", "zbias", "zobserr"]
             for station in self.stations:
                 stat_white_list = station[:-4]
-                ztds, zbias, zobserr = GpsFile.get_value_dataframe(
-                    self.white_list,
-                    {"stat": stat_white_list},
-                    cols_white_list
+                ztds, zbias, zobserr = get_values_filter_dataframe(
+                    df=self.white_list,
+                    filter_dict={"stat": stat_white_list},
+                    cols=cols_white_list
                 )
                 data_obsoul["zdts"].append(ztds)
                 data_obsoul["zbias"].append(zbias)
@@ -168,9 +173,9 @@ class GpsFile(object):
         df = pd.read_csv(
             self.file, sep=r'\s+', header=None, names=self.columns
         )
-        df["lon_standard"] = df["lon"].apply(GpsFile.lon_deg_standar)
-        df["date_str"] = GpsFile.join_columns_df(
-            df, "year", "month", "day", "hour"
+        df["lon_standard"] = df["lon"].apply(lon_deg_standar)
+        df = create_date_column_from_columns(
+            df, "date_str", "year", "month", "day", "hour"
         )
         return df.copy()
 
@@ -210,50 +215,3 @@ class GpsFile(object):
             formatter = v
             df[k] = df[k].apply(formatter.format)
 
-    @staticmethod
-    def lon_deg_standar(lon_old):
-        """Convert longitude ranging from 0 to 360 into standard longitude.
-
-        Args:
-            lon_old (float): longitude value ranging from 0 to 360
-        """
-        if lon_old > 180.:
-            lon_new = lon_old - 360.
-        else:
-            lon_new = lon_old
-        return lon_new
-
-    @staticmethod
-    def join_columns_df(df, *columns):
-        """Create a new column with the concatenated str values of *columns
-
-        Args:
-            df (pd.DataFrame): df with data
-            *columns (str): column names to be selected from df
-
-        """
-        new_col = df[list(columns)].apply(
-            lambda row: "".join([str(v).zfill(2) for v in row]), axis=1
-        )
-        return new_col.copy()
-
-    @staticmethod
-    def get_value_dataframe(df, filter_dict, cols):
-        """Returns the values of several columns after filtering df
-
-        Args:
-            df (pd.DataFrame): df with data
-            filter_dict (dict): dictionary which is used to filter df
-            cols (list | str): columns from which to get the values
-
-        """
-        df_filter = df.copy()
-        for k, v in filter_dict.items():
-            df_filter = df_filter[df_filter[k] == v].copy()
-        values = list(df_filter[cols].values)
-        if len(values) == 0:
-            return None
-        elif len(values) == 1:
-            return values[0]
-        else:
-            return values

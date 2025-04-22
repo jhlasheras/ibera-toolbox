@@ -1,4 +1,8 @@
+"""Module providing useful functions for python"""
+
 import json
+import subprocess
+from glob import glob
 
 def read_json(file_json):
     """
@@ -11,3 +15,57 @@ def read_json(file_json):
     with open(file_json, 'r', encoding='utf-8') as file:
         data = json.load(file)
     return data
+
+
+def exec_bash(command_line):
+    """
+    Execute a bash command line from python
+    
+    Args:
+        command_line (str): Command line to run
+
+    """
+    subprocess.run(command_line.split(" "), check=True)
+
+
+def unpack_targz(file_name, path_unpack="."):
+    """
+    Unpacks the contents of a compressed tar.gz archive into a specified 
+    directory.
+
+    Args:
+        file_name (str): Name of the file to be decompressed
+        path_unpack (str): Directory where to store the content of the file. 
+            Default is '.' (current directory)
+
+    """
+    exec_bash(f"tar -xzf {file_name} -C {path_unpack}")
+    print(f"INFO: file '{file_name}' unpacked into '{path_unpack}' directory")
+
+
+def list_sorted_dir(string_chain):
+    """
+    Returns an alphabetical list of files that appear when executing in bash: 
+    ls <string_chain>.
+
+    Args:
+        string_chain (str): string to do "ls" to
+
+    """
+    files = glob(string_chain)
+    files.sort()
+    return files
+
+
+def lon_deg_standar(lon_old):
+    """Convert longitude ranging from 0 to 360 into standard longitude.
+
+    Args:
+        lon_old (float): longitude value ranging from 0 to 360
+    """
+    if lon_old > 180.:
+        lon_new = lon_old - 360.
+    else:
+        lon_new = lon_old
+    return lon_new
+

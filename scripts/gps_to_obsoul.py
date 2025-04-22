@@ -1,27 +1,11 @@
 import sys
 import os
 import shutil
-import subprocess
-from glob import glob
 from datetime import datetime
 import pandas as pd
 
 from src.processing.manage_gnss import GpsFile
-
-
-def exec_bash(command_line):
-    subprocess.run(command_line.split(" "), check=True)
-
-
-def unpack_targz(file, path_unpack="."):
-    exec_bash(f"tar -xzf {file} -C {path_unpack}")
-    print(f"INFO: file '{file}' unpacked into '{path_unpack}' directory")
-
-
-def list_sorted_dir(string_chain):
-    files = glob(string_chain)
-    files.sort()
-    return files
+from src.utils.utils import unpack_targz, list_sorted_dir
 
 
 def main(path_downloads, yyyymm_ini, yyyymm_end):
