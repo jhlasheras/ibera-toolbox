@@ -1,0 +1,204 @@
+#!/bin/ksh 
+ls -l $0 |\
+awk '{print "script:",$NF," - last modified:",$(NF-3),$(NF-2),$(NF-1)}' 1>&2
+#|===================================================================|#
+#|                                                                   |#
+#| script:                                                           |#
+#|            Prepara_ciclo_desde_otro_exp                           |#
+#|                                                                   |#
+#| proposito:                                                        |#
+#|            Copia First Guess y ficheros VARBC de un experimento   |#
+#|            hermano para continuar con la integracion DTG          |#
+#|                                                                   |#
+#| argumentos:                                                       |#
+#|            EXP experimento de referencia                          |#
+#|            DTG fecha a integrar                                   |#
+#|       fromUSER usuario del EXP de referencia                      |#
+#|           OEXP experimento a integrar                             |#
+#|                                                                   |#
+#|===================================================================|#
+
+alias -x mandtg=/lustre/etmp/pharmonie/hm_home/AIB/lib/scr/mandtg   
+
+# ---------------------
+# Variables de entrada
+# ---------------------
+
+# Valores por defecto:
+EXP=nose
+OEXP=nose
+DTG=-1
+TFLAG=min
+TSTEP=75
+FCINT=03
+fromUSER=hirexpl   
+
+
+errflg=0
+while getopts e:h:t:u:o:  option
+do
+   case $option in
+   e)   EXP=$OPTARG;;
+   h)   DTG=$OPTARG;;
+   u)   fromUSER=$OPTARG;;
+   o)   OEXP=$OPTARG;;
+   \?) errflg=1;;
+   esac
+done
+
+
+if [ "$errflg" -ne "0" ]; then
+    echo
+    echo "Uso: $0 -e fromEXP -h  DTG -u fromUSER -o $OEXP "
+    echo "Default: $0 -e $EXP -h  $DTG -u $fromUSER [ -o toEXP ]"
+    exit 1
+fi
+if [ "$EXP" =  "nose" ]; then
+    echo
+    echo "Por favor, define EXP origen"        
+    echo "Uso: $0 -e fromEXP -h  DTG -t TSTEP -u fromUSER -o toEXP"
+    exit 1
+fi
+if [ "$OEXP" =  "nose" ]; then
+    OEXP=$EXP 
+fi
+
+HM_DATA=$TEMP/hm_home/$OEXP
+HM_WD=$HOME/hm_home/$OEXP
+echo 
+echo "Experimento destino: $HM_DATA"
+
+if [ $fromUSER = hirexpl ]; then
+  HM_DATAref=/lustre/etmp/$fromUSER/hm_home/$EXP
+  PERMref=/HPCREP/ARCHIVO/$EXP              
+elif [ $fromUSER = pharmonie ]; then
+  HM_DATAref=/lustre/etmp/$fromUSER/hm_home/$EXP
+  PERMref=/MASIVO/$fromUSER/harmonie/$EXP
+else
+  HM_DATAref=/lustre/utmp/$fromUSER/hm_home/$EXP
+  PERMref=/MASIVO/$fromUSER/harmonie/$EXP
+fi
+
+
+# Obtiene First Guess
+ 
+  echo
+  echo "Obtiene First Guess"
+  DTGfg=`mandtg $DTG + -$FCINT`
+  
+  YY=`echo $DTGfg | cut -c1-4`
+  MM=`echo $DTGfg | cut -c5-6` 
+  DD=`echo $DTGfg | cut -c7-8`
+  HH=`echo $DTGfg | cut -c9-10`
+
+  FROMDIR=$HM_DATAref/archive/$YY/$MM/$DD/$HH
+  FROMDIRperm=$PERMref/$YY/$MM/$DD/$HH
+  ARCHIVE=$HM_DATA/archive/$YY/$MM/$DD/$HH
+  if [ ! -d $FROMDIR -a ! -d $FROMDIRperm ]; then
+    echo "Ni $FROMDIR ni $FROMDIRperm disponibles"
+    exit 1
+  fi
+
+ [ -d $ARCHIVE ] || mkdir -p $ARCHIVE
+ cd $ARCHIVE
+ echo "$ARCHIVE <--"
+
+ LLLL_75=`expr $FCINT \* 3600 / 75 | awk '{printf "%04d",$1}'`
+ LLLL_60=`expr $FCINT \* 3600 / 60 | awk '{printf "%04d",$1}'`
+ if [ $TFLAG = min ]; then
+   if [ $TSTEP -eq 60 ]; then
+     LLLL=$LLLL_60
+   else
+     LLLL=$LLLL_75
+   fi
+ else # hours
+   LLLLh=`expr $FCINT | awk '{printf "%04d",$1}'`
+   LLLL=$LLLLh
+ fi
+
+   if [ -s $FROMDIR/ICMSHHARM+${LLLL}.sfx -a -s $FROMDIR/ICMSHHARM+${LLLL} ]; then
+     echo "  $FROMDIR/ICMSHHARM+${LLLL}.sfx $FROMDIR/ICMSHHARM+${LLLL}"
+     \cp $FROMDIR/ICMSHHARM+${LLLL}.sfx $FROMDIR/ICMSHHARM+${LLLL}  $ARCHIVE
+   elif [ -s $FROMDIRperm/ICMSHHARM+${LLLL}.sfx -a -s $FROMDIRperm/ICMSHHARM+${LLLL} ]; then
+     echo "  $FROMDIRperm/ICMSHHARM+${LLLL}.sfx $FROMDIRperm/ICMSHHARM+${LLLL}"
+     \cp $FROMDIRperm/ICMSHHARM+${LLLL}.sfx $FROMDIRperm/ICMSHHARM+${LLLL}  $ARCHIVE
+   else
+     echo " ${LLLL} FG no disponible"
+     exit
+   fi
+
+  if [ -s ICMSHHARM+${LLLL}.sfx -a  -s ICMSHHARM+${LLLL} ]; then
+    if [ $TFLAG = min ]; then
+      if [ $TSTEP -eq 60 ]; then
+        set -x
+        ln -sf ICMSHHARM+${LLLL}.sfx ICMSHHARM+${LLLL_75}.sfx
+        ln -sf ICMSHHARM+${LLLL}     ICMSHHARM+${LLLL_75}
+        set +x
+      else
+        set -x
+        ln -sf ICMSHHARM+${LLLL}.sfx ICMSHHARM+${LLLL_60}.sfx
+        ln -sf ICMSHHARM+${LLLL}     ICMSHHARM+${LLLL_60}
+        set +x
+      fi
+    else
+        set -x
+        ln -sf ICMSHHARM+${LLLL}.sfx ICMSHHARM+${LLLL_75}.sfx
+        ln -sf ICMSHHARM+${LLLL}     ICMSHHARM+${LLLL_75}
+        ln -sf ICMSHHARM+${LLLL}.sfx ICMSHHARM+${LLLL_60}.sfx
+        ln -sf ICMSHHARM+${LLLL}     ICMSHHARM+${LLLL_60}
+        set +x
+    fi
+ fi
+
+# Obtiene los coefs del VARBC
+
+ echo
+ echo "Obtiene los coefs del VARBC"
+ LL=03
+ while [ $LL -le 24 ]
+ do
+  DTGvarbc=`$HM_DATAref/lib/scr/mandtg $DTG + -$LL`
+  
+  YY=`echo $DTGvarbc | cut -c1-4`
+  MM=`echo $DTGvarbc | cut -c5-6` 
+  DD=`echo $DTGvarbc | cut -c7-8`
+  HH=`echo $DTGvarbc | cut -c9-10`
+
+  ARCHIVE=$HM_DATA/archive/$YY/$MM/$DD/$HH
+  [ -d $ARCHIVE ] || mkdir -p $ARCHIVE
+  FROMDIR=$HM_DATAref/archive/$YY/$MM/$DD/$HH
+  FROMDIRperm=$PERMref/$YY/$MM/$DD/$HH
+
+  LVARBCdata=nose
+  if [ -s $FROMDIR/VARBC.cycle ]; then
+    echo "$FROMDIR/VARBC.cycle --> $ARCHIVE"
+    \cp $FROMDIR/VARBC.cycle $ARCHIVE
+  elif [ -s $FROMDIRperm/VARBC.cycle ]; then
+    echo "$FROMDIRperm/VARBC.cycle --> $ARCHIVE"
+    \cp $FROMDIRperm/VARBC.cycle $ARCHIVE
+  else 
+     echo "VARBC.cycle  $YY$MM$DD$HH no disponible"
+     LVARBCdata=no
+     break
+  fi
+  LL=`expr $LL + $FCINT | awk '{printf "%02d",$1}'` 
+
+done 
+
+cd $HM_WD 
+cat <<EOF > progress.log
+DTG=$DTG export DTG
+DTGBEG=2016120100
+EOF
+
+cat <<EOF > progressPP.log
+DTGPP=$DTG export DTGPP
+EOF
+
+echo
+echo "$EXP $DTG preparado para continuar con ./Harmonie continue"
+echo "$0 HA TERMINADO"
+echo 
+
+
+exit 0
