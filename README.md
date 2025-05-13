@@ -18,6 +18,7 @@ ibera/
 │
 ├── scripts/           # Executable scripts (with `if __name__ == '__main__'`)
 ├── notebooks/         # Example notebooks for exploration or demonstration
+├── dashboards/        # Dashboard apps
 ├── tools/             # Auxiliary scripts (e.g., shell scripts)
 ├── config/            # Configuration files (e.g., .json, .yaml)
 │
@@ -61,3 +62,13 @@ To **update the environment** with following updates use
 ```bash
 conda env update -f environment.yml
 ```
+
+## Launch a Dashboard
+
+Dashboards can be launched locally or in an AEMET server preferably, if wanted to be shared.
+**TMUX** or similar apps are recomended in order to avoid \it{pipeline errors} that will kill the app when lossing conexion.
+
+For example in noreste, within a tmux session, launch:
+	```python portugal_ccma_map-ts_dashboard.py```
+
+ 
