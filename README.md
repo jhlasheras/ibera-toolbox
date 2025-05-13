@@ -69,6 +69,8 @@ Dashboards can be launched locally or in an AEMET server preferably, if wanted t
 **TMUX** or similar apps are recomended in order to avoid \it{pipeline errors} that will kill the app when lossing conexion.
 
 For example in noreste, within a tmux session, launch:
-	```python portugal_ccma_map-ts_dashboard.py```
+```bash
+python portugal_ccma_map-ts_dashboard.py
+```
 
  
