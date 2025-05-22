@@ -1,20 +1,15 @@
 import logging
 import os
 import argparse
+import shutil
 from datetime import datetime
 
 import numpy as np
 import pandas as pd
 import xarray as xr
 
-logging.basicConfig(
-    filename='errores.log',
-    level=logging.ERROR,
-    format='%(asctime)s - %(levelname)s - %(message)s'
-)
-
-from src.utils.utils import read_json
-from src.utils.dfutils import create_datetime_column_from_columns, get_values_filter_dataframe
+from src.utils.utils import read_json, configure_logging
+from src.utils.dfutils import create_datetime_column_from_columns
 
 varname_conv = {
     "pcp24h": "pluvio24", "Tx24h": "TMAX24k", "Tn24h": "TMIN24k"
@@ -23,8 +18,17 @@ vars_descrp = {
     "pcp24h": {
         "units": "mm",
         "descrp" : "total ammount of precipitation in 24 h"
+    },
+    "Tx24h": {
+        "units": "K",
+        "descrp" : "maximum temperature of selected day"
+    },
+    "Tn24h": {
+        "units": "K",
+        "descrp" : "minimum temperature of selected day"
     }
 }
+DTG_FORMAT = "%Y%m%d%H"
 
 
 def check_span_csv_date(df, date):
@@ -34,17 +38,19 @@ def check_span_csv_date(df, date):
     date_file = df_with_date["Date"].unique().to_pydatetime()
     date_day = datetime(date.year, date.month, date.day)
     if len(date_file) > 1:
-        raise ValueError(
+        msg = (
             f"File with date {date.strftime('%Y%m%d')} has more than 1 "
             f"unique date: {date_file}"
         )
+        logging.error(msg)
     elif date_file.item() != date_day:
-        raise ValueError(
+        msg = (
             f"File with date {date_day} has different date inside: "
             f"'{date_file}'"
         )
+        logging.error(msg)
     else:
-        pass
+        return
 
 
 def build_dataset_from_span_csv(df, date, column, var, var_attrs):
@@ -106,18 +112,35 @@ def check_stations_datasets(ds, ds_all):
     for station, lat, lon in values_to_check:
         if station in coords_all:
             lat0, lon0 = coords_all[station]
-            if not (np.isclose(lat, lat0) and np.isclose(lon, lon0)):
-                raise ValueError(
-                    f"Coordenadas inconsistentes para estación '{station_id}': "
+            if not (np.isclose(lat, lat0, atol=2e-4, rtol=0) and np.isclose(lon, lon0, atol=2e-4, rtol=0)):
+                msg = (
+                    f"Inconsistent coordinates for station '{station}': "
                     f"NetCDF=({lat0}, {lon0}), CSV=({lat}, {lon})"
                 )
+                logging.error(msg)
+                ds = ds.drop_sel(stations=station)
         else:
             for sid, (lat0, lon0) in coords_all.items():
-                if np.isclose(lat, lat0) and np.isclose(lon, lon0):
+                if np.isclose(lat, lat0, atol=2e-4, rtol=0) and np.isclose(lon, lon0, atol=2e-4, rtol=0):
                     msg = (
-                        f"File for date '{date}': New station '{station}' has the same coordinates ({lat}, {lon}) that one previous-recorded station '{sid}': ({lat0}, {lon0})"
+                        f"File for date '{date}': New station '{station}' has"
+                        f" the same coordinates ({lat}, {lon}) that one "
+                        f"previous-recorded station '{sid}': ({lat0}, {lon0})"
                     )
-                    logging.error(msg)
+                    logging.warning(msg)
+    ds = replace_coords(ds_all, ds)
+    return ds
+
+
+def replace_coords(ds_total, ds_new):
+    """
+    Replace coordinates from common stations once they pass de tolerance of 
+    0.0002
+    """
+    common_stations = np.intersect1d(ds_total.stations, ds_new.stations)
+    for coord in ['lat', 'lon', 'alt']:
+        ds_new[coord].loc[dict(stations=common_stations)] = ds_total[coord].sel(stations=common_stations)
+    return ds_new
 
 
 def main():
@@ -134,11 +157,11 @@ def main():
         "--database", type=str, help="name of the database to be processed"
     )
     parser.add_argument(
-        "--year_ini", type=int, default=2020,
+        "--dtg_ini", type=int, default=2020,
         help="initial year for summary station's data"
     )
     parser.add_argument(
-        "--year_end", type=int, default=2020,
+        "--dtg_end", type=int, default=2020,
         help="end year for summary station's data"
     )
     parser.add_argument(
@@ -170,10 +193,10 @@ def main():
     )
 
     # dates
-    year_ini = args.year_ini
-    year_end = args.year_end
-    date_ini = datetime(year_ini, 1, 1)
-    date_end = datetime(year_end, 12, 31, 23)
+    dtg_ini = args.dtg_ini
+    dtg_end = args.dtg_end
+    date_ini = datetime.strptime(str(dtg_ini), DTG_FORMAT)
+    date_end = datetime.strptime(str(dtg_end), DTG_FORMAT)
     dates_to_find = pd.date_range(
         date_ini, date_end, freq="1h"
     ).to_pydatetime()
@@ -189,6 +212,8 @@ def main():
 
     # collect obs
     db = args.database
+    file_logging = f"collect_{var_name}_{db}.log"
+    configure_logging(file_logging)
     column_var = data_obs["BBDD"][db][obs_format_orig]["column_values"][var_name]
     # filename ("K" units) is diferent in BNDC and SIAR
     if (
@@ -196,9 +221,9 @@ def main():
         and (var_name == "Tx24h" or var_name == "Tn24h")
     ):
         var_get = var_get.replace("k", "K")
-    print(
-        f"INFO: collecting '{var_get}' info from '{db}' database. Column to "
-        f"get: '{column_var}'"
+    logging.info(
+        f"Collecting '{var_get}' info from '{db}' database. Column to get: "
+        f"'{column_var}'"
     )
 
     # make output dir
@@ -221,12 +246,11 @@ def main():
         )        
         # check file exists
         if os.path.isfile(filename):
-            print(f"INFO: reading '{filename}'")
+            logging.info(f"Reading '{filename}'")
             df_day = pd.read_csv(
                 filename,
                 sep="\t",
                 dtype={"IND": str},
-                #index_col="IND"
             )
             check_span_csv_date(df_day, date)
             ds = build_dataset_from_span_csv(
@@ -237,9 +261,11 @@ def main():
                 var_attrs=vars_descrp[var_name]
             )
             if os.path.isfile(file_nc):
-                print(f"INFO: file '{file_nc}' found. Combining...")
+                logging.info(f"File '{file_nc}' found. Combining...")
                 ds_all = xr.open_dataset(file_nc)
-                check_stations_datasets(ds, ds_all)
+                ds = check_stations_datasets(ds, ds_all)
+                ds.stations.astype(str)
+                ds_all.stations.astype(str)
                 ds_to_save = xr.combine_by_coords(
                     [ds_all, ds],
                     compat="no_conflicts",
@@ -247,13 +273,26 @@ def main():
                     join="outer",
                     fill_value=np.nan
                 )
+                
                 ds_all.close()
             else:
                 ds_to_save = ds.copy()
-            ds_to_save.to_netcdf(file_nc)
-            print(f"INFO: file '{file_nc}' saved")
-        else:
-            print(f"INFO: file '{filename}' not found")
+            
+            ds_to_save.to_netcdf(
+                file_nc, 
+                encoding={'time': {'units': 'seconds since 1950-01-01'}}
+            )
+            
+            ds.close()
+            logging.info(f"New file '{file_nc}' saved")
+
+    # move log file
+    if os.path.isfile(os.path.join(path_save_nc, file_logging)):
+        date_now = datetime.now()
+        file_logging = date_now.strftime(
+            f"{file_logging.split('.')[0]}_%Y%m%d%H%M.log"
+        )
+    shutil.move(file_logging, path_save_nc)
 
 
 if __name__ == "__main__":
