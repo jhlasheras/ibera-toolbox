@@ -39,7 +39,14 @@ else
 fi
 
 # Copy experiment
+HIST_FILE_ORIG="/home/$USER_orig/hm_home/$ORIG/history.log"
+if [ -f "$HIST_FILE_ORIG" ]; then
+    mv "$HIST_FILE_ORIG" "${HIST_FILE_ORIG}_orig"
+fi
 cp -r /home/$USER_orig/hm_home/$ORIG/* "$HM_HOME/$DEST"
+if [ -f "${HIST_FILE}_orig" ]; then
+    rm "${HIST_FILE}_orig"
+fi
 if [ $? -eq 0 ]; then
     echo "INFO: experiment '$DEST' copied from experiment '$ORIG' into '$HM_HOME'" | tee -a "$HIST_FILE"
 else
@@ -83,6 +90,9 @@ while [[ "$date_iter" -le "$date_end" ]]; do
             cp "$src_dir/VARBC.cycle" "$dest_dir/" 2>/dev/null
             echo "INFO: $src_dir/VARBC.cycle copied in $dest_dir/" | tee -a "$HIST_FILE"
         fi
+    else
+        ecp "$ecfs_dir/VARBC.cycle" "$dest_dir/" 2>/dev/null
+        echo "INFO: $ecfs_dir/VARBC.cycle copied in $dest_dir/" | tee -a "$HIST_FILE"
     fi
 
     date_iter=$(date -d "${date_iter:0:8} ${date_iter:8:2} +3 hours" +%Y%m%d%H)
@@ -102,6 +112,10 @@ if [ -d "$src_dir" ]; then
         cp $src_dir/ICMSHHARM+0003* "$dest_dir/" 2>/dev/null
         echo "INFO: $src_dir/ICMSHHARM+0003* copied in $dest_dir/" | tee -a "$HIST_FILE"
     fi
+else
+    ecp "$ecfs_dir/ICMSHHARM+0003*" "$dest_dir/" 2>/dev/null
+    echo "INFO: $ecfs_dir/ICMSHHARM+0003* copied in $dest_dir/" | tee -a "$HIST_FILE" 
 fi
 
+echo "Compile with: ./Harmonie continue BUILD=yes"
 echo "-- Aditional modifications --" >> "$HIST_FILE"
