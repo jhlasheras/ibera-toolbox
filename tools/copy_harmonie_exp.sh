@@ -1,17 +1,51 @@
 #!/bin/bash
 
-# ORIG DEST and USER_orig arguments are required. CLIM, CC and OBS are optional
-if [ "$#" -lt 3 ]; then
-    echo "Use: $0 ORIG DEST USER_orig [CLIM] [CC] [OBS] (default: ORIG)"
+# Initialize variables
+ORIG=""
+DEST=""
+USER_orig=""
+CLIM=""
+CC=""
+OBS=""
+DTG=""
+
+# Show help
+usage() {
+    echo "Use: $0 -o ORIG -d DEST -u USER_orig [-c CLIM] [-b CC] [-s OBS] [-f DTG]"
     exit 1
+}
+
+# Parsing arguments
+while getopts ":o:d:u:c:b:s:f:" opt; do
+  case ${opt} in
+    o ) ORIG=$OPTARG ;;
+    d ) DEST=$OPTARG ;;
+    u ) USER_orig=$OPTARG ;;
+    c ) CLIM=$OPTARG ;;
+    b ) CC=$OPTARG ;;
+    s ) OBS=$OPTARG ;;
+    f ) DTG=$OPTARG ;;
+    \? )
+      echo "ERROR: Invalid option: -$OPTARG" >&2
+      usage
+      ;;
+    : )
+      echo "ERROR: Option -$OPTARG requires and argument." >&2
+      usage
+      ;;
+  esac
+done
+
+# Validate mandatory arguments
+if [ -z "$ORIG" ] || [ -z "$DEST" ] || [ -z "$USER_orig" ]; then
+    echo "ERROR: Need to specify -o ORIG -d DEST -u USER_orig"
+    usage
 fi
 
-ORIG=$1
-DEST=$2
-USER_orig=$3
-CLIM=${4:-"/scratch/$USER_orig/hm_home/$ORIG"}
-CC=${5:-"/scratch/$USER_orig/hm_home/$ORIG"}
-# OBS=$6 in process...
+# Default values 
+CLIM=${CLIM:-"/scratch/$USER_orig/hm_home/$ORIG"}
+CC=${CC:-"/scratch/$USER_orig/hm_home/$ORIG"}
+
 
 # Base paths
 HM_HOME="$HOME/hm_home"
@@ -28,14 +62,24 @@ if [ ! -d "/home/$USER_orig/hm_home/$ORIG" ]; then
     exit 1
 fi
 
-# Get last date from orig exp
-LOG_FILE="/home/$USER_orig/hm_home/$ORIG/progress.log"
-if [ -f "$LOG_FILE" ]; then
-    DTG=$(grep -oP 'DTG=\d{10}' "$LOG_FILE" | head -1 | cut -d '=' -f2)
-    echo "INFO: Continue date: $DTG" | tee -a "$HIST_FILE"
+# If DTG is not defined get last date from orig exp
+if [ -z "$DTG" ]; then
+    LOG_FILE="$ORIG_HOME/progress.log"
+    if [ -f "$LOG_FILE" ]; then
+        DTG=$(grep -oP 'DTG=\d{10}' "$LOG_FILE" | head -1 | cut -d '=' -f2)
+        echo "INFO: DTG extraído del log: $DTG" | tee -a "$HIST_FILE"
+    else
+        echo "ERROR: '$LOG_FILE' not found or given with -f" | tee -a "$HIST_FILE"
+        exit 1
+    fi
 else
-    echo "ERROR: '$LOG_FILE' not found" | tee -a "$HIST_FILE"
-    exit 1
+    echo "INFO: DTG given: $DTG" | tee -a "$HIST_FILE"
+
+    # Modify original logs with new DTG
+    sed -i "s/DTG=[0-9]\{10\}/DTG=$DTG/" "$ORIG_HOME/progress.log" 2>/dev/null
+    sed -i "s/DTGPP=[0-9]\{10\}/DTGPP=$DTG/" "$ORIG_HOME/progressPP.log" 2>/dev/null
+    sed -i "s/DTGMCI=[0-9]\{10\}/DTGMCI=$DTG/" "$ORIG_HOME/progressMCI.log" 2>/dev/null
+    echo "INFO: DTG updated in log files from original experiment." | tee -a "$HIST_FILE"
 fi
 
 # Copy experiment
