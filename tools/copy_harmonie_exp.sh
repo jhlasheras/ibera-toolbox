@@ -82,6 +82,15 @@ else
     echo "INFO: DTG updated in log files from original experiment." | tee -a "$HIST_FILE"
 fi
 
+# Replace ECF_HOST in Env_system if USER in list
+users_ecfg=("esp9013" "esp0754")
+ENV_FILE="$ORIG_HOME/Env_system"
+
+if [[ " ${users_ecfg[*]} " =~ " ${USER_orig} " && -f "$ENV_FILE" ]]; then
+    sed -i "s/ecflow-gen-${USER_orig}-001/ecfg-${USER_orig}-1/g" "$ENV_FILE"
+    echo "INFO: Reemplazado 'ecflow-gen-${USER_orig}-001' por 'ecfg-${USER_orig}-1' en Env_system" | tee -a "$HIST_FILE"
+fi
+
 # Copy experiment
 HIST_FILE_ORIG="/home/$USER_orig/hm_home/$ORIG/history.log"
 if [ -f "$HIST_FILE_ORIG" ]; then
