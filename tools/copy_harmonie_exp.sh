@@ -130,7 +130,7 @@ done
 
 # Copy VARBC files
 date_iter=$date_prev
-while [[ "$date_iter" -l "$date_end" ]]; do
+while [[ "$date_iter" -lt "$date_end" ]]; do
     src_dir="/scratch/$USER_orig/hm_home/$ORIG/archive/${date_iter:0:4}/${date_iter:4:2}/${date_iter:6:2}/${date_iter:8:2}"
     dest_dir="$HM_TEMP/$DEST/archive/${date_iter:0:4}/${date_iter:4:2}/${date_iter:6:2}/${date_iter:8:2}"
     ecfs_dir="ec:/$USER_orig/harmonie/$ORIG/${date_iter:0:4}/${date_iter:4:2}/${date_iter:6:2}/${date_iter:8:2}"
