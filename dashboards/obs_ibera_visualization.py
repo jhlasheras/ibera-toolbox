@@ -7,14 +7,13 @@ from dash import Dash, dcc, html, Input, Output
 import plotly.express as px
 
 import sys
-sys.path.append("/spred/pn70/IBERA/IBERA_repo/") # only for testing
 from src.utils.utils import read_json
 from src.plotting.visualization import load_palette_attrs_from_json
 
 
 # Initialization
 REANALYSIS = "IBERA_Land"
-CONFIG_OBS = read_json("/spred/pn70/IBERA/IBERA_repo/config/config_obs.json")
+CONFIG_OBS = read_json("config/config_obs.json")
 PATH_NC = CONFIG_OBS["path"]["nc"].replace("@subreanalysis@", REANALYSIS)
 #LIMITS_VARS = {"pcp24h": (0, 40), "Tx24h": (295, 320), "Tn24h": (270, 295)}
 LIMITS_VARS = {"pcp24h": (0, 40), "Tx24h": (20, 45), "Tn24h": (-5, 20)}
@@ -47,31 +46,44 @@ app.layout = html.Div([
     html.Div([
 
         html.Div([
-            html.Label("Select Database:"),
+            html.Label("Select Database:", style={'display': 'block', 'marginBottom': '10px'}),
             dcc.Dropdown(
                 id='db-dropdown',
                 options=[{"label": db, "value": db} for db in BBDD],
                 value=BBDD[0]
             )
-        ], style={'width': '30%'}),
+        ], style={'width': '30%', 'margin-right': '10px'}),
 
         html.Div([
-            html.Label("Select Variable:"),
+            html.Label("Select Variable:", style={'display': 'block', 'marginBottom': '10px'}),
             dcc.Dropdown(
                 id='var-dropdown',
                 options=[{"label": var, "value": var} for var in VARS],
                 value=VARS[0]
             )
-        ], style={'width': '30%'}),  
+        ], style={'width': '30%', 'margin-right': '10px'}),
 
         html.Div([
-            html.Label("Select Date:"),
-            dcc.DatePickerSingle(
-                id='date-picker',
-                display_format='YYYYMMDD',
-                date=None
-            )
-        ], style={'width': '40%'}),        
+            html.Label("Select Dates:"),
+            html.Div([
+                html.Div([
+                    html.Label("DTG ini: "),
+                    dcc.DatePickerSingle(
+                        id='date-picker-ini',
+                        display_format='YYYYMMDD',
+                        date=None
+                    )
+                ], style={'flex': '1', 'margin-right': '10px'}),
+                html.Div([
+                    html.Label("DTG end: "),
+                    dcc.DatePickerSingle(
+                        id='date-picker-end',
+                        display_format='YYYYMMDD',
+                        date=None
+                    )
+                ], style={'flex': '1'})
+            ], style={'display': 'flex', 'margin-top': '10px'})
+        ], style={'width': '30%'})
         
     ], style={'display': 'flex', 'marginBottom': '10px'}),
 
@@ -98,10 +110,11 @@ app.layout = html.Div([
     Output('map-plot', 'figure'),
     Input('db-dropdown', 'value'),
     Input('var-dropdown', 'value'),
-    Input("date-picker", "date")
+    Input("date-picker-ini", "date"),
+    Input("date-picker-end", "date")
 )
 def update_map(
-        db, var, date_select, path_nc=PATH_NC, limits=LIMITS_VARS, 
+        db, var, date_ini, date_end, path_nc=PATH_NC, limits=LIMITS_VARS, 
         vars_descr=VARS_DESCR, vars_units=VARS_UNITS, palette=PALETTES_VARS
     ):
     path_to_find = path_nc.replace("@bbdd@", db)
@@ -110,8 +123,16 @@ def update_map(
             os.path.join(path_to_find, f"data_{var}_{db}.nc")
         )
         ds = ds.set_coords(["lat", "lon"])
-        if date_select:
-            date = pd.to_datetime(date_select)
+        if date_ini and date_end and date_end > date_ini:
+            ini = pd.to_datetime(date_ini)
+            end = pd.to_datetime(date_end)
+            data_period = ds[var].sel(time=slice(ini, end))
+            data = data_period.mean(dim='time', skipna=True)
+            date_pick_ini = pd.to_datetime(data_period['time'].values[0])
+            date_pick_end = pd.to_datetime(data_period['time'].values[-1])
+            add_title = f"Mean values from {date_pick_ini.strftime('%Y%m%d%H')} to {date_pick_end.strftime('%Y%m%d%H')}"
+        elif date_ini:
+            date = pd.to_datetime(date_ini)
             data = ds[var].sel(time=date, method="nearest")
             date_pick = pd.to_datetime(data['time'].values.item())
             add_title = f"Valid on {date_pick.strftime('%Y%m%d at %H UTC')}"
@@ -156,10 +177,12 @@ def update_map(
     Output('timeseries-plot', 'figure'),
     Input('map-plot', 'clickData'),
     Input('db-dropdown', 'value'),
-    Input('var-dropdown', 'value')
+    Input('var-dropdown', 'value'),
+    Input("date-picker-ini", "date"),
+    Input("date-picker-end", "date")
 )
 def update_timeseries(
-        clickData, db, var, path_nc=PATH_NC, vars_descr=VARS_DESCR, 
+        clickData, db, var, date_ini, date_end, path_nc=PATH_NC, vars_descr=VARS_DESCR, 
         vars_units=VARS_UNITS
     ):
     try:
@@ -171,7 +194,15 @@ def update_timeseries(
         ds = xr.open_dataset(
             os.path.join(path_to_find, f"data_{var}_{db}.nc")
         )
-        ds_select = ds[var].sel(stations=station)
+        if date_ini and date_end and date_end > date_ini:
+            ini = pd.to_datetime(date_ini)
+            end = pd.to_datetime(date_end)
+            ds_select = ds[var].sel(stations=station, time=slice(ini, end))
+        elif date_ini:
+            ini = pd.to_datetime(date_ini)
+            ds_select = ds[var].sel(stations=station, time=slice(ini, None))
+        else:
+            ds_select = ds[var].sel(stations=station)
         df = ds_select.to_dataframe(name=var).reset_index().dropna()
         ds.close()
         if var == "Tx24h" or var == "Tn24h":
