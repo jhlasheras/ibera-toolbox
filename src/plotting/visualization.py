@@ -2,9 +2,10 @@
 
 import json
 import matplotlib.pyplot as plt
-from matplotlib.colors import from_levels_and_colors
+from matplotlib.colors import from_levels_and_colors, to_hex
 import cartopy.crs as ccrs
 import cartopy.feature as cfeature
+import cmocean
 
 INCH_TO_CM = 1. / 2.54
 
@@ -199,3 +200,19 @@ def load_palette_attrs_from_json(file_json, name):
     colors = [tuple(color) for color in palette["colors"]]
     extend = palette["extend"]
     return breaks, colors, extend
+
+
+def load_n_hex_colors(palette_name, n=256):
+    """
+    Returns a list of hex colours from a palette name.
+
+    Args:
+        palette_name (str): Name of the palette.
+        n (int): number of colours to discretise the palette. Default is 256.
+    """
+    if palette_name == "dense":
+        cmap = cmocean.cm.dense
+        return [to_hex(cmap(i)) for i in range(n)]
+    else:
+        raise ValueError(f"Palette '{palette_name}' not found. Try 'dense'")
+

@@ -6,20 +6,17 @@ import xarray as xr
 from dash import Dash, dcc, html, Input, Output
 import plotly.express as px
 
-import sys
 from src.utils.utils import read_json
-from src.plotting.visualization import load_palette_attrs_from_json
+from src.plotting.visualization import load_n_hex_colors
 
 
 # Initialization
 REANALYSIS = "IBERA_Land"
 CONFIG_OBS = read_json("config/config_obs.json")
 PATH_NC = CONFIG_OBS["path"]["nc"].replace("@subreanalysis@", REANALYSIS)
-#LIMITS_VARS = {"pcp24h": (0, 40), "Tx24h": (295, 320), "Tn24h": (270, 295)}
 LIMITS_VARS = {"pcp24h": (0, 40), "Tx24h": (20, 45), "Tn24h": (-5, 20)}
-PALETTES_VARS = {"pcp24h": "turbo", "Tx24h": "Reds", "Tn24h": px.colors.sequential.Blues[::-1]}
+PALETTES_VARS = {"pcp24h": load_n_hex_colors("dense"), "Tx24h": "Reds", "Tn24h": px.colors.sequential.Blues[::-1]}
 VARS_DESCR = {"pcp24h": "Total precipitation in 24 h", "Tx24h": "Maximum temperature in 24 h", "Tn24h": "Minimum temperature in 24 h"}
-#VARS_UNITS = {"pcp24h": "mm", "Tx24h": "K", "Tn24h": "K"}
 VARS_UNITS = {"pcp24h": "mm", "Tx24h": "ºC", "Tn24h": "ºC"}
 BBDD = []
 VARS = [] # or LIMITS_VARS.keys()
@@ -130,7 +127,10 @@ def update_map(
             data = data_period.mean(dim='time', skipna=True)
             date_pick_ini = pd.to_datetime(data_period['time'].values[0])
             date_pick_end = pd.to_datetime(data_period['time'].values[-1])
-            add_title = f"Mean values from {date_pick_ini.strftime('%Y%m%d%H')} to {date_pick_end.strftime('%Y%m%d%H')}"
+            add_title = (
+                f"Mean values from {date_pick_ini.strftime('%Y%m%d%H')} to "
+                "{date_pick_end.strftime('%Y%m%d%H')}"
+            )
         elif date_ini:
             date = pd.to_datetime(date_ini)
             data = ds[var].sel(time=date, method="nearest")
@@ -182,8 +182,8 @@ def update_map(
     Input("date-picker-end", "date")
 )
 def update_timeseries(
-        clickData, db, var, date_ini, date_end, path_nc=PATH_NC, vars_descr=VARS_DESCR, 
-        vars_units=VARS_UNITS
+        clickData, db, var, date_ini, date_end, path_nc=PATH_NC,
+        vars_descr=VARS_DESCR, vars_units=VARS_UNITS
     ):
     try:
         station = clickData['points'][0]['hovertext']
