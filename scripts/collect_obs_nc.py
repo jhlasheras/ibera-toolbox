@@ -29,6 +29,8 @@ vars_descrp = {
     }
 }
 DTG_FORMAT = "%Y%m%d%H"
+WRONG_STATIONS = []
+WARNING_STATIONS = {}
 
 
 def check_span_csv_date(df, date):
@@ -93,7 +95,10 @@ def build_dataset_from_span_csv(df, date, column, var, var_attrs):
     return ds.copy()
 
 
-def check_stations_datasets(ds, ds_all):
+def check_stations_datasets(
+    ds, ds_all, wrong_stations=WRONG_STATIONS,
+    warning_stations=WARNING_STATIONS
+):
     date = ds["time"].values
     values_to_check = zip(
         ds["stations"].values,
@@ -110,24 +115,48 @@ def check_stations_datasets(ds, ds_all):
         )
     )
     for station, lat, lon in values_to_check:
-        if station in coords_all:
-            lat0, lon0 = coords_all[station]
-            if not (np.isclose(lat, lat0, atol=2e-4, rtol=0) and np.isclose(lon, lon0, atol=2e-4, rtol=0)):
-                msg = (
-                    f"Inconsistent coordinates for station '{station}': "
-                    f"NetCDF=({lat0}, {lon0}), CSV=({lat}, {lon})"
-                )
-                logging.error(msg)
-                ds = ds.drop_sel(stations=station)
-        else:
-            for sid, (lat0, lon0) in coords_all.items():
-                if np.isclose(lat, lat0, atol=2e-4, rtol=0) and np.isclose(lon, lon0, atol=2e-4, rtol=0):
+        if station not in wrong_stations:
+            if station in coords_all:
+                lat0, lon0 = coords_all[station]
+                very_near_lat = np.isclose(lat, lat0, atol=2e-4, rtol=0)
+                very_near_lon = np.isclose(lon, lon0, atol=2e-4, rtol=0)
+                near_lat = np.isclose(lat, lat0, atol=2e-2, rtol=0)
+                near_lon = np.isclose(lon, lon0, atol=2e-2, rtol=0)
+                if not (very_near_lat and very_near_lon):
                     msg = (
-                        f"File for date '{date}': New station '{station}' has"
-                        f" the same coordinates ({lat}, {lon}) that one "
-                        f"previous-recorded station '{sid}': ({lat0}, {lon0})"
+                        f"File for date '{date}': Inconsistent coordinates for "
+                        f"station '{station}': NetCDF=({lat0}, {lon0}), "
+                        f"CSV=({lat}, {lon})"
                     )
-                    logging.warning(msg)
+                    if not (near_lat and near_lon):
+                        msg += ". Removing station"
+                        logging.error(msg)
+                        ds = ds.drop_sel(stations=station)
+                        wrong_stations.append(station)
+                    else:
+                        msg += ". Replacing coordinates"
+                        try:
+                            lat_warn = warning_stations[station]["lat"]
+                            lon_warn = warning_stations[station]["lon"]
+                        except KeyError:
+                            lat_warn = -9999.999
+                            lon_warn = -9999.999
+                        if station not in warning_stations or (lat != lat_warn or lon != lon_warn):
+                            warning_stations[station] = {}
+                            warning_stations[station]["lat"] = lat
+                            warning_stations[station]["lon"] = lon
+                            logging.warning(msg)                  
+            else:
+                for sid, (lat0, lon0) in coords_all.items():
+                    very_near_lat = np.isclose(lat, lat0, atol=2e-4, rtol=0)
+                    very_near_lon = np.isclose(lon, lon0, atol=2e-4, rtol=0)
+                    if very_near_lat and very_near_lon:
+                        msg = (
+                            f"File for date '{date}': New station '{station}' has"
+                            f" the same coordinates ({lat}, {lon}) that one "
+                            f"previous-recorded station '{sid}': ({lat0}, {lon0})"
+                        )
+                        logging.warning(msg)
     ds = replace_coords(ds_all, ds)
     return ds
 
@@ -135,7 +164,7 @@ def check_stations_datasets(ds, ds_all):
 def replace_coords(ds_total, ds_new):
     """
     Replace coordinates from common stations once they pass de tolerance of 
-    0.0002
+    0.02
     """
     common_stations = np.intersect1d(ds_total.stations, ds_new.stations)
     for coord in ['lat', 'lon', 'alt']:
@@ -282,16 +311,17 @@ def main():
                 file_nc, 
                 encoding={'time': {'units': 'seconds since 1950-01-01'}}
             )
-            
             ds.close()
             logging.info(f"New file '{file_nc}' saved")
 
     # move log file
     if os.path.isfile(os.path.join(path_save_nc, file_logging)):
+        file_logging_old = file_logging
         date_now = datetime.now()
         file_logging = date_now.strftime(
             f"{file_logging.split('.')[0]}_%Y%m%d%H%M.log"
         )
+        os.rename(file_logging_old, file_logging)
     shutil.move(file_logging, path_save_nc)
 
 
