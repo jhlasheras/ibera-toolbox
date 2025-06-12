@@ -83,6 +83,7 @@
             "ascii": {
                 "namefile": "@var@_%Y%m%d%H",
                 "column_values": {
+                    "pcp24h": "PACU7a7",
                     "Tx24h": "TMAXK",
                     "Tn24h": "TMINK"
                 }
