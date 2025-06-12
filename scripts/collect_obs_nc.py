@@ -2,7 +2,7 @@ import logging
 import os
 import argparse
 import shutil
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import numpy as np
 import pandas as pd
@@ -57,7 +57,8 @@ def check_span_csv_date(df, date):
 
 def build_dataset_from_span_csv(df, date, column, var, var_attrs):
     df["time"] = date
-    df_crop= df.drop_duplicates().copy()
+    # SEMA have duplicate records at Dec 31th with different coordinates
+    df_crop = df.drop_duplicates(["IND", "ALT", column]).copy()
     pivot = df_crop.pivot(index="time", columns="IND", values=column)
     stations_list = pivot.columns.values.copy()
     df_crop.set_index("IND", inplace=True)
@@ -145,7 +146,7 @@ def check_stations_datasets(
                             warning_stations[station] = {}
                             warning_stations[station]["lat"] = lat
                             warning_stations[station]["lon"] = lon
-                            logging.warning(msg)                  
+                            logging.warning(msg)
             else:
                 for sid, (lat0, lon0) in coords_all.items():
                     very_near_lat = np.isclose(lat, lat0, atol=2e-4, rtol=0)
@@ -170,6 +171,73 @@ def replace_coords(ds_total, ds_new):
     for coord in ['lat', 'lon', 'alt']:
         ds_new[coord].loc[dict(stations=common_stations)] = ds_total[coord].sel(stations=common_stations)
     return ds_new
+
+
+def is_monot_incr(ds_total, ds_new):
+    dates_all = ds_total["time"].values.copy()
+    try:
+        date_prev = pd.to_datetime(dates_all[-2])
+        date_last = pd.to_datetime(dates_all[-1])
+    except IndexError:
+        return True
+    date_next = pd.to_datetime(ds_new["time"].values.item())
+    if date_next > date_last:
+        res_time = int((date_last - date_prev).total_seconds() / 3600.)
+        if date_last + timedelta(hours=res_time) == date_next:
+            return True
+        else:
+            return False
+    else:
+        return False
+
+
+def concat_datasets(ds_total, ds_new):
+    all_stations = np.union1d(
+        ds_total.stations.values,
+        ds_new.stations.values
+    )
+    ds_total_reind = ds_total.reindex(stations=all_stations)
+    ds_new_reind = ds_new.reindex(stations=all_stations)
+    for var in ["lat", "lon", "alt"]:
+        ds_total_reind[var] = ds_total_reind[var].fillna(ds_new_reind[var])
+        ds_new_reind[var] = ds_new_reind[var].fillna(ds_total_reind[var])
+    """
+    # encoding may be different, resulting in wrong coordinate concatenations
+    for var in ["lat", "lon", "alt"]:
+        ds_total_reind[var].encoding.clear()
+        ds_new_reind[var].encoding.clear()
+    ds_total_reind["stations"].encoding.clear()
+    ds_new_reind["stations"].encoding.clear()
+    if ds_total_reind.stations.equals(ds_new_reind.stations) == False:
+        print("DEBUG")
+        for var in ["stations", "lat", "lon", "alt"]:
+            print("values")
+            print(ds_total_reind[var].values == ds_new_reind[var].values)
+            iterator = 0
+            for val1, val2 in zip(ds_total_reind[var].values, ds_new_reind[var].values):
+                if (ds_total_reind[var].values == ds_new_reind[var].values)[iterator] == False:
+                    print(val1, val2)
+                iterator += 1
+            print("dims")
+            print(ds_total_reind[var].dims)
+            print(ds_new_reind[var].dims)
+            print("dtype")
+            print(ds_total_reind[var].dtype)
+            print(ds_new_reind[var].dtype)
+            print("attrs")
+            print(ds_total_reind[var].attrs)
+            print(ds_new_reind[var].attrs)
+            print("encoding")
+            print(ds_total_reind[var].encoding)
+            print(ds_new_reind[var].encoding)
+        raise ValueError(
+            "Datasets do not contain the same coordinates:\n "
+            f"ds_nc:\n{ds_total_reind}\n ds_csv:\n{ds_new_reind}"
+        )
+    """
+    ds_concat = xr.concat([ds_total_reind, ds_new_reind], dim="time")
+    ds_concat = ds_concat.sortby("time")
+    return ds_concat
 
 
 def main():
@@ -295,15 +363,18 @@ def main():
                 ds = check_stations_datasets(ds, ds_all)
                 ds.stations.astype(str)
                 ds_all.stations.astype(str)
-                ds_to_save = xr.combine_by_coords(
-                    [ds_all, ds],
-                    compat="no_conflicts",
-                    combine_attrs="override",
-                    join="outer",
-                    fill_value=np.nan
-                )
-                
-                ds_all.close()
+                if is_monot_incr(ds_all, ds):
+                    ds_to_save = xr.combine_by_coords(
+                        [ds_all, ds],
+                        compat="no_conflicts",
+                        combine_attrs="override",
+                        join="outer",
+                        fill_value=np.nan
+                    )
+                    ds_all.close()
+                else:
+                    ds_to_save = concat_datasets(ds_all, ds)
+                    ds_all.close()
             else:
                 ds_to_save = ds.copy()
             
