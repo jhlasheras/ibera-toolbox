@@ -151,7 +151,7 @@ def make_complete_summary(year, similarity_threshold=70):
         gdf_names = df_coords["normalized_station"].unique()
 
         for i, row in missing.iterrows():
-            name_to_match = normalize(row["station"])
+            name_to_match = normalize_names(row["station"])
             
             match, score, _ = process.extractOne(
                 name_to_match,
