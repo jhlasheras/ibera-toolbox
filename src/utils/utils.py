@@ -78,4 +78,15 @@ def configure_logging(namefile):
         level=logging.INFO,
         format='%(asctime)s - %(levelname)s - %(message)s'
     )
+    
+def normalize_names(text):
+    """Normalize station names: uppercase, remove accents/special characters."""
+    if pd.isna(text):
+        return ""
+    text = text.upper()
+    text = unicodedata.normalize("NFKD", text)
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    text = re.sub(r"[^A-Z0-9 ]", "", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    return text
 

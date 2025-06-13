@@ -11,6 +11,10 @@ import geopandas as gpd
 from rapidfuzz import process, fuzz
 from glob import glob
 
+import sys
+from src.utils.utils import normalize_names
+
+
 def get_snirh_data(year):
     """ Download SNIRH data for selected variables and year """
 
@@ -55,6 +59,8 @@ def get_snirh_data(year):
 
         url = url.replace("tmax=dd/mm/aaaa", f"tmax={date_str_end}")
         url = pd.Series(url).str.replace(r"tmin=\d{2}/\d{2}/\d{4}", f"tmin={date_str_ini}", regex=True).iloc[0]
+
+        # url = url.replace("tmax=dd/mm/aaaa", f"tmax=30/12/2024")
 
         try:
             headers = {"User-Agent": "Mozilla/5.0"}
@@ -121,15 +127,17 @@ def make_complete_summary(year, similarity_threshold=70):
     gdf["lon"] = gdf.geometry.x
     gdf["lat"] = gdf.geometry.y
     gdf["station"] = gdf["nome"].str.strip().str.upper()
+    gdf["normalized_station"] = gdf["station"].apply(normalize_names)
 
-    df_coords = gdf[["codigo", "station", "lat", "lon", "elevacion"]].dropna()
+    df_coords = gdf[["codigo", "station", "normalized_station", "lat", "lon", "elevacion"]].dropna()
 
     # Load station summary
-    df_resumen = pd.read_csv(summary_path)
-    df_resumen["station"] = df_resumen["station"].str.strip().str.upper()
+    df_summary = pd.read_csv(summary_path)
+    df_summary["station"] = df_summary["station"].str.strip().str.upper()
+    df_summary["normalized_station"] = df_summary["station"].apply(normalize_names)
 
-    # Try exact merge first
-    df_final = df_resumen.merge(df_coords, on="station", how="left")
+    # Try exact merge first using normalized names
+    df_final = df_summary.merge(df_coords, on="normalized_station", how="left", suffixes=('', '_coord'))
 
     # Find unmatched stations
     missing = df_final[df_final["lat"].isna()].copy()
@@ -137,30 +145,54 @@ def make_complete_summary(year, similarity_threshold=70):
     if not missing.empty:
         print(f"Trying fuzzy match for {len(missing)} unmatched stations...")
 
+        used_matches = set()
         matched_rows = []
 
-        gdf_names = df_coords["station"].unique()
+        gdf_names = df_coords["normalized_station"].unique()
 
         for i, row in missing.iterrows():
-            name_to_match = row["station"]
-            match, score, _ = process.extractOne(name_to_match, gdf_names, scorer=fuzz.ratio)
+            name_to_match = normalize(row["station"])
+            
+            match, score, _ = process.extractOne(
+                name_to_match,
+                gdf_names,
+                scorer=fuzz.ratio
+            )
 
             if score >= similarity_threshold:
-                match_coords = df_coords[df_coords["station"] == match].iloc[0]
-                row["lat"] = match_coords["lat"]
-                row["lon"] = match_coords["lon"]
-                row["elevacion"] = match_coords["elevacion"]
-                row["codigo"] = match_coords["codigo"]
+                if match in used_matches:
+                    print(f" '{match}' was already used for another station. Skipping match with '{row['station']}'.")
+                    continue
+                else:
+                    match_coords = df_coords[df_coords["normalized_station"] == match].iloc[0]
+                    row["lat"] = match_coords["lat"]
+                    row["lon"] = match_coords["lon"]
+                    row["elevacion"] = match_coords["elevacion"]
+                    row["codigo"] = match_coords["codigo"]
+                    used_matches.add(match)
+                    #print(f"Matched '{row['station']}' with '{match}' (score: {score})")
+            else:
+                print(f"No good match found for '{row['station']}' (score: {score})")
 
             matched_rows.append(row)
 
+        # Update final DataFrame with matched rows
         df_final.update(pd.DataFrame(matched_rows))
 
+    # Final column selection
     column_names = ['codigo', 'station', 'variable', 'mapped_variable', 'tmin', 'tmax', 'n_values', 'lat', 'lon', 'elevacion']
     df_final = df_final[column_names]
+
+    # Drop duplicated stations (Lousa can't be differenciated)
+    print("Dropping from summary (duplicated stations):")
+    print(df_final[df_final.duplicated('station', keep=False)])
+    df_final = df_final[~df_final.duplicated('station', keep=False)].reset_index(drop=True)
+        
+
     # Save result
     df_final.to_csv(final_summary_path, index=False)
-    print(f"Summary with coords saved at:\n{final_summary_path}")
+    print(f"Final summary with coordinates saved to:\n{final_summary_path}")
+
 
 
 def compute_accumulated_precipitation(input_dir, output_base_dir):
@@ -171,6 +203,8 @@ def compute_accumulated_precipitation(input_dir, output_base_dir):
 
       """
     os.makedirs(output_base_dir, exist_ok=True)
+
+    print(F"..... Computing daily accumulated precipitation for obs in \n \t {input_dir}")
 
     # Find all daily precipitation CSV files
     daily_files = glob(os.path.join(input_dir, "*.csv"))
@@ -222,7 +256,7 @@ if __name__ == "__main__":
         # Calculate 6 to 6 precipitation
         input_dir = F"/perm/esp9013/Portugal_snirh/Precipitacion_horaria/{year}"
         output_dir = F"/perm/esp9013/Portugal_snirh/Precipitacion_diaria_postproc/{year}"
-        compute_accumulated_precipitation(input_dir, output_base_dir)
+        compute_accumulated_precipitation(input_dir, output_dir)
 
     except ValueError:
         print("Year must be an integer, e.g., 2016")
