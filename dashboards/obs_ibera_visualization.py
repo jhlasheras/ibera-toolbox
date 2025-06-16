@@ -18,6 +18,7 @@ CONFIG_OBS = read_json("config/config_obs.json")
 PATH_NC = CONFIG_OBS["path"]["nc"].replace("@subreanalysis@", REANALYSIS)
 FILEFORMAT = "data_{}_{}_old.nc"
 LIMITS_VARS = {"pcp24h": (0, 40), "Tx24h": (20, 45), "Tn24h": (-5, 20)}
+LIMITS_VARS = None
 PALETTES_VARS = {
     "pcp24h": load_n_hex_colors("dense"),
     "Tx24h": "Reds",
@@ -202,6 +203,9 @@ def update_map(
     if var == "Tx24h" or var == "Tn24h":
         df["value"] = df["value"] - 273.15
     df.dropna(subset=['value'], inplace=True)
+    if limits is None:
+        limits = {}
+        limits[var] = tuple(np.percentile(df["value"].values, (5, 95)))
     fig = px.scatter_geo(
         df,
         lat='lat',
