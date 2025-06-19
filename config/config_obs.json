@@ -140,6 +140,14 @@
                     "ws10m": "windSpeedAt10M"
                 }
             }
+        },
+        "SNIRH": {
+            "ascii": {
+                "namefile": "@var@_%Y%m%d%H",
+                "column_values": {
+                    "pcp24h": "PACU7a7"
+                }
+            }
         }
     }
 }
