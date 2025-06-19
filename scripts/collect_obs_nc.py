@@ -149,9 +149,10 @@ def check_stations_datasets(
                             logging.warning(msg)
             else:
                 for sid, (lat0, lon0) in coords_all.items():
-                    very_near_lat = np.isclose(lat, lat0, atol=2e-4, rtol=0)
-                    very_near_lon = np.isclose(lon, lon0, atol=2e-4, rtol=0)
-                    if very_near_lat and very_near_lon:
+                    #very_near_lat = np.isclose(lat, lat0, atol=2e-4, rtol=0)
+                    #very_near_lon = np.isclose(lon, lon0, atol=2e-4, rtol=0)
+                    #if very_near_lat and very_near_lon:
+                    if lat == lat0 and lon == lon0:
                         msg = (
                             f"File for date '{date}': New station '{station}' has"
                             f" the same coordinates ({lat}, {lon}) that one "
@@ -201,40 +202,6 @@ def concat_datasets(ds_total, ds_new):
     for var in ["lat", "lon", "alt"]:
         ds_total_reind[var] = ds_total_reind[var].fillna(ds_new_reind[var])
         ds_new_reind[var] = ds_new_reind[var].fillna(ds_total_reind[var])
-    """
-    # encoding may be different, resulting in wrong coordinate concatenations
-    for var in ["lat", "lon", "alt"]:
-        ds_total_reind[var].encoding.clear()
-        ds_new_reind[var].encoding.clear()
-    ds_total_reind["stations"].encoding.clear()
-    ds_new_reind["stations"].encoding.clear()
-    if ds_total_reind.stations.equals(ds_new_reind.stations) == False:
-        print("DEBUG")
-        for var in ["stations", "lat", "lon", "alt"]:
-            print("values")
-            print(ds_total_reind[var].values == ds_new_reind[var].values)
-            iterator = 0
-            for val1, val2 in zip(ds_total_reind[var].values, ds_new_reind[var].values):
-                if (ds_total_reind[var].values == ds_new_reind[var].values)[iterator] == False:
-                    print(val1, val2)
-                iterator += 1
-            print("dims")
-            print(ds_total_reind[var].dims)
-            print(ds_new_reind[var].dims)
-            print("dtype")
-            print(ds_total_reind[var].dtype)
-            print(ds_new_reind[var].dtype)
-            print("attrs")
-            print(ds_total_reind[var].attrs)
-            print(ds_new_reind[var].attrs)
-            print("encoding")
-            print(ds_total_reind[var].encoding)
-            print(ds_new_reind[var].encoding)
-        raise ValueError(
-            "Datasets do not contain the same coordinates:\n "
-            f"ds_nc:\n{ds_total_reind}\n ds_csv:\n{ds_new_reind}"
-        )
-    """
     ds_concat = xr.concat([ds_total_reind, ds_new_reind], dim="time")
     ds_concat = ds_concat.sortby("time")
     return ds_concat
@@ -359,22 +326,31 @@ def main():
             )
             if os.path.isfile(file_nc):
                 logging.info(f"File '{file_nc}' found. Combining...")
-                ds_all = xr.open_dataset(file_nc)
+                with xr.open_dataset(file_nc) as ds_all:
+                    ds_all = ds_all.load()
                 ds = check_stations_datasets(ds, ds_all)
-                ds.stations.astype(str)
-                ds_all.stations.astype(str)
+                ds = ds.assign_coords(stations=ds.stations.astype("<U18"))
+                ds_all = ds_all.assign_coords(
+                    stations=ds_all.stations.astype("<U18")
+                )
                 if is_monot_incr(ds_all, ds):
-                    ds_to_save = xr.combine_by_coords(
-                        [ds_all, ds],
-                        compat="no_conflicts",
-                        combine_attrs="override",
-                        join="outer",
-                        fill_value=np.nan
-                    )
-                    ds_all.close()
+                    try:
+                        ds_to_save = xr.combine_by_coords(
+                            [ds_all, ds],
+                            compat="no_conflicts",
+                            combine_attrs="override",
+                            join="outer",
+                            fill_value=np.nan
+                        )
+                    except ValueError:
+                        logging.warning(
+                            "Resulting object does not have monotonic global "
+                            "indexes along dimension 'stations'. Trying to "
+                            "concat"
+                        )
+                        ds_to_save = concat_datasets(ds_all, ds)
                 else:
                     ds_to_save = concat_datasets(ds_all, ds)
-                    ds_all.close()
             else:
                 ds_to_save = ds.copy()
             
@@ -382,7 +358,6 @@ def main():
                 file_nc, 
                 encoding={'time': {'units': 'seconds since 1950-01-01'}}
             )
-            ds.close()
             logging.info(f"New file '{file_nc}' saved")
 
     # move log file
