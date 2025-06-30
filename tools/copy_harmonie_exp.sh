@@ -57,8 +57,9 @@ HIST_FILE="$HM_HOME/$DEST/history.log"
 echo "-- Experiment created on $(date) --" > "$HIST_FILE"
 
 # Check ORIG exists
-if [ ! -d "/home/$USER_orig/hm_home/$ORIG" ]; then
-    echo "ERROR: orig exp '/home/$USER_orig/hm_home/$ORIG' does not exist." | tee -a "$HIST_FILE"
+ORIG_HOME="/home/$USER_orig/hm_home/$ORIG"
+if [ ! -d $ORIG_HOME ]; then
+    echo "ERROR: orig exp '$ORIG_HOME' does not exist." | tee -a "$HIST_FILE"
     exit 1
 fi
 
