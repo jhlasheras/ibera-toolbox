@@ -116,7 +116,7 @@ date_prev=$(date -d "${DTG:0:8} ${DTG:8:2} -1 day" +%Y%m%d%H)
 date_end=$DTG
 date_iter=$date_prev
 
-while [[ "$date_iter" -le "$date_end" ]]; do
+while [[ "$date_iter" -lt "$date_end" ]]; do
     archive_dir="$HM_TEMP/$DEST/archive/${date_iter:0:4}/${date_iter:4:2}/${date_iter:6:2}/${date_iter:8:2}"
     mkdir -p "$archive_dir"
     echo "INFO: Created directory: $archive_dir" | tee -a "$HIST_FILE"
