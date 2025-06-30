@@ -98,8 +98,8 @@ users_ecfg=("esp9013" "esp0754")
 ENV_FILE="$HM_HOME/$DEST/Env_system"
 
 if [[ " ${users_ecfg[*]} " =~ " ${USER} " && -f "$ENV_FILE" ]]; then
-    sed -i "s/ecflow-gen-${USER_orig}-001/ecfg-${USER}-1/g" "$ENV_FILE"
-    echo "INFO: Replacing 'ecflow-gen-${USER_orig}-001' por 'ecfg-${USER}-1' en Env_system" | tee -a "$HIST_FILE"
+    sed -i 's|ecflow-gen-\$USER-001|ecfg-$USER-1|g' "$ENV_FILE"
+    echo "INFO: Replacing ECF_HOST value in Env_system" | tee -a "$HIST_FILE"
 fi
 
 # Create SCRATCH directory
