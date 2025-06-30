@@ -75,37 +75,32 @@ if [ -z "$DTG" ]; then
     fi
 else
     echo "INFO: DTG given: $DTG" | tee -a "$HIST_FILE"
-
-    # Modify original logs with new DTG
-    sed -i "s/DTG=[0-9]\{10\}/DTG=$DTG/" "$ORIG_HOME/progress.log" 2>/dev/null
-    sed -i "s/DTGPP=[0-9]\{10\}/DTGPP=$DTG/" "$ORIG_HOME/progressPP.log" 2>/dev/null
-    sed -i "s/DTGMCI=[0-9]\{10\}/DTGMCI=$DTG/" "$ORIG_HOME/progressMCI.log" 2>/dev/null
-    echo "INFO: DTG updated in log files from original experiment." | tee -a "$HIST_FILE"
-fi
-
-# Replace ECF_HOST in Env_system if USER in list
-users_ecfg=("esp9013" "esp0754")
-ENV_FILE="$ORIG_HOME/Env_system"
-
-if [[ " ${users_ecfg[*]} " =~ " ${USER} " && -f "$ENV_FILE" ]]; then
-    sed -i "s/ecflow-gen-${USER_orig}-001/ecfg-${USER}-1/g" "$ENV_FILE"
-    echo "INFO: Replacing 'ecflow-gen-${USER_orig}-001' por 'ecfg-${USER}-1' en Env_system" | tee -a "$HIST_FILE"
 fi
 
 # Copy experiment
-HIST_FILE_ORIG="/home/$USER_orig/hm_home/$ORIG/history.log"
-if [ -f "$HIST_FILE_ORIG" ]; then
-    mv "$HIST_FILE_ORIG" "${HIST_FILE_ORIG}_orig"
-fi
-cp -r /home/$USER_orig/hm_home/$ORIG/* "$HM_HOME/$DEST"
-if [ -f "${HIST_FILE}_orig" ]; then
-    rm "${HIST_FILE}_orig"
-fi
+rsync -av --exclude='history.log' "$ORIG_HOME/" "$HM_HOME/$DEST/"
 if [ $? -eq 0 ]; then
     echo "INFO: experiment '$DEST' copied from experiment '$ORIG' into '$HM_HOME'" | tee -a "$HIST_FILE"
 else
     echo "ERROR: Error copying directory '/home/$USER_orig/hm_home/$ORIG'" | tee -a "$HIST_FILE"
     exit 1
+fi
+
+# Modify original logs with new DTG
+if [ -z "$DTG" ]; then
+    sed -i "s/DTG=[0-9]\{10\}/DTG=$DTG/" "$HM_HOME/$DEST/progress.log" 2>/dev/null
+    sed -i "s/DTGPP=[0-9]\{10\}/DTGPP=$DTG/" "$HM_HOME/$DEST/progressPP.log" 2>/dev/null
+    sed -i "s/DTGMCI=[0-9]\{10\}/DTGMCI=$DTG/" "$HM_HOME/$DEST/progressMCI.log" 2>/dev/null
+    echo "INFO: DTG modified in log files." | tee -a "$HIST_FILE"
+fi
+
+# Replace ECF_HOST in Env_system if USER in list
+users_ecfg=("esp9013" "esp0754")
+ENV_FILE="$HM_HOME/$DEST/Env_system"
+
+if [[ " ${users_ecfg[*]} " =~ " ${USER} " && -f "$ENV_FILE" ]]; then
+    sed -i "s/ecflow-gen-${USER_orig}-001/ecfg-${USER}-1/g" "$ENV_FILE"
+    echo "INFO: Replacing 'ecflow-gen-${USER_orig}-001' por 'ecfg-${USER}-1' en Env_system" | tee -a "$HIST_FILE"
 fi
 
 # Create SCRATCH directory
