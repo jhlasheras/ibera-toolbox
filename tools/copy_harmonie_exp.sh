@@ -46,22 +46,21 @@ fi
 CLIM=${CLIM:-"/scratch/$USER_orig/hm_home/$ORIG"}
 CC=${CC:-"/scratch/$USER_orig/hm_home/$ORIG"}
 
-
 # Base paths
 HM_HOME="$HOME/hm_home"
 HM_TEMP="$SCRATCH/hm_home"
+
+# Check ORIG exists
+ORIG_HOME="/home/$USER_orig/hm_home/$ORIG"
+if [ ! -d $ORIG_HOME ]; then
+    echo "ERROR: orig exp '$ORIG_HOME' does not exist."
+    exit 1
+fi
 
 # Log file
 [ -d $"$HM_HOME/$DEST" ] || mkdir -p "$HM_HOME/$DEST"
 HIST_FILE="$HM_HOME/$DEST/history.log"
 echo "-- Experiment created on $(date) --" > "$HIST_FILE"
-
-# Check ORIG exists
-ORIG_HOME="/home/$USER_orig/hm_home/$ORIG"
-if [ ! -d $ORIG_HOME ]; then
-    echo "ERROR: orig exp '$ORIG_HOME' does not exist." | tee -a "$HIST_FILE"
-    exit 1
-fi
 
 # If DTG is not defined get last date from orig exp
 if [ -z "$DTG" ]; then
