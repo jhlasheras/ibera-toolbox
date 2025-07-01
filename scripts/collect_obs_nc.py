@@ -26,6 +26,26 @@ vars_descrp = {
     "Tn24h": {
         "units": "K",
         "descrp" : "minimum temperature of selected day"
+    },
+    "T2m": {
+        "units": "K",
+        "descrp" : "air temperature at 2 m"
+    },
+    "rh2m": {
+        "units": "%",
+        "descrp" : "relative humidity at 2 m"
+    },
+    "ws10m": {
+        "units": "m/s",
+        "descrp" : "wind speed at 10 m"
+    },
+    "pcp6h": {
+        "units": "mm",
+        "descrp" : "total ammount of precipitation in 6 h"
+    },
+    "mslp": {
+        "units": "Pa",
+        "descrp" : "mean sea level pressure"
     }
 }
 DTG_FORMAT = "%Y%m%d%H"
