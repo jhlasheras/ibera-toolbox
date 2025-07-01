@@ -129,7 +129,7 @@
             },
             "bufr": {
                 "namefile": {
-                    "tar": "ob%Y%m.tar",
+                    "tar": "ob%Y%m.tar.gz",
                     "untar": "ob%Y%m%d%H"
                 },
                 "column_values": {
