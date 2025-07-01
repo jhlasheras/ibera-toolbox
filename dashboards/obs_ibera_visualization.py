@@ -13,38 +13,57 @@ from src.plotting.visualization import load_n_hex_colors
 
 
 # Initialization
-REANALYSIS = "IBERA_Land"
+VARS_REANALYSIS = {
+    "IBERA_Land": ["pcp24h", "Tx24h", "Tn24h"],
+    "IBERA": ["T2m", "ws10m", "rh2m", "pcp6h", "mslp"]
+}
 CONFIG_OBS = read_json("config/config_obs.json")
-PATH_NC = CONFIG_OBS["path"]["nc"].replace("@subreanalysis@", REANALYSIS)
-FILEFORMAT = "data_{}_{}_old.nc"
+PATH_NC = CONFIG_OBS["path"]["nc"]
+FILEFORMAT = "data_{}_{}.nc"
 LIMITS_VARS = {"pcp24h": (0, 40), "Tx24h": (20, 45), "Tn24h": (-5, 20)}
 LIMITS_VARS = None
 PALETTES_VARS = {
     "pcp24h": load_n_hex_colors("dense"),
     "Tx24h": "Reds",
-    "Tn24h": px.colors.sequential.Blues[::-1]
+    "Tn24h": "Blues_r",
+    "T2m": "RdBu_r",
+    "ws10m": "Greens",
+    "rh2m": "Blues",
+    "pcp6h": load_n_hex_colors("dense"),
+    "mslp": "BuGn_r"
 }
 VARS_DESCR = {
     "pcp24h": "Total precipitation in 24 h",
     "Tx24h": "Maximum temperature in 24 h",
-    "Tn24h": "Minimum temperature in 24 h"
+    "Tn24h": "Minimum temperature in 24 h",
+    "T2m": "Air temperature at 2 m",
+    "ws10m": "Wind speed at 10 m",
+    "rh2m": "Relative humidity at 2 m",
+    "pcp6h": "Accumulated precipitation in 6 h",
+    "mslp": "Mean sea level pressure"
 }
-VARS_UNITS = {"pcp24h": "mm", "Tx24h": "ºC", "Tn24h": "ºC"}
-BBDD = []
-VARS = [] # or LIMITS_VARS.keys()
-for db, data in CONFIG_OBS["BBDD"].items():
-    try:
-        data_csv = data["ascii"]["column_values"]
-        BBDD.append(db)
-        for var in data_csv.keys():
-            if var not in VARS:
-                VARS.append(var)
-    except KeyError:
-        pass
+VARS_UNITS = {
+    "pcp24h": "mm",
+    "Tx24h": "ºC",
+    "Tn24h": "ºC",
+    "T2m": "ºC",
+    "ws10m": "m/s",
+    "rh2m": "%",
+    "pcp6h": "mm",
+    "mslp": "hPa"
+}
+BBDD = list(CONFIG_OBS["BBDD"].keys())
+VARS = list(VARS_DESCR.keys())
 
 
-def check_file_exists(db, var, path_nc=PATH_NC, fileformat=FILEFORMAT):
-    path_to_find = path_nc.replace("@bbdd@", db)
+def check_file_exists(
+    db, var, path_nc=PATH_NC, vars_dict=VARS_REANALYSIS, fileformat=FILEFORMAT
+):
+    if var in vars_dict["IBERA_Land"]:
+        reanalysis = "IBERA_Land"
+    else:
+        reanalysis = "IBERA"
+    path_to_find = path_nc.replace("@subreanalysis@", reanalysis).replace("@bbdd@", db)
     filename = fileformat.format(var, db)
     file_complete = os.path.join(path_to_find, filename)
     if os.path.exists(file_complete):
@@ -58,7 +77,7 @@ app = Dash(__name__)
 
 app.layout = html.Div([
     html.H2(
-        "Observations Dashboard v.0.1 - IBERA_Land",
+        "Observations Dashboard v.0.2 - IBERA Reanalysis",
         style={'textAlign': 'center'}
     ),
 
@@ -95,7 +114,7 @@ app.layout = html.Div([
                     html.Label("DTG ini: "),
                     dcc.DatePickerSingle(
                         id='date-picker-ini',
-                        display_format='YYYYMMDD',
+                        display_format='YYYYMMDDHH',
                         date=None
                     )
                 ], style={'flex': '1', 'margin-right': '10px'}),
@@ -103,7 +122,7 @@ app.layout = html.Div([
                     html.Label("DTG end: "),
                     dcc.DatePickerSingle(
                         id='date-picker-end',
-                        display_format='YYYYMMDD',
+                        display_format='YYYYMMDDHH',
                         date=None
                     )
                 ], style={'flex': '1'})
@@ -200,8 +219,10 @@ def update_map(
 
     df = data.to_dataframe(name="value").reset_index()
     ds.close()
-    if var == "Tx24h" or var == "Tn24h":
+    if vars_units[var] == "ºC":
         df["value"] = df["value"] - 273.15
+    elif vars_units[var] == "hPa":
+        df["value"] = df["value"] * 0.01
     df.dropna(subset=['value'], inplace=True)
     if limits is None:
         limits = {}
@@ -265,8 +286,10 @@ def update_timeseries(
         ds_select = ds[var].sel(stations=station)
     df = ds_select.to_dataframe(name=var).reset_index().dropna()
     ds.close()
-    if var == "Tx24h" or var == "Tn24h":
+    if vars_units[var] == "ºC":
         df[var] = df[var] - 273.15
+    elif vars_units[var] == "hPa":
+        df[var] = df[var] * 0.01
     fig = px.line(
         df,
         x='time',
