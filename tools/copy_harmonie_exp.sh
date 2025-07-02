@@ -57,9 +57,17 @@ if [ ! -d $ORIG_HOME ]; then
     exit 1
 fi
 
+# Check DEST does not exist
+DEST_HOME="$HM_HOME/$DEST"
+if [ -d "$DEST_HOME" ]; then
+    echo "ERROR: dest exp '$DEST_HOME' already exists."
+    exit 1
+else
+    mkdir -p "$DEST_HOME"
+fi
+
 # Log file
-[ -d $"$HM_HOME/$DEST" ] || mkdir -p "$HM_HOME/$DEST"
-HIST_FILE="$HM_HOME/$DEST/history.log"
+HIST_FILE="$DEST_HOME/history.log"
 echo "-- Experiment created on $(date) --" > "$HIST_FILE"
 
 # If DTG is not defined get last date from orig exp
@@ -79,7 +87,7 @@ fi
 # Copy experiment
 rsync -av --exclude='history.log' "$ORIG_HOME/" "$HM_HOME/$DEST/"
 if [ $? -eq 0 ]; then
-    echo "INFO: experiment '$DEST' copied from experiment '$ORIG' into '$HM_HOME'" | tee -a "$HIST_FILE"
+    echo "INFO: experiment '$DEST' copied from experiment '$ORIG' (user: '$USER_orig') into '$HM_HOME'" | tee -a "$HIST_FILE"
 else
     echo "ERROR: Error copying directory '/home/$USER_orig/hm_home/$ORIG'" | tee -a "$HIST_FILE"
     exit 1
@@ -132,15 +140,18 @@ while [[ "$date_iter" -lt "$date_end" ]]; do
 
     if [ -d "$src_dir" ]; then
         if [ -z "$(ls -A "$src_dir" 2>/dev/null)" ]; then
-            ecp "$ecfs_dir/VARBC.cycle" "$dest_dir/" 2>/dev/null
-            echo "INFO: $ecfs_dir/VARBC.cycle copied in $dest_dir/" | tee -a "$HIST_FILE"
+            ecp "$ecfs_dir/VARBC.cycle" "$dest_dir/" 2>/dev/null && \
+                echo "INFO: $ecfs_dir/VARBC.cycle copied in $dest_dir/" | tee -a "$HIST_FILE" || \
+                echo "ERROR: File $ecfs_dir/VARBC.cycle not copied. Check if it exists and rerun" | tee -a "$HIST_FILE"
         else
-            cp "$src_dir/VARBC.cycle" "$dest_dir/" 2>/dev/null
-            echo "INFO: $src_dir/VARBC.cycle copied in $dest_dir/" | tee -a "$HIST_FILE"
+            cp "$src_dir/VARBC.cycle" "$dest_dir/" 2>/dev/null && \
+                echo "INFO: $src_dir/VARBC.cycle copied in $dest_dir/" | tee -a "$HIST_FILE" || \
+                echo "ERROR: File $src_dir/VARBC.cycle not copied. Check if it exists and rerun" | tee -a "$HIST_FILE"
         fi
     else
-        ecp "$ecfs_dir/VARBC.cycle" "$dest_dir/" 2>/dev/null
-        echo "INFO: $ecfs_dir/VARBC.cycle copied in $dest_dir/" | tee -a "$HIST_FILE"
+        ecp "$ecfs_dir/VARBC.cycle" "$dest_dir/" 2>/dev/null && \
+            echo "INFO: $ecfs_dir/VARBC.cycle copied in $dest_dir/" | tee -a "$HIST_FILE" || \
+            echo "ERROR: File $ecfs_dir/VARBC.cycle not copied. Check if it exists and rerun" | tee -a "$HIST_FILE"
     fi
 
     date_iter=$(date -d "${date_iter:0:8} ${date_iter:8:2} +3 hours" +%Y%m%d%H)
@@ -154,15 +165,18 @@ ecfs_dir="ec:/$USER_orig/harmonie/$ORIG/${date_prev:0:4}/${date_prev:4:2}/${date
 
 if [ -d "$src_dir" ]; then
     if [ -z "$(ls -A "$src_dir" 2>/dev/null)" ]; then
-        ecp "$ecfs_dir/ICMSHHARM+0003*" "$dest_dir/" 2>/dev/null
-        echo "INFO: $ecfs_dir/ICMSHHARM+0003* copied in $dest_dir/" | tee -a "$HIST_FILE"  
+        ecp "$ecfs_dir/ICMSHHARM+0003*" "$dest_dir/" 2>/dev/null && \
+            echo "INFO: $ecfs_dir/ICMSHHARM+0003* copied in $dest_dir/" | tee -a "$HIST_FILE" || \
+            echo "ERROR: Files $ecfs_dir/ICMSHHARM+0003* not copied. Check if they exist and rerun" | tee -a "$HIST_FILE"
     else
-        cp $src_dir/ICMSHHARM+0003* "$dest_dir/" 2>/dev/null
-        echo "INFO: $src_dir/ICMSHHARM+0003* copied in $dest_dir/" | tee -a "$HIST_FILE"
+        cp $src_dir/ICMSHHARM+0003* "$dest_dir/" 2>/dev/null && \
+            echo "INFO: $src_dir/ICMSHHARM+0003* copied in $dest_dir/" | tee -a "$HIST_FILE" || \
+            echo "ERROR: Files $src_dir/ICMSHHARM+0003* not copied. Check if they exist and rerun" | tee -a "$HIST_FILE"
     fi
 else
-    ecp "$ecfs_dir/ICMSHHARM+0003*" "$dest_dir/" 2>/dev/null
-    echo "INFO: $ecfs_dir/ICMSHHARM+0003* copied in $dest_dir/" | tee -a "$HIST_FILE" 
+    ecp "$ecfs_dir/ICMSHHARM+0003*" "$dest_dir/" 2>/dev/null && \
+        echo "INFO: $ecfs_dir/ICMSHHARM+0003* copied in $dest_dir/" | tee -a "$HIST_FILE" || \
+        echo "ERROR: Files $ecfs_dir/ICMSHHARM+0003* not copied. Check if they exist and rerun" | tee -a "$HIST_FILE"
 fi
 
 echo "Compile with: ./Harmonie continue BUILD=yes"
