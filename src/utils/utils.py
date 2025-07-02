@@ -4,6 +4,9 @@ import json
 import subprocess
 import logging
 from glob import glob
+import pandas as pd
+import unicodedata
+import re
 
 def read_json(file_json):
     """

@@ -12,6 +12,8 @@ from rapidfuzz import process, fuzz
 from glob import glob
 
 import sys
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
 from src.utils.utils import normalize_names
 
 
@@ -250,13 +252,13 @@ if __name__ == "__main__":
 
     try:
         year = int(sys.argv[1])
-        get_snirh_data(year)
+        #get_snirh_data(year)
         make_complete_summary(year)
 
         # Calculate 6 to 6 precipitation
         input_dir = F"/perm/esp9013/Portugal_snirh/Precipitacion_horaria/{year}"
         output_dir = F"/perm/esp9013/Portugal_snirh/Precipitacion_diaria_postproc/{year}"
-        compute_accumulated_precipitation(input_dir, output_dir)
+        #compute_accumulated_precipitation(input_dir, output_dir)
 
     except ValueError:
         print("Year must be an integer, e.g., 2016")
