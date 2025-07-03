@@ -71,7 +71,7 @@ EPN=false
  for station in ` ls Stat_data `
  do 
   echo $station
-  cat Stat_data/$station/????.tro | sed -e /2014\ 12\ [2][2-9]/d -e /2014\ 12\ 30/d >Stat_data/$station/Allweeks.tro      
+  cat Stat_data/$station/????.tro | sed -e '/2014 12 0[1-9]/d' -e '/2014 12 1[0-9]/d' -e '/2014 12 2[0-6]/d' >Stat_data/$station/Allweeks.tro
 
   [ $EPN = true ] && cp ../EPN/SHMI/R2_EUR-${station}.dat.txt SMHI/R2_EUR-${station}.dat.txt
   cat Stat_data/$station/Allweeks.tro >>SMHI/R2_EUR-${station}.dat.txt

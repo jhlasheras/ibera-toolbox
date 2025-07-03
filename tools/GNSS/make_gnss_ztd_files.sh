@@ -66,10 +66,10 @@ echo "  gpsweek_last:" $last_gps_week
 ## RUN the actual scripts
 
 echo "Now running get_process.sh to download the GPS tro-files and write 3-hrly files into the GPS dir."
-./get_process.sh $first_gps_week $last_gps_week $first_year $last_year $data_path >oogetp 2>&1
+./get_process.sh $first_gps_week $last_gps_week $first_year $last_year $data_path
 
 echo "Now running Get_old_merge.sh to merge with prev GPS file from ecfs + make monthly tarballs that are saved in the GPS_MM dir."
-./Get_old_merge.sh $first_year $last_year $first_mon $last_mon $data_path > ooG 2>&1
+./Get_old_merge.sh $first_year $last_year $first_mon $last_mon $data_path
 
 echo "Now running gps_to_obsoul.py to process GPS data into obsoul format"
 cd ../../ # repo level
