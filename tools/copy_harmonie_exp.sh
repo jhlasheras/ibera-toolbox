@@ -1,13 +1,21 @@
 #!/bin/bash
 
+# Script to be used for copying a Harmonie experiment in ECMWF ATOS HPC
+# User can copy experiments from other group users or owns.
+#
+#   Example:  ./copy_harmonie_exp.sh -o AIBC_ibera_mc90_iasi -d AIBC_copia_prueba -u mdk -f 2016040300
+#   
+
+
+
 # Initialize variables
-ORIG=""
-DEST=""
-USER_orig=""
-CLIM=""
-CC=""
-OBS=""
-DTG=""
+ORIG=""        # Original Experiment name
+DEST=""        # New Experiment name
+USER_orig=""   # User of original experiment
+CLIM=""        # Climate directory to link (optional)
+CC=""          # Boundary Conditions directory to link (optional)
+OBS=""         # Observations directory to link (optional) 
+DTG=""         # Initial Date to start from (optional. Otherwise continue from previous experiment)
 
 # Show help
 usage() {
@@ -93,13 +101,12 @@ else
     exit 1
 fi
 
-# Modify original logs with new DTG
-if [ -z "$DTG" ]; then
-    sed -i "s/DTG=[0-9]\{10\}/DTG=$DTG/" "$HM_HOME/$DEST/progress.log" 2>/dev/null
-    sed -i "s/DTGPP=[0-9]\{10\}/DTGPP=$DTG/" "$HM_HOME/$DEST/progressPP.log" 2>/dev/null
-    sed -i "s/DTGMCI=[0-9]\{10\}/DTGMCI=$DTG/" "$HM_HOME/$DEST/progressMCI.log" 2>/dev/null
-    echo "INFO: DTG modified in log files." | tee -a "$HIST_FILE"
-fi
+# set DTG in progress log files
+sed -i "s/DTG=[0-9]\{10\}/DTG=$DTG/" "$HM_HOME/$DEST/progress.log" 2>/dev/null
+sed -i "s/DTGPP=[0-9]\{10\}/DTGPP=$DTG/" "$HM_HOME/$DEST/progressPP.log" 2>/dev/null
+sed -i "s/DTGMCI=[0-9]\{10\}/DTGMCI=$DTG/" "$HM_HOME/$DEST/progressMCI.log" 2>/dev/null
+echo "INFO: DTG set in log files." | tee -a "$HIST_FILE"
+
 
 # Replace ECF_HOST in Env_system if USER in list
 users_ecfg=("esp9013" "esp0754")
