@@ -79,7 +79,16 @@ def build_dataset_from_span_csv(df, date, column, var, var_attrs):
     df["time"] = date
     # SEMA have duplicate records at Dec 31th with different coordinates
     df_crop = df.drop_duplicates(["IND", "ALT", column]).copy()
-    pivot = df_crop.pivot(index="time", columns="IND", values=column)
+    try:
+        pivot = df_crop.pivot(index="time", columns="IND", values=column)
+    except ValueError:
+        # BNDC has two stations with the same synoptic code (08221) but 
+        # different climatological codes (3129 and 3129A) located at different
+        # sites. There is no way to distinguish them. The first record is 
+        # taken
+        df_crop = df.drop_duplicates(["IND"]).copy()
+        pivot = df_crop.pivot(index="time", columns="IND", values=column)
+        
     stations_list = pivot.columns.values.copy()
     df_crop.set_index("IND", inplace=True)
     attrs_var_nc = var_attrs.update({"coordinates": "time stations"})
