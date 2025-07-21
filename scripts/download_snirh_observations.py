@@ -15,6 +15,7 @@ import sys
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from src.utils.utils import normalize_names
+from src.utils.utils import read_json
 
 
 def get_snirh_data(year):
@@ -109,13 +110,13 @@ def get_snirh_data(year):
 
 
 
-def make_complete_summary(year, similarity_threshold=70):
+def make_complete_summary(year, cfg, similarity_threshold=70):
     """Add coordinates from shapefile to summary file using fuzzy name matching if needed."""
 
     # Paths
-    shapefile_path = "/perm/esp9013/SNIRH/D307_SNIRH_METEO/D307_SNIRH_METEO_altitude.shp"
-    summary_path = f"/perm/esp9013/Portugal_snirh/summary_variables_{year}.csv"
-    final_summary_path = f"/perm/esp9013/Portugal_snirh/summary_variables_coords_{year}.csv"
+    shapefile_path = cfg["path_snirh"]["shapefile"]
+    summary_path = f"{cfg["path_snirh"]["output_obs"]}/summary_variables_{year}.csv"
+    final_summary_path = f"{cfg["path_snirh"]["output_summary"]}/summary_variables_coords_{year}.csv"
 
     # Load shapefile
     gdf = gpd.read_file(shapefile_path)
@@ -252,12 +253,14 @@ if __name__ == "__main__":
 
     try:
         year = int(sys.argv[1])
+        cfg = read_json('../../config/config_paths.json')
+
         #get_snirh_data(year)
-        make_complete_summary(year)
+        make_complete_summary(year, cfg)
 
         # Calculate 6 to 6 precipitation
-        input_dir = F"/perm/esp9013/Portugal_snirh/Precipitacion_horaria/{year}"
-        output_dir = F"/perm/esp9013/Portugal_snirh/Precipitacion_diaria_postproc/{year}"
+        input_dir = F"{cfg["path_snirh"]["output_obs"]}/Precipitacion_horaria/{year}"
+        output_dir = F"{cfg["path_snirh"]["output_obs"]}/Precipitacion_diaria_postproc/{year}"
         compute_accumulated_precipitation(input_dir, output_dir)
 
     except ValueError:
