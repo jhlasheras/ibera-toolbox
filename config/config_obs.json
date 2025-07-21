@@ -9,7 +9,8 @@
             "bufr": "/MASIVO/pnl/REANALISIS/IBERA/@bbdd@/%Y/%m/%d"
         },
         "nc": "/MASIVO/pnl/REANALISIS/@subreanalysis@/summary/@bbdd@/",
-        "maps": "/MASIVO/pnl/REANALISIS/@subreanalysis@/summary/@bbdd@/@region@/%Y/"
+        "maps": "/MASIVO/pnl/REANALISIS/@subreanalysis@/summary/@bbdd@/@region@/%Y/",
+        "timeseries": "/MASIVO/pnl/REANALISIS/@subreanalysis@/summary/timeseries/"
     },
     "BBDD": {
         "BDAUT": {
@@ -59,25 +60,30 @@
             }
         },
         "SEMA": {
-            "namefile": "@var@_%Y%m%d%H",
-            "column_values": {
-                "pcp24h": "PACU7a7",
-                "Tx24h": "TMAXK",
-                "Tn24h": "TMINK"
+            "ascii": {
+                "namefile": "@var@_%Y%m%d%H",
+                "column_values": {
+                    "pcp24h": "PACU7a7",
+                    "Tx24h": "TMAXK",
+                    "Tn24h": "TMINK"
+                }
             }
         },
         "SIAR": {
-            "namefile": "@var@_%Y%m%d%H",
-            "column_values": {
-                "pcp24h": "PACU7a7",
-                "Tx24h": "TMAXK",
-                "Tn24h": "TMINK"
+            "ascii": {
+                "namefile": "@var@_%Y%m%d%H",
+                "column_values": {
+                    "pcp24h": "PACU7a7",
+                    "Tx24h": "TMAXK",
+                    "Tn24h": "TMINK"
+                }
             }
         },
         "IPMA": {
             "ascii": {
                 "namefile": "@var@_%Y%m%d%H",
                 "column_values": {
+                    "pcp24h": "PACU7a7",
                     "Tx24h": "TMAXK",
                     "Tn24h": "TMINK"
                 }
@@ -98,7 +104,10 @@
         },
         "arraFrance": {
             "ascii": {
-                "namefile": "@var@_%Y%m%d%H"
+                "namefile": "@var@_%Y%m%d%H",
+		"column_values": {
+		    "pcp24h": "PACU7a7"
+		}
             },
             "bufr": {
                 "namefile": {
@@ -129,6 +138,14 @@
                     "rh2m": "relativeHumidity",
                     "T2m": "airTemperatureAt2M",
                     "ws10m": "windSpeedAt10M"
+                }
+            }
+        },
+        "SNIRH": {
+            "ascii": {
+                "namefile": "@var@_%Y%m%d%H",
+                "column_values": {
+                    "pcp24h": "PACU7a7"
                 }
             }
         }

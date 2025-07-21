@@ -29,6 +29,10 @@ dependencies:
   - yapf=0.40.1
   - pylint=3.0.3
   - yamllint=1.35.1
+  - dash=3.0.4
+  - fiona=1.10.1
+  - shapely=2.0.7
+  - seaborn=0.13.2
   - pip:
       - cmocean==4.0.3
       - wget==3.2
