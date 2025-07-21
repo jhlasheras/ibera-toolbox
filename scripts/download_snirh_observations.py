@@ -258,7 +258,7 @@ if __name__ == "__main__":
         # Calculate 6 to 6 precipitation
         input_dir = F"/perm/esp9013/Portugal_snirh/Precipitacion_horaria/{year}"
         output_dir = F"/perm/esp9013/Portugal_snirh/Precipitacion_diaria_postproc/{year}"
-        #compute_accumulated_precipitation(input_dir, output_dir)
+        compute_accumulated_precipitation(input_dir, output_dir)
 
     except ValueError:
         print("Year must be an integer, e.g., 2016")
