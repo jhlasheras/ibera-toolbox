@@ -16,15 +16,18 @@ module load odb_api
 
 
 set -x
-TEMP=/ec/res4/scratch/esp9013 #/lustre/utmp/pny
-WRK=$TEMP/odb/wrk
-EXP=AIBC_ibera_mc90_iasi_conv
-EXTRARCH=$TEMP/odb/extrarch/${EXP}_T
 
-dir_mandtg=/home/esp9013/Tools/
+CONFIG_JSON="../config/config_paths.json"
 
-DTG=2016030100
-F_final=2016032000
+# Read variables from JSON
+TEMP=$(jq -r '.ccma.TEMP' "$CONFIG_JSON")
+EXP=$(jq -r '.ccma.EXP' "$CONFIG_JSON")
+EXTRARCH="$TEMP/odb/extrarch/${EXP}_T"
+WRK="$TEMP/odb/wrk"
+
+
+DTG=$(jq -r '.ccma.DTG' "$CONFIG_JSON")   #2016030100
+F_final=$(jq -r '.ccma.DTG_END' "$CONFIG_JSON")       #2016032000
 
 while [ $DTG -le $F_final ]
 do
@@ -55,7 +58,7 @@ do
   if [ -d $WRK/odb_ccma/CCMA ]; then
     cd $WRK/odb_ccma/CCMA
     export ODB_CMA=CCMA
-      odbsql -v $HOME/Tools/select_status.sql >> fic_odb.lst
+      odbsql -v select_status.sql >> fic_odb.lst
       cp fic_odb.lst $EXTRARCH/ccma_$DTG
    # Find out if something was extracted and save only extracted data
     extracted=1
@@ -71,7 +74,7 @@ do
     echo "No ODB exist for CCMA"
   fi
  
-  DTG=`$dir_mandtg/mandtg $DTG + 3`
+  DTG=`mandtg $DTG + 3`
 done
  # Normal exit
  trap - 0

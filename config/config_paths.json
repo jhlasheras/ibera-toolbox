@@ -1,0 +1,21 @@
+{
+    "path_snirh": {
+        "links_portugal": "/home/esp9013/Tools/links_portugal.txt",
+        "output_obs": "/perm/esp9013/Portugal_snirh/",
+        "output_summary": "/perm/esp9013/Portugal_snirh/",
+        "shapefile": "/perm/esp9013/SNIRH/D307_SNIRH_METEO/D307_SNIRH_METEO_altitude.shp"
+
+    },
+    
+    "ccma": {
+        "shapefile_countries_lr": "/home/esp9013/Tools/ne_110m_admin_0_countries/ne_110m_admin_0_countries.shp",
+        "shapefile_europe_hr": "/perm/esp9013/shapefiles/Europe/Europe_merged.shp",
+        "TEMP": "/ec/res4/scratch/esp9013",
+        "EXP": "AIBC_ibera_mc90_iasi_conv",
+        "DTG": "2016030100",
+        "DTG_END": "2016032000"
+
+
+    }
+}
+       
