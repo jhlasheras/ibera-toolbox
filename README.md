@@ -11,20 +11,20 @@
 ibera/
 │
 ├── src/               # Reusable Python code organized by purpose
-│   ├── processing/    # Data reading and preprocessing (e.g. ERA5)
+│   ├── processing/    # Data reading and preprocessing 
 │   ├── analysis/      # Statistical analysis, validation, etc.
 │   ├── plotting/      # Visualization and plotting functions
-│   └── utils/         # General-purpose utilities (file I/O, time tools, etc.)
+│   └── utils/         # General-purpose utilities
 │
 ├── scripts/           # Executable scripts (with `if __name__ == '__main__'`)
 ├── notebooks/         # Example notebooks for exploration or demonstration
+├── dashboards/        # Dashboard apps
 ├── tools/             # Auxiliary scripts (e.g., shell scripts)
 ├── config/            # Configuration files (e.g., .json, .yaml)
 │
 ├── tests/             # Unit tests for validating functionality
 │
 ├── environment.yml    # Conda environment definition
-├── requirements.txt   # (Optional) pip dependencies
 └── README.md          # This file
 
 ```
@@ -35,7 +35,6 @@ ibera/
 ```bash
 git clone https://gitlab.aemet.es/Harmonie_AMOD/ibera.git $YOUR_INSTALL_DIR
 ```
-
 
 ## set up the tool
 
@@ -53,12 +52,25 @@ If working on  **AEMET servers**:
 module load anaconda
 ```
 
+**Create environment**
 
 ```bash 
 conda env create -f environment.yml
 ```
 
-To update the environment with following updates use
+To **update the environment** with following updates use
 ```bash
 conda env update -f environment.yml
 ```
+
+## Launch a Dashboard
+
+Dashboards can be launched locally or in an AEMET server preferably, if wanted to be shared.
+**TMUX** or similar apps are recomended in order to avoid \it{pipeline errors} that will kill the app when lossing conexion.
+
+For example in noreste, within a tmux session, launch:
+```bash
+python portugal_ccma_map-ts_dashboard.py
+```
+
+ 

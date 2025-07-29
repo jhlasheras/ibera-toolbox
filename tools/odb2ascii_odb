@@ -1,0 +1,81 @@
+#!/bin/bash
+#SBATCH -N 1
+#SBATCH -o /home/esp9013/logs/odb/out/odbex%j.out
+#SBATCH -e /home/esp9013/logs/odb/odbex%j.err
+#SBATCH --time=16:00:00
+#SBATCH --mem 60000MB
+
+
+#set -x
+#-----------------------------------------------------
+#   Extract obs statistics from ODB
+#-----------------------------------------------------
+
+module use /perm/hlam/apps/modulefiles/lmod
+module load odb_api
+
+
+set -x
+
+CONFIG_JSON="../config/config_paths.json"
+
+# Read variables from JSON
+TEMP=$(jq -r '.ccma.TEMP' "$CONFIG_JSON")
+EXP=$(jq -r '.ccma.EXP' "$CONFIG_JSON")
+EXTRARCH="$TEMP/odb/extrarch/${EXP}_T"
+WRK="$TEMP/odb/wrk"
+
+
+DTG=$(jq -r '.ccma.DTG' "$CONFIG_JSON")   #2016030100
+F_final=$(jq -r '.ccma.DTG_END' "$CONFIG_JSON")       #2016032000
+
+while [ $DTG -le $F_final ]
+do
+
+  anyo=`echo $DTG | cut -c1,2,3,4`
+  mes=`echo $DTG | cut -c5,6`
+  dia=`echo $DTG | cut -c7,8`
+  hh=`echo $DTG | cut -c9,10`
+  ARCHIVE=harmonie/${EXP}/${anyo}/${mes}/${dia}/${hh}
+  cd $WRK
+
+
+  ulimit -s unlimited
+
+  rm -fr $WRK/*
+  mkdir -p $WRK
+  mkdir -p $EXTRARCH
+  cd $WRK
+ # Untar the ODB unless they already exists
+  ecp ec:$ARCHIVE/odb_stuff.tar .
+  #gunzip odb_stuff.tar.gz
+  tar xvf odb_stuff.tar 
+  #cp $ARCHIVE/odb_ccma.tar .
+  tar xvf odb_ccma.tar 
+
+ #  Extraction of the compressed OBD after screening (CCMA) 
+  [ -f $EXTRARCH/ccma_$DTG ] && rm $EXTRARCH/ccma_$DTG
+  if [ -d $WRK/odb_ccma/CCMA ]; then
+    cd $WRK/odb_ccma/CCMA
+    export ODB_CMA=CCMA
+      odbsql -v select_status.sql >> fic_odb.lst
+      cp fic_odb.lst $EXTRARCH/ccma_$DTG
+   # Find out if something was extracted and save only extracted data
+    extracted=1
+    grep -v : fic_odb.lst > /dev/null 2>&1 || extracted=0
+    if [ "$extracted" -eq "1" ]; then
+      grep -v : fic_odb.lst > $EXTRARCH/ccma_$DTG
+      # Pack data
+      gzip -kf $EXTRARCH/ccma_$DTG
+    else
+      echo "No data was extracted from CCMA"
+    fi
+  else
+    echo "No ODB exist for CCMA"
+  fi
+ 
+  DTG=`mandtg $DTG + 3`
+done
+ # Normal exit
+ trap - 0
+ exit

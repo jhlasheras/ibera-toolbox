@@ -65,35 +65,25 @@ cd ..
 cd ${DATAPATH}/GPS_copy
 pwd
 
-for year in ` seq $year_first $year_last `
-do
-echo $year
-[ -d $Outdata/${year} ] || { echo "New week" $year ; mkdir $Outdata/${year} ;}
+start_date=$(printf "%04d-%02d" $year_first $month_first)
+end_date=$(printf "%04d-%02d" $year_last $month_last)
+current_date=$start_date
 
-# tar all files for one month into one tar file but skip if no files available
-for mon in `seq 1 9`
-do
-month=0${mon}
-echo $month
-if [ $month -ge $month_first -a $month -le $month_last ]
-then
-#{ tar cvfz $Outdata/${year}/GPS_${year}${month}.tar.gz GPS${year}${month}* ; chgrp hirald $Outdata/${year}/GPS_${year}${month}.tar.gz ; } || { rm $Outdata/${year}/GPS_${year}${month}.tar.gz ; }
-{ tar cvfz $Outdata/${year}/GPS_${year}${month}.tar.gz GPS${year}${month}* ; } || { rm $Outdata/${year}/GPS_${year}${month}.tar.gz ; }
-fi
-done
-for mon in `seq 10 12`
-do
-month=${mon}
-echo $month
-if [ $month -ge $month_first -a $month -le $month_last ]
-then
-#{ tar cvfz $Outdata/${year}/GPS_${year}${month}.tar.gz GPS${year}${month}* ; chgrp hirald $Outdata/${year}/GPS_${year}${month}.tar.gz ; } || { rm $Outdata/${year}/GPS_${year}${month}.tar.gz ; }
-{ tar cvfz $Outdata/${year}/GPS_${year}${month}.tar.gz GPS${year}${month}* ; } || { rm $Outdata/${year}/GPS_${year}${month}.tar.gz ; }
-fi
-done
+while [ "$current_date" \< "$end_date" ] || [ "$current_date" = "$end_date" ]; do
+
+  year=$(echo $current_date | cut -d'-' -f1)
+  month=$(echo $current_date | cut -d'-' -f2)
+
+  echo "Processing: $year-$month"
+  [ -d $Outdata/${year} ] || { echo "New year $year" ; mkdir -p $Outdata/${year} ; }
+
+  # tar all files for one month into one tar file but skip if no files available
+  tar cvfz $Outdata/${year}/GPS_${year}${month}.tar.gz GPS${year}${month}* \
+    || rm $Outdata/${year}/GPS_${year}${month}.tar.gz
+
+  current_date=$(date -d "$current_date-01 +1 month" +%Y-%m)
 
 done
-
 
 exit
 
