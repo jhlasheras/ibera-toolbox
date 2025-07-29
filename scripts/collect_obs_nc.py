@@ -345,49 +345,50 @@ def main():
                 sep="\t",
                 dtype={"IND": str},
             )
-            check_span_csv_date(df_day, date)
-            ds = build_dataset_from_span_csv(
-                df=df_day,
-                date=date,
-                column=column_var,
-                var=var_name,
-                var_attrs=vars_descrp[var_name]
-            )
-            if os.path.isfile(file_nc):
-                logging.info(f"File '{file_nc}' found. Combining...")
-                with xr.open_dataset(file_nc) as ds_all:
-                    ds_all = ds_all.load()
-                ds = check_stations_datasets(ds, ds_all)
-                ds = ds.assign_coords(stations=ds.stations.astype("<U18"))
-                ds_all = ds_all.assign_coords(
-                    stations=ds_all.stations.astype("<U18")
+            if not df_day.empty:
+                check_span_csv_date(df_day, date)
+                ds = build_dataset_from_span_csv(
+                    df=df_day,
+                    date=date,
+                    column=column_var,
+                    var=var_name,
+                    var_attrs=vars_descrp[var_name]
                 )
-                if is_monot_incr(ds_all, ds):
-                    try:
-                        ds_to_save = xr.combine_by_coords(
-                            [ds_all, ds],
-                            compat="no_conflicts",
-                            combine_attrs="override",
-                            join="outer",
-                            fill_value=np.nan
-                        )
-                    except ValueError:
-                        logging.warning(
-                            "Resulting object does not have monotonic global "
-                            "indexes along dimension 'stations'. Trying to "
-                            "concat"
-                        )
+                if os.path.isfile(file_nc):
+                    logging.info(f"File '{file_nc}' found. Combining...")
+                    with xr.open_dataset(file_nc) as ds_all:
+                        ds_all = ds_all.load()
+                    ds = check_stations_datasets(ds, ds_all)
+                    ds = ds.assign_coords(stations=ds.stations.astype("<U18"))
+                    ds_all = ds_all.assign_coords(
+                        stations=ds_all.stations.astype("<U18")
+                    )
+                    if is_monot_incr(ds_all, ds):
+                        try:
+                            ds_to_save = xr.combine_by_coords(
+                                [ds_all, ds],
+                                compat="no_conflicts",
+                                combine_attrs="override",
+                                join="outer",
+                                fill_value=np.nan
+                            )
+                        except ValueError:
+                            logging.warning(
+                                "Resulting object does not have monotonic global "
+                                "indexes along dimension 'stations'. Trying to "
+                                "concat"
+                            )
+                            ds_to_save = concat_datasets(ds_all, ds)
+                    else:
                         ds_to_save = concat_datasets(ds_all, ds)
                 else:
-                    ds_to_save = concat_datasets(ds_all, ds)
-            else:
-                ds_to_save = ds.copy()
-            
-            ds_to_save.to_netcdf(
-                file_nc, 
-                encoding={'time': {'units': 'seconds since 1950-01-01'}}
-            )
-            logging.info(f"New file '{file_nc}' saved")
+                    ds_to_save = ds.copy()
+                
+                ds_to_save.to_netcdf(
+                    file_nc, 
+                    encoding={'time': {'units': 'seconds since 1950-01-01'}}
+                )
+                logging.info(f"New file '{file_nc}' saved")
 
     # move log file
     if os.path.isfile(os.path.join(path_save_nc, file_logging)):
