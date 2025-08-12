@@ -166,6 +166,7 @@ def main():
                 )
                 # check file exists
                 if os.path.isfile(filename):
+                    print(f"INFO: reading '{filename}'")
                     df_day = pd.read_csv(
                         filename,
                         sep="\t",

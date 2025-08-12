@@ -2,6 +2,7 @@
 
 import json
 import subprocess
+import logging
 from glob import glob
 
 def read_json(file_json):
@@ -68,4 +69,13 @@ def lon_deg_standar(lon_old):
     else:
         lon_new = lon_old
     return lon_new
+
+
+def configure_logging(namefile):
+    """Initialize logging for prints"""
+    logging.basicConfig(
+        filename=namefile,
+        level=logging.INFO,
+        format='%(asctime)s - %(levelname)s - %(message)s'
+    )
 

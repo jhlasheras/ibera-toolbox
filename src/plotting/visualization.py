@@ -5,9 +5,15 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import from_levels_and_colors, to_hex
 import cartopy.crs as ccrs
 import cartopy.feature as cfeature
+from matplotlib.ticker import FuncFormatter
+import matplotlib.dates as mdates
 import cmocean
 
 INCH_TO_CM = 1. / 2.54
+MONTH_NAMES_EN= [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+]
 
 
 def create_figure_and_axes(
@@ -159,10 +165,20 @@ def format_axis(
             ax.set_ylabel(ylabel, size=font_size)
         if extent is not None:
             x_min, x_max, y_min, y_max = extent
-            ax.set_xlim(x_min, x_max)
-            ax.set_ylim(y_min, y_max)
+            if x_min is not None and x_max is not None:
+                ax.set_xlim(x_min, x_max)
+            if y_min is not None and y_max is not None:
+                ax.set_ylim(y_min, y_max)
 
     return ax
+
+
+def english_month_formatter():
+    """Descrp."""
+    def _formatter(x, pos):
+        date = mdates.num2date(x)
+        return MONTH_NAMES_EN[date.month - 1]
+    return FuncFormatter(_formatter)
 
 
 def create_colormap_from_json(file_json, name):
