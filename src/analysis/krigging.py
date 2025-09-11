@@ -208,7 +208,7 @@ def validate_krig(df_krig, df_val=None, da=None, ktype="ordinary",
     if df_val is None:
         df_val = df_krig.copy()
 
-    df_val = normalize_pcp( transform_to_meters(df_val, crs_out=da.rio.crs) )
+    df_val = transform_to_meters(df_val, crs_out=da.rio.crs)
 
     # Interp field to stations (x,y en 3035)
     da_interp = da.interp(
@@ -224,12 +224,12 @@ def validate_krig(df_krig, df_val=None, da=None, ktype="ordinary",
     mask = np.isfinite(pred_pts) & np.isfinite(obs_pts)
     
     # Calculate metrics
-    rmse = mean_squared_error(obs_pts[mask], pred_pts[mask])
+    rmse = np.sqrt( mean_squared_error(obs_pts[mask], pred_pts[mask]) )
     mae  = mean_absolute_error(obs_pts[mask], pred_pts[mask])
     r2   = r2_score(obs_pts[mask], pred_pts[mask])
 
-    print(F"nugget = {nugget}   range = {range}")
-    print(f"Kriging vs obs in stations: RMSE={rmse:.2f}, MAE={mae:.2f}, R2={r2:.3f}")
+   # print(F"nugget = {nugget}   range = {range}")
+    print(f"Comparation vs obs in stations: RMSE={rmse:.2f}, MAE={mae:.2f}, R2={r2:.3f}")
 
     return da_ll
 
