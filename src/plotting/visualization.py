@@ -232,3 +232,73 @@ def load_n_hex_colors(palette_name, n=256):
     else:
         raise ValueError(f"Palette '{palette_name}' not found. Try 'dense'")
 
+
+
+def plot_map(df=None, ds=None, ax=None, figsize=(8,6), title="Kriging de precipitación 24h",
+                mask_sea=True, contour=False):
+    """
+
+    """
+    if ax is None:
+        fig, ax = plt.subplots(
+            figsize=figsize,
+            subplot_kw={"projection": ccrs.LambertAzimuthalEqualArea()}
+        )
+
+        plot_colorbar = True
+    else:
+        plot_colorbar = False
+
+    pc = None
+
+    if ds is not None:
+        if mask_sea:
+            ds = mask_country(ds, ('Spain', 'Portugal', 'France'))
+
+        if contour:
+            pc = ax.contourf(
+                ds.x, ds.y, ds.values,  # vmin/vmax opcionales
+                cmap=cmap, norm=norm, levels=np.append(norm.boundaries, 270),
+                transform=ccrs.PlateCarree()
+            )
+            cl = ax.contour(
+                ds.x, ds.y, ds.values,
+                levels=norm.boundaries[1:], colors='k', linewidths=0.2,
+                transform=ccrs.PlateCarree()
+            )
+            ax.clabel(cl, inline=True, fontsize=4, fmt='%d mm')
+        else:
+            pc = ax.pcolormesh(
+                ds.x, ds.y, ds.values,
+                cmap=cmap, norm=norm,
+                transform=ccrs.PlateCarree()
+            )
+
+    if df is not None:
+        pc = ax.scatter(
+            df.lon, df.lat, 5, c=df.p24h,
+            cmap=cmap, norm=norm,
+            transform=ccrs.PlateCarree()
+        )
+
+    # Features
+    ax.coastlines(resolution="10m", linewidth=0.8)
+    ax.add_feature(cfeature.BORDERS, linewidth=0.5, linestyle=":")
+    ax.add_feature(cfeature.LAND, facecolor="lightgray", alpha=0.3)
+
+    # Gridlines (etiquetas solo en el de la izquierda para no saturar)
+    gl = ax.gridlines(draw_labels=True, dms=True, x_inline=False, y_inline=False)
+    gl.right_labels = False
+    gl.top_labels = False
+
+    # Extensión peninsular
+    ax.set_extent([-10, 5, 35, 45], crs=ccrs.PlateCarree())
+
+    ax.set_title(title, fontsize=12, fontweight='bold')
+
+    if plot_colorbar:
+        # Colorbar
+        cbar = plt.colorbar(pc, ax=ax, shrink=0.7, pad=0.05)
+        cbar.set_label("Precipitación 24h (mm)")
+
+    return pc  # devuelve el mappable para colorbar externo
