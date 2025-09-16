@@ -13,3 +13,32 @@ def crop_domain(dataset, bounds):
     )
     data_crop = dataset.where(mask_region, drop=True)
     return data_crop
+
+
+
+def mask_country(da, countries=('Spain', 'Portugal')):
+    """ Given a DataSet returns another where values outside the 
+    selected countries (in the tuple) have been masked"""
+
+    shp_file = "/perm/esp9013/shapefiles/world-administrative-boundaries/world-administrative-boundaries.shp"
+
+    gdf = gpd.read_file(shp_file)
+    # Filtrar los países de interés
+    subset = gdf[gdf["name"].isin(countries)]
+
+    # Reproyectar al CRS del raster si es necesario
+    if subset.crs != da.rio.crs:
+        subset = subset.to_crs(da.rio.crs)
+
+    # Combinar en una única geometría
+    geom_union = subset.unary_union
+
+    # Clip al área combinada
+    da_masked = da.rio.clip([geom_union], subset.crs, drop=False)
+
+    # # o bien crea máscara booleana en una línea:
+    # mask = da.rio.clip(spain.geometry, spain.crs, drop=False).isnull()
+    # # dentro de España: ~mask
+    # da_masked = da.where(~mask)
+
+    return da_masked

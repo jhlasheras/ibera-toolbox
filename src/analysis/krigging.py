@@ -1,6 +1,3 @@
-
-# %%
-
 import numpy as np
 from sklearn.model_selection import GridSearchCV
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
@@ -28,16 +25,8 @@ from shapely.geometry import Point
 from sklearn.metrics import mean_squared_error, mean_absolute_error
 
 
+from src.utils.utils import get_dem_iberia
 
-import sys
-sys.path.append('/home/esp9013/GIT/ibera/')
-
-from src.plotting.visualization import create_figure_and_axes, create_colormap_from_json
-
-cmap, norm = create_colormap_from_json('/home/esp9013/GIT/colormaps_antonio.json', 'aplicaciones') #'pcp_accum_ecmwf')
-
-
-# %%
 
 def load_observations(date_obs, bbdd):
     """ Load for a given date_obs (datetime) the stations of the selected Data bases"""
@@ -78,7 +67,6 @@ def load_observations(date_obs, bbdd):
 
     return df_all
 
-# %%
 
 def transform_to_meters(df, crs_in=4326, crs_out=3035):
     to_laea = Transformer.from_crs(crs_in, crs_out, always_xy=True)
@@ -234,16 +222,10 @@ def validate_krig(df_krig, df_val=None, da=None, ktype="ordinary",
     return da_ll
 
 
-def get_dem_iberia(factor=None):
-
-    dem_path = '/ec/res4/hpcperm/esp9013/DEM/iberia_90m_iberia.tif'
-    da = rioxarray.open_rasterio(dem_path).squeeze("band", drop=True)
-    if factor is not None: 
-        da = da.coarsen(x=factor).mean().coarsen(y=factor).mean()
-
-    return da
 
 def get_dem_at_stations(df, da):
+    """ Interpolates DEM to Station locations and performs regression 
+        needed for Regression Krigging"""
 
     # DEM in stations (bilinear interp in lon/lat) 
     if not np.all(np.diff(da.x.values) > 0): da = da.sortby("x")
@@ -372,72 +354,7 @@ def make_RegressionKrigging_pcp(df, da=None, variogram_model="exponential",
     return da, da_ll
 
 
-def mask_country(da, countries=('Spain', 'Portugal')):
-    shp_file = "/perm/esp9013/shapefiles/world-administrative-boundaries/world-administrative-boundaries.shp"
-
-    gdf = gpd.read_file(shp_file)
-    # Filtrar los países de interés
-    subset = gdf[gdf["name"].isin(countries)]
-
-    # Reproyectar al CRS del raster si es necesario
-    if subset.crs != da.rio.crs:
-        subset = subset.to_crs(da.rio.crs)
-
-    # Combinar en una única geometría
-    geom_union = subset.unary_union
-
-    # Clip al área combinada
-    da_masked = da.rio.clip([geom_union], subset.crs, drop=False)
-
-    # # o bien crea máscara booleana en una línea:
-    # mask = da.rio.clip(spain.geometry, spain.crs, drop=False).isnull()
-    # # dentro de España: ~mask
-    # da_masked = da.where(~mask)
-
-    return da_masked
 
 
 
 
-def mask_country_df(df, countries=("Spain", "Portugal"), df_crs=4326,
-                    x_col="lon", y_col="lat"):
-    """
-    Filter a DataFrame of point locations, keeping only those within the
-    specified countries.
-
-    Parameters
-    ----------
-    df : pandas.DataFrame
-        Must contain columns with coordinates (x_col, y_col).
-    countries : tuple of str
-        Names of the countries to keep (must match the 'name' field in the shapefile).
-    df_crs : int or str
-        EPSG code of the coordinate system of the DataFrame (e.g., 4326 for lon/lat).
-    x_col, y_col : str
-        Column names for coordinates in the DataFrame.
-
-    Returns
-    -------
-    pandas.DataFrame
-        Filtered DataFrame with the same columns as the original.
-    """
-    shp_file = "/perm/esp9013/shapefiles/world-administrative-boundaries/world-administrative-boundaries.shp"
-    world = gpd.read_file(shp_file)
-
-    # Select countries of interest
-    subset = world[world["name"].isin(countries)]
-
-    # Convert df into a GeoDataFrame
-    gdf_pts = gpd.GeoDataFrame(
-        df.copy(),
-        geometry=[Point(xy) for xy in zip(df[x_col], df[y_col])],
-        crs=df_crs
-    )
-
-    # Ensure both have the same CRS
-    if subset.crs != gdf_pts.crs:
-        subset = subset.to_crs(gdf_pts.crs)
-
-    # Keep only points within the selected countries
-    mask = gdf_pts.within(subset.unary_union)
-    return df.loc[mask.values].copy()
