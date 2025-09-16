@@ -239,6 +239,8 @@ def plot_map(df=None, ds=None, ax=None, figsize=(8,6), title="Kriging de precipi
     """
 
     """
+    cmap, norm = create_colormap_from_json('/home/esp9013/GIT/colormaps_antonio.json', 'aplicaciones')
+    
     if ax is None:
         fig, ax = plt.subplots(
             figsize=figsize,
