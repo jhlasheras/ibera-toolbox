@@ -7,9 +7,14 @@
 
 
 #set -x
-#-----------------------------------------------------
+#------------------------------------------------------------------------------
 #   Extract obs statistics from ODB
-#-----------------------------------------------------
+#
+#       - Launch: SBATCH odb2ascii_odb
+#          *experiment and paths should be defined in ../config(config_paths.json
+#          *change first lines of the script for log location
+#
+#-------------------------------------------------------------------------------
 
 module use /perm/hlam/apps/modulefiles/lmod
 module load odb_api
@@ -25,6 +30,7 @@ EXP=$(jq -r '.ccma.EXP' "$CONFIG_JSON")
 EXTRARCH="$TEMP/odb/extrarch/${EXP}_T"
 WRK="$TEMP/odb/wrk"
 
+SUBMIT_DIR="$PWD"
 
 DTG=$(jq -r '.ccma.DTG' "$CONFIG_JSON")   #2016030100
 F_final=$(jq -r '.ccma.DTG_END' "$CONFIG_JSON")       #2016032000
@@ -58,7 +64,7 @@ do
   if [ -d $WRK/odb_ccma/CCMA ]; then
     cd $WRK/odb_ccma/CCMA
     export ODB_CMA=CCMA
-      odbsql -v select_status.sql >> fic_odb.lst
+      odbsql -v ${SUBMIT_DIR}/select_status.sql >> fic_odb.lst
       cp fic_odb.lst $EXTRARCH/ccma_$DTG
    # Find out if something was extracted and save only extracted data
     extracted=1
@@ -74,7 +80,7 @@ do
     echo "No ODB exist for CCMA"
   fi
  
-  DTG=`mandtg $DTG + 3`
+  DTG=`${SUBMIT_DIR}/mandtg $DTG + 3`
 done
  # Normal exit
  trap - 0
