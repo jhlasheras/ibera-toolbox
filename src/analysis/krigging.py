@@ -25,8 +25,8 @@ from shapely.geometry import Point
 from sklearn.metrics import mean_squared_error, mean_absolute_error
 
 
-from src.utils.utils import get_dem_iberia
-
+from src.utils.dfutils import mask_country_df
+from src.utils.xarrayutils import mask_country, get_dem_iberia, read_grib
 
 def load_observations(date_obs, bbdd):
     """ Load for a given date_obs (datetime) the stations of the selected Data bases"""

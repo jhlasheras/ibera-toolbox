@@ -1,3 +1,9 @@
+import geopandas as gpd
+from shapely.geometry import Point
+import rioxarray
+import xarray as xr
+
+
 def crop_domain(dataset, bounds):
     """
     Descrp.
@@ -42,3 +48,36 @@ def mask_country(da, countries=('Spain', 'Portugal')):
     # da_masked = da.where(~mask)
 
     return da_masked
+
+
+def wrap_longitudes(da, lon_name="longitude"):
+    lon = da[lon_name]
+    lon_new = xr.where(lon > 180, lon - 360, lon)
+    return da.assign_coords({lon_name: lon_new})
+
+
+
+def read_grib(file, var='tp', harmonie=False):
+    ds = xr.open_dataset(
+            file, engine="cfgrib",
+            filter_by_keys= {'shortName': var},
+            backend_kwargs={"indexpath": ""}, 
+        )
+    
+    if harmonie == True:
+        ds = wrap_longitudes(ds)
+        ds = ds.rio.write_crs("EPSG:4326")
+
+    return ds
+
+
+def get_dem_iberia(factor=None):
+    """ Loads the DEM generated for Iberian peninsula and south of France.
+        This has been generated from Copernicus Database """
+
+    dem_path = '/ec/res4/hpcperm/esp9013/DEM/iberia_90m_iberia.tif'
+    da = rioxarray.open_rasterio(dem_path).squeeze("band", drop=True)
+    if factor is not None: 
+        da = da.coarsen(x=factor).mean().coarsen(y=factor).mean()
+
+    return da

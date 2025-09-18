@@ -82,13 +82,3 @@ def configure_logging(namefile):
 
 
 
-def get_dem_iberia(factor=None):
-    """ Loads the DEM generated for Iberian peninsula and south of France.
-        This has been generated from Copernicus Database """
-
-    dem_path = '/ec/res4/hpcperm/esp9013/DEM/iberia_90m_iberia.tif'
-    da = rioxarray.open_rasterio(dem_path).squeeze("band", drop=True)
-    if factor is not None: 
-        da = da.coarsen(x=factor).mean().coarsen(y=factor).mean()
-
-    return da

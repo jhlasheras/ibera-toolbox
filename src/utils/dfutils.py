@@ -1,6 +1,8 @@
 """Module providing useful functions for working with pandas.DataFrames"""
 
 import pandas as pd
+import geopandas as gpd
+from shapely.geometry import Point
 
 
 def join_date_columns(df, *columns):
@@ -131,5 +133,5 @@ def mask_country_df(df, countries=("Spain", "Portugal"), df_crs=4326,
 
     # Keep only points within the selected countries
     mask = gdf_pts.within(subset.unary_union)
-    
+
     return df.loc[mask.values].copy()

@@ -237,7 +237,7 @@ def load_n_hex_colors(palette_name, n=256):
 
 
 def plot_map(df=None, ds=None, ax=None, figsize=(8,6), title="Kriging de precipitación 24h",
-                mask_sea=True, contour=False):
+                mask_sea=True, contour=False, limits=[-10, 5, 35, 45]):
     """
 
     """
@@ -261,19 +261,19 @@ def plot_map(df=None, ds=None, ax=None, figsize=(8,6), title="Kriging de precipi
 
         if contour:
             pc = ax.contourf(
-                ds.x, ds.y, ds.values,  # vmin/vmax opcionales
+                ds.longitude, ds.latitude, ds.values,  # vmin/vmax opcionales
                 cmap=cmap, norm=norm, levels=np.append(norm.boundaries, 270),
                 transform=ccrs.PlateCarree()
             )
             cl = ax.contour(
-                ds.x, ds.y, ds.values,
+                ds.longitude, ds.latitude, ds.values,
                 levels=norm.boundaries[1:], colors='k', linewidths=0.2,
                 transform=ccrs.PlateCarree()
             )
             ax.clabel(cl, inline=True, fontsize=4, fmt='%d mm')
         else:
             pc = ax.pcolormesh(
-                ds.x, ds.y, ds.values,
+                ds.longitude, ds.latitude, ds.values,
                 cmap=cmap, norm=norm,
                 transform=ccrs.PlateCarree()
             )
@@ -296,7 +296,7 @@ def plot_map(df=None, ds=None, ax=None, figsize=(8,6), title="Kriging de precipi
     gl.top_labels = False
 
     # Extensión peninsular
-    ax.set_extent([-10, 5, 35, 45], crs=ccrs.PlateCarree())
+    ax.set_extent(limits, crs=ccrs.PlateCarree())
 
     ax.set_title(title, fontsize=12, fontweight='bold')
 
