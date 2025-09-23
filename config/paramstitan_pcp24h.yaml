@@ -1,0 +1,22 @@
+plaus_range:
+  min: [0]
+  max: [999]
+buddy_event:
+  radius: [10000]
+  num_min: [10]
+  event_threshold: 0.1
+  threshold: 0.95
+  max_elev_diff: -1
+  elev_gradient: 0
+  num_iterations: 1
+buddy_check:
+  radius: [3000]
+  num_min: [5]
+  threshold: 7
+  max_elev_diff: -1
+  elev_gradient: 0
+  min_std: 1 # AVERIGUAR!
+  num_iterations: 1
+isolation:
+  num_min: 3
+  radius: 25000

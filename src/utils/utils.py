@@ -1,9 +1,24 @@
 """Module providing useful functions for python"""
 
 import json
+import yaml
 import subprocess
 import logging
 from glob import glob
+
+
+def read_yaml(file_yaml):
+    """
+    Load data from YAML file
+
+    Args:
+        file_yaml (str): Filename of the YAML file
+
+    """
+    with open(file_yaml) as f:
+        data = yaml.safe_load(f)
+    return data
+
 
 def read_json(file_json):
     """
