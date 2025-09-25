@@ -28,7 +28,7 @@ class QCController:
     """Launcher of QC with titanlib."""
 
     def __init__(
-        self, config_qc, var, db, dtg, path_nc="", config_obs="",
+        self, config_qc, var, dtg, db="", path_nc="", config_obs="",
         dataset_nc=None, data=None
     ):
         """Construct Quality control controller class.
@@ -38,9 +38,9 @@ class QCController:
                 the different titanlib tests.
             var (str): Name of the variable to which QC will be applied.
                 Possible values are: pcp24h, Tx24h, Tn24h.
-            db (str): Name of the database from which the information is
-                extracted.
             dtg (str): End date of the accumulation period in %Y%m%d%H format.
+            db (str): Name of the database from which the information is
+                extracted. Optional. Default is "".
             path_nc (str): Path where the netCDF with the observational data
                 is located. Optional. Default is "".
             config_obs (str): Name of the configuration file containing the
@@ -54,15 +54,37 @@ class QCController:
         """
         self._config_file = config_qc
         self._var = var
-        self._db = db
         self._date_str = dtg
-
         self.date = datetime.strptime(self._date_str, DTG_FORMAT)
+        if data is None and db == "":
+            raise ValueError(
+                "'db' argument must be set if 'data' argument is None"
+            )
+        else:
+            self._db = db
+
         if data is not None:
             self._data = data.copy()
+            if not self._check_var_in_data():
+                raise ValueError(
+                    f"var {self._var} not in data. Can not initialize QC"
+                )
+            if self._db != "" and self._db in list(self._data["DB"].unique()):
+                self._data = self._data[self._data["DB"] == self._db].copy()
+                print(
+                    "WARNING: 'data' and 'db' arguments set. Only using "
+                    f"{db} records..."
+                )
+            else:
+                print(
+                    f"WARNING: 'data' argument set. Argument 'db': {db} will "
+                    "be replaced."
+                )
+            self._set_attrs_from_data()
         elif dataset_nc is not None:
             self._data = self._build_data_from_nc(dataset_nc)
             dataset_nc.close()
+            self._set_attrs_from_data()
         else:
             if path_nc != "":
                 file_nc = os.path.join(
@@ -82,13 +104,40 @@ class QCController:
             dataset_nc.close()
 
         self.params = read_yaml(self._config_file)
-        self.flags = {}
-        self.qc = pd.DataFrame([])
+        self._reset_qc()
         print("INFO: QualityControl controller initialized successfully")
 
-    def run_qc(self):
-        """Execute Titanlib QC"""
+    def run_qc(self, tests_to_run=None):
+        """Execute Titanlib QC
+
+        Args:
+            tests_to_run (str | list): Name or list of names of tests to run
+        """
+        if not self._check_var_in_data():
+            print(f"ERROR: var {self._var} not in data. Can not compute QC")
+            return
+        if tests_to_run is None:
+            tests = list(self.params.keys())
+        elif isinstance(tests_to_run, list):
+            if all(
+                isinstance(test, str) and test in self.params
+                for test in tests_to_run
+            ):
+                tests = tests_to_run
+            else:
+                raise ValueError(
+                    f"Wrong test dtype or undefined test in {tests_to_run}"
+                )
+        elif isinstance(tests_to_run, str):
+            tests = [tests_to_run]
+        else:
+            raise ValueError(
+                f"Wrong dtype 'tests_to_run' argument: {type(tests_to_run)}. "
+                "Expected list or str"
+            )
+
         print("INFO: Running Titanlib QC...")
+        self._reset_qc()
         stations = self._data.index.values.copy()
         values = self._data[self._var].values.copy()
         lats = self._data["lat"].values.copy()
@@ -102,26 +151,26 @@ class QCController:
         )
         print("\t metadata check")
 
-        if "plaus_range" in self.params:
+        if "plaus_range" in tests:
             self.flags["plaus_range"] = titanlib.range_check(
                 values, *self._get_args("plaus_range")
             )
             print("\t plausibility range check")
 
-        if "clim_range" in self.params:
+        if "clim_range" in tests:
             self.flags["plaus_range"] = titanlib.range_check_climatology(
                 self.date.replace(tzinfo=timezone.utc).timestamp(),
                 *self._get_args("clim_range")
             )
             print("\t climatological range check")
 
-        if "buddy_event" in self.params:
+        if "buddy_event" in tests:
             self.flags["buddy_event"] = titanlib.buddy_event_check(
                 points, values, *self._get_args("buddy_event")
             )
             print("\t buddy event check")
 
-        if "buddy_check" in self.params:
+        if "buddy_check" in tests:
             if self._var == "pcp24h":
                 values_boxcox = boxcox(values, lmbda=0.5)
                 self.flags["buddy_check"] = titanlib.buddy_check(
@@ -135,7 +184,7 @@ class QCController:
                 )
             print("\t traditional buddy check")
 
-        if "isolation" in self.params:
+        if "isolation" in tests:
             self.flags["isolation"] = titanlib.isolation_check(
                 points, *self._get_args("isolation")
             )
@@ -144,10 +193,10 @@ class QCController:
         print("INFO: QC finished!")
 
     def plot_qc(self, fig_name):
-        """Plot QC in a figure 
+        """Plot QC in a figure
 
         Args:
-            fig_name (str): Name of the figure to save the plot.
+            fig_name (str): Name and path of the figure to save the plot.
         """
         df = self.qc.copy()
         df["color"] = df.apply(
@@ -210,6 +259,50 @@ class QCController:
         """Get results of QC"""
         return self.qc.copy()
 
+    def get_params(self):
+        """Get params of QC"""
+        return self.params
+
+    def update_var_to_test(self, var):
+        """Set var to test
+
+        Args:
+            var (str): Name of the variable to which QC will be applied.
+                Possible values are: pcp24h, Tx24h, Tn24h.
+        """
+        var_old = self._var
+        self._var = var
+        if not self._check_var_in_data():
+            print(f"ERROR: var {self._var} not in data. Change 'data' first")
+            self._var = var_old
+        else:
+            self._reset_qc()
+
+    def update_data(self, data):
+        """Update data for a new QC
+
+        Args:
+            data (pandas.DataFrame): DataFrame object with the information
+                formatted in a table with the following columns: ID, lat, lon,
+                height, <var>, DB. ID must be the index of the DataFrame.
+                Optional. Defaullt is None.
+        """
+        self._data = data.copy()
+        self._set_attrs_from_data()
+        if not self._check_var_in_data():
+            print(f"WARNING: var {self._var} not in data. Can not compute QC")
+        self._reset_qc()
+
+    def update_params(self, new_params):
+        """Update test parameters for a new QC
+
+        Args:
+            new_params (dict): New parameters to modify config_qc
+        """
+        for test, prms in new_params.items():
+            self.params[test].update(prms)
+        self._reset_qc()
+
     def _build_data_from_nc(self, dataset):
         """Create DataFrame for _data attribute from netCDF
 
@@ -254,6 +347,20 @@ class QCController:
         df.set_index("ID", inplace=True)
         df_all = pd.concat([self._data, df], axis=1)
         return df_all.copy()
+
+    def _reset_qc(self):
+        """Remove attributes for a new QC"""
+        self.flags = {}
+        self.qc = pd.DataFrame([])
+
+    def _set_attrs_from_data(self):
+        """Set db and date arguments from data"""
+        self._db = list(self._data["DB"].unique())
+        print(f"INFO: Attribute 'db': {self._db} set")
+
+    def _check_var_in_data(self):
+        """Check if 'var' is in columns of 'data'"""
+        return self._var in self._data.columns.to_list()
 
     @staticmethod
     def _assign_color(row, tests, test_color=TEST_COLOR):
