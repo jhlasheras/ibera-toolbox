@@ -125,7 +125,7 @@ def add_running_stats(df, window="24H", weighted_bias=True, nobs_mode="mean", mi
 
 
 def plot_obname_rows(df, obname, window="24H", weighted_bias=True, nobs_mode="mean",
-                     fill_obs=False, min_periods=1, legend_loc="upper left"):
+                     fill_obs=False, min_periods=1, legend_loc="upper left", output_fig=None):
     """
     One figure per 'obname' with subplots in a SINGLE column (one row per varname with observations).
     Left axis: fg_bias_win; right axis: nobs_win (dashed line or area).
@@ -185,3 +185,9 @@ def plot_obname_rows(df, obname, window="24H", weighted_bias=True, nobs_mode="me
     fig.suptitle(f"{obname} · window={window} · nobs={nobs_mode} · weighted_bias={weighted_bias}", y=0.99)
     fig.tight_layout()
     plt.show()
+
+    if output_fig:
+        fig.savefig(output_fig, dpi=250)
+        print(f"   Saved: {output_fig}")
+
+    
