@@ -6,13 +6,9 @@ from datetime import datetime
 from tqdm import tqdm
 import io
 
-import pandas as pd
 import geopandas as gpd
 from rapidfuzz import process, fuzz
 from glob import glob
-
-import sys
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from src.utils.utils import normalize_names
 from src.utils.utils import read_json
@@ -23,7 +19,6 @@ def get_snirh_data(year):
 
     # Define allowed variables and their mapped names
     variables = {
-     #   "Precipitacao_diaria": "Precipitacion_diaria",
         "Precipitacao_horaria": "Precipitacion_horaria"
     }
 
@@ -57,7 +52,9 @@ def get_snirh_data(year):
             continue
 
         mapped_variable = variables[variable]
-        output_dir = f"/perm/esp9013/Portugal_snirh/{mapped_variable}/{year}/"
+        output_dir = os.path.join(
+            os.getenv("PERM"), f"Portugal_snirh/{mapped_variable}/{year}/"
+        )
         os.makedirs(output_dir, exist_ok=True)
 
         url = url.replace("tmax=dd/mm/aaaa", f"tmax={date_str_end}")
@@ -104,7 +101,9 @@ def get_snirh_data(year):
             print(f"Error in {station} - {variable}: {e}")
 
     df_summary = pd.DataFrame(summary)
-    summary_path = f"/perm/esp9013/Portugal_snirh/summary_variables_{year}.csv"
+    summary_path = os.path.join(
+        os.getenv("PERM"), f"Portugal_snirh/summary_variables_{year}.csv"
+    )
     df_summary.to_csv(summary_path, index=False)
     print("Summary saved at:", summary_path)
 
@@ -115,8 +114,8 @@ def make_complete_summary(year, cfg, similarity_threshold=70):
 
     # Paths
     shapefile_path = cfg["path_snirh"]["shapefile"]
-    summary_path = f"{cfg["path_snirh"]["output_obs"]}/summary_variables_{year}.csv"
-    final_summary_path = f"{cfg["path_snirh"]["output_summary"]}/summary_variables_coords_{year}.csv"
+    summary_path = f'{cfg["path_snirh"]["output_obs"]}/summary_variables_{year}.csv'.replace("$PERM", os.getenv("PERM"))
+    final_summary_path = f'{cfg["path_snirh"]["output_summary"]}/summary_variables_coords_{year}.csv'.replace("$PERM", os.getenv("PERM"))
 
     # Load shapefile
     gdf = gpd.read_file(shapefile_path)
@@ -173,7 +172,7 @@ def make_complete_summary(year, cfg, similarity_threshold=70):
                     row["elevacion"] = match_coords["elevacion"]
                     row["codigo"] = match_coords["codigo"]
                     used_matches.add(match)
-                    #print(f"Matched '{row['station']}' with '{match}' (score: {score})")
+                    # print(f"Matched '{row['station']}' with '{match}' (score: {score})")
             else:
                 print(f"No good match found for '{row['station']}' (score: {score})")
 
@@ -253,14 +252,14 @@ if __name__ == "__main__":
 
     try:
         year = int(sys.argv[1])
-        cfg = read_json('../../config/config_paths.json')
+        cfg = read_json('config/config_paths.json')
 
-        #get_snirh_data(year)
+        get_snirh_data(year)
         make_complete_summary(year, cfg)
 
         # Calculate 6 to 6 precipitation
-        input_dir = F"{cfg["path_snirh"]["output_obs"]}/Precipitacion_horaria/{year}"
-        output_dir = F"{cfg["path_snirh"]["output_obs"]}/Precipitacion_diaria_postproc/{year}"
+        input_dir = F'{cfg["path_snirh"]["output_obs"]}/Precipitacion_horaria/{year}'.replace("$PERM", os.getenv("PERM"))
+        output_dir = F'{cfg["path_snirh"]["output_obs"]}/Precipitacion_diaria_postproc/{year}'.replace("$PERM", os.getenv("PERM"))
         compute_accumulated_precipitation(input_dir, output_dir)
 
     except ValueError:
