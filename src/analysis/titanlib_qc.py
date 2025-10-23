@@ -20,6 +20,8 @@ TEST_COLOR = {
     "plaus_range": "tab:red",
     "buddy_event": "violet",
     "buddy_check": "purple",
+    "SCT_resistant": "tab:orange",
+    "SCT_dual": "gold"
     "isolation": "tab:blue",
 }
 
@@ -105,6 +107,7 @@ class QCController:
 
         self.params = read_yaml(self._config_file)
         self._reset_qc()
+        self._adapt_dtype_params()
         print("INFO: QualityControl controller initialized successfully")
 
     def run_qc(self, tests_to_run=None):
@@ -183,6 +186,46 @@ class QCController:
                     points, values, *self._get_args("buddy_check")
                 )
             print("\t traditional buddy check")
+
+        if "SCT_resistant" in tests:
+            if self._var == "pcp24h":
+                values_boxcox = boxcox(values, lmbda=0.5)
+                flags_sct_res, _ = titanlib.sct_resistant(
+                    points,
+                    values_boxcox,
+                    np.full(points.size(), 1),
+                    np.full(points.size(), 0),
+                    *self._get_args("SCT_resistant")
+                )
+                self.flags["SCT_resistant"] = flags_sct_res
+            else:
+                flags_sct_res, _ = titanlib.sct_resistant(
+                    points,
+                    values,
+                    np.full(points.size(), 1),
+                    np.full(points.size(), 0),
+                    *self._get_args("SCT_resistant")
+                )
+                self.flags["SCT_resistant"] = flags_sct_res
+            print("\t spatial consistency resistant check")
+
+        if "SCT_dual" in tests:
+            if self._var == "pcp24h":
+                values_boxcox = boxcox(values, lmbda=0.5)
+                self.flags["SCT_dual"] = titanlib.sct_dual(
+                    points,
+                    values_boxcox,
+                    np.full(points.size(), 1),
+                    *self._get_args("SCT_dual")
+                )
+            else:
+                self.flags["SCT_dual"] = titanlib.sct_dual(
+                    points,
+                    values,
+                    np.full(points.size(), 1),
+                    *self._get_args("SCT_dual")
+                )
+            print("\t spatial consistency dual check")
 
         if "isolation" in tests:
             self.flags["isolation"] = titanlib.isolation_check(
@@ -302,6 +345,7 @@ class QCController:
         for test, prms in new_params.items():
             self.params[test].update(prms)
         self._reset_qc()
+        self._adapt_dtype_params()
 
     def _build_data_from_nc(self, dataset):
         """Create DataFrame for _data attribute from netCDF
@@ -361,6 +405,45 @@ class QCController:
     def _check_var_in_data(self):
         """Check if 'var' is in columns of 'data'"""
         return self._var in self._data.columns.to_list()
+
+    def _adapt_dtype_params(self):
+        params_to_check = (
+            "background_elab_type", "condition", "values_mina", "values_maxa",
+            "values_minv", "values_maxv", "eps2", "tpos", "tneg",
+            "event_thresholds", "test_thresholds"
+        )
+        params_with_rep_values = (
+            "eps2", "tpos", "tneg", "event_thresholds", "test_thresholds"
+        )
+        values = self._data[self._var].values.copy()
+        if self._var == "pcp24h":
+            values = boxcox(values, lmbda=0.5)
+        for test in self.params.keys():
+            params_to_modif = {}
+            for param_name in params_to_check:
+                try:
+                    param_value = self.params[test][param_name]
+                    if (
+                        isinstance(param_value, float) or
+                        isinstance(param_value, int)
+                    ):
+                        if param_name in params_with_rep_values:
+                            params_to_modif[param_name] = np.full(
+                                len(values), param_value
+                            )
+                        else:
+                            params_to_modif[param_name] = values + param_value
+                    elif isinstance(param_value, str):
+                        params_to_modif[param_name] = getattr(
+                            titanlib, param_value
+                        )
+                    else:
+                        continue
+                except KeyError:
+                    continue
+            if params_to_modif:
+                self.params[test].update(params_to_modif)
+        print(self.params)
 
     @staticmethod
     def _assign_color(row, tests, test_color=TEST_COLOR):
