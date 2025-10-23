@@ -1,22 +1,47 @@
 plaus_range:
   min: [0]
-  max: [999]
-buddy_event:
-  radius: [10000]
-  num_min: [10]
-  event_threshold: 0.1
-  threshold: 0.95
-  max_elev_diff: -1
-  elev_gradient: 0
-  num_iterations: 1
+  max: [250]
 buddy_check:
-  radius: [3000]
-  num_min: [5]
-  threshold: 7
+  radius: [100000]
+  num_min: [7]
+  threshold: 30
   max_elev_diff: -1
   elev_gradient: 0
-  min_std: 1 # AVERIGUAR!
+  min_std: 10
   num_iterations: 1
-isolation:
-  num_min: 3
-  radius: 25000
+SCT_resistant:
+  background_elab_type: "MedianOuterCircle"
+  num_min_outer: 7
+  num_max_outer: 100
+  inner_radius: 80000
+  outer_radius: 125000
+  num_iterations: 1
+  num_min_prof: -1
+  min_elev_diff: 100
+  min_horizontal_scale: 500
+  max_horizontal_scale: 500000
+  kth_closest_obs_horizontal_scale: 15
+  vertical_scale: 200
+  values_mina: -10
+  values_maxa: 10
+  values_minv: -1
+  values_maxv: 1
+  eps2: 0.1
+  tpos: 20
+  tneg: 20
+  debug: False
+  basic: True
+SCT_dual:
+  event_thresholds: 1.0
+  condition: Geq
+  num_min_outer: 7
+  num_max_outer: 100
+  inner_radius: 80000
+  outer_radius: 125000
+  num_iterations: 1
+  min_horizontal_scale: 500
+  max_horizontal_scale: 500000
+  kth_closest_obs_horizontal_scale: 15
+  vertical_scale: 200
+  test_thresholds: 0.5
+  debug: False
