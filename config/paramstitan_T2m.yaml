@@ -22,7 +22,3 @@ SCT:
   pos: 4
   neg: 4
   eps2: 0.33
-isolation:
-  num_min: 5
-  radius: 15000
-  vertical_radius: 200

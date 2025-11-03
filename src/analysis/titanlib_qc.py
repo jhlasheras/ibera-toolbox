@@ -20,8 +20,9 @@ TEST_COLOR = {
     "plaus_range": "tab:red",
     "buddy_event": "violet",
     "buddy_check": "purple",
+    "SCT": "brown",
     "SCT_resistant": "tab:orange",
-    "SCT_dual": "gold"
+    "SCT_dual": "gold",
     "isolation": "tab:blue",
 }
 
@@ -186,6 +187,13 @@ class QCController:
                     points, values, *self._get_args("buddy_check")
                 )
             print("\t traditional buddy check")
+
+        if "SCT" in tests:
+            flags_sct, prob, rep = titanlib.sct(
+                points, values, *self._get_args("SCT")
+            )
+            self.flags["SCT"] = flags_sct
+            print("\t spatial consistency check")
 
         if "SCT_resistant" in tests:
             if self._var == "pcp24h":
@@ -409,11 +417,12 @@ class QCController:
     def _adapt_dtype_params(self):
         params_to_check = (
             "background_elab_type", "condition", "values_mina", "values_maxa",
-            "values_minv", "values_maxv", "eps2", "tpos", "tneg",
+            "values_minv", "values_maxv", "eps2", "pos", "neg", "tpos", "tneg",
             "event_thresholds", "test_thresholds"
         )
         params_with_rep_values = (
-            "eps2", "tpos", "tneg", "event_thresholds", "test_thresholds"
+            "pos", "neg", "eps2", "tpos", "tneg", "event_thresholds",
+            "test_thresholds"
         )
         values = self._data[self._var].values.copy()
         if self._var == "pcp24h":
@@ -443,7 +452,6 @@ class QCController:
                     continue
             if params_to_modif:
                 self.params[test].update(params_to_modif)
-        print(self.params)
 
     @staticmethod
     def _assign_color(row, tests, test_color=TEST_COLOR):
