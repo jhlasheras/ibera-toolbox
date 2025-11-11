@@ -273,4 +273,4 @@ def actualizar_dashboard(n_clicks_load, n_clicks_show_all, experimento, filtro_i
 
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=8094)
+    app.run(debug=True, host='0.0.0.0', port=9011)
