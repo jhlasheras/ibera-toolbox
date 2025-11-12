@@ -67,34 +67,28 @@ app.layout = html.Div([
     ], style={'display': 'flex', 'justifyContent': 'center', 'backgroundColor': '#f8f9fa',
               'padding': '10px', 'borderRadius': '6px', 'marginBottom': '12px'}),
 
-    # Información de parámetros y datos
     html.Div(id='info-datos', style={'marginBottom': '12px'}),
-    
-    # Stats and map
     html.Div(id='estadisticas', style={'marginBottom': '12px'}),
+
     dcc.Loading(id="loading-map", type="circle",
                 children=dcc.Graph(id='mapa', style={'height': '720px'})),
-    
-    # Gráfico temporal de fg_dep (aparece al hacer clic)
+
     html.Div(id='grafico-temporal-container', style={'marginTop': '20px'}),
     dcc.Graph(id='grafico-temporal', style={'display': 'none'})
 ])
 
 
 # ============================================================
-# CALLBACKS
+# FUNCIONES DE CARGA
 # ============================================================
 
 def cargar_datos(experimento):
     """Carga el DataFrame acumulativo del experimento especificado"""
     data_file = os.path.join(BASE_DATA_DIR, experimento, "estaciones_malas_acumulativo.pkl")
-    
     if not os.path.exists(data_file):
         return pd.DataFrame()
-    
     try:
         df = pd.read_pickle(data_file)
-        # Asegurar tipos de datos
         if not df.empty:
             df['fecha_inicio'] = pd.to_datetime(df['fecha_inicio'])
             df['fecha_fin'] = pd.to_datetime(df['fecha_fin'])
@@ -103,22 +97,25 @@ def cargar_datos(experimento):
         print(f"Error cargando datos: {e}")
         return pd.DataFrame()
 
-def cargar_fg_dep_temporal(experimento):
-    """Carga los datos temporales de fg_dep"""
-    fg_dep_file = os.path.join(BASE_DATA_DIR, experimento, "fg_dep_temporal.pkl")
-    
-    if not os.path.exists(fg_dep_file):
+
+def cargar_detalle_fg_dep(experimento):
+    """Carga los datos detallados de fg_dep de las estaciones malas"""
+    detalle_file = os.path.join(BASE_DATA_DIR, experimento, "detalle_estaciones_malas.pkl")
+    if not os.path.exists(detalle_file):
         return pd.DataFrame()
-    
     try:
-        df = pd.read_pickle(fg_dep_file)
-        # Asegurar tipos de datos
+        df = pd.read_pickle(detalle_file)
         if not df.empty:
             df['DTG'] = pd.to_datetime(df['DTG'])
         return df
     except Exception as e:
-        print(f"Error cargando fg_dep temporal: {e}")
+        print(f"Error cargando detalle fg_dep: {e}")
         return pd.DataFrame()
+
+
+# ============================================================
+# CALLBACKS
+# ============================================================
 
 @app.callback(
     [Output('mapa', 'figure'),
@@ -358,83 +355,71 @@ def mostrar_grafico_temporal(click_data, experimento, filtro_inicio, filtro_fin)
     if click_data is None:
         return go.Figure(), {'display': 'none'}, ""
     
-    # Obtener el statid del punto clickeado
     statid = click_data['points'][0]['hovertext']
     
-    # Cargar datos temporales de fg_dep
-    df_fg_dep = cargar_fg_dep_temporal(experimento)
-    
-    if df_fg_dep.empty:
-        fig_empty = go.Figure()
-        fig_empty.update_layout(title=f"No hay datos temporales de fg_dep para {statid}")
-        return fig_empty, {'display': 'block'}, html.H4(f"Evolución Temporal - {statid}")
-    
+    # Cargar datos detallados de fg_dep
+    df_detalle = cargar_detalle_fg_dep(experimento)
+    if df_detalle.empty:
+        fig = go.Figure()
+        fig.update_layout(title=f"No hay datos detallados de fg_dep para {statid}")
+        return fig, {'display': 'block'}, html.H4(f"Evolución Temporal - {statid}")
+
     # Filtrar datos para la estación seleccionada
-    df_estacion = df_fg_dep[df_fg_dep['statid'] == statid].copy()
-    
+    df_estacion = df_detalle[df_detalle['statid'] == statid].copy()
     if df_estacion.empty:
-        fig_empty = go.Figure()
-        fig_empty.update_layout(title=f"No hay datos de fg_dep para {statid}")
-        return fig_empty, {'display': 'block'}, html.H4(f"Evolución Temporal - {statid}")
-    
-    # APLICAR LOS MISMOS FILTROS DE FECHA QUE EN EL DASHBOARD
+        fig = go.Figure()
+        fig.update_layout(title=f"No hay datos de fg_dep para {statid}")
+        return fig, {'display': 'block'}, html.H4(f"Evolución Temporal - {statid}")
+
+    # Filtros de fecha
     if filtro_inicio:
         try:
-            filtro_inicio_dt = pd.to_datetime(filtro_inicio)
-            df_estacion = df_estacion[df_estacion['DTG'] >= filtro_inicio_dt]
+            df_estacion = df_estacion[df_estacion['DTG'] >= pd.to_datetime(filtro_inicio)]
         except ValueError:
-            # Si el formato de fecha es inválido, mostrar todos los datos
             pass
-    
     if filtro_fin:
         try:
-            filtro_fin_dt = pd.to_datetime(filtro_fin)
-            df_estacion = df_estacion[df_estacion['DTG'] <= filtro_fin_dt]
+            df_estacion = df_estacion[df_estacion['DTG'] <= pd.to_datetime(filtro_fin)]
         except ValueError:
-            # Si el formato de fecha es inválido, mostrar todos los datos
             pass
-    
+
     if df_estacion.empty:
-        fig_empty = go.Figure()
-        fig_empty.update_layout(
-            title=f"No hay datos de fg_dep para {statid} en el período seleccionado",
-            xaxis_title="Fecha",
-            yaxis_title="fg_dep"
-        )
-        titulo = html.H4(
-            f"Evolución Temporal de fg_dep - {statid} (Período: {filtro_inicio} a {filtro_fin})", 
-            style={'color': '#2c3e50', 'marginBottom': '10px'}
-        )
-        return fig_empty, {'display': 'block'}, titulo
-    
-    # Cargar datos de estaciones malas para obtener std_fg_dep_group
-    df_estaciones_malas = cargar_datos(experimento)
-    df_estacion_stats = df_estaciones_malas[df_estaciones_malas['statid'] == statid].copy()
-    
-    # Crear una columna combinada para diferenciar series por obname y varname
+        fig = go.Figure()
+        fig.update_layout(title=f"No hay datos de fg_dep para {statid} en el período seleccionado")
+        return fig, {'display': 'block'}, html.H4(f"Evolución Temporal - {statid}")
+
+    # Crear columna combinada para diferenciar series
     df_estacion['serie'] = df_estacion['obname'] + ' - ' + df_estacion['varname']
-    
-    # Obtener std_fg_dep_group para cada combinación obname-varname
-    std_por_serie = {}
-    for _, row in df_estacion_stats.iterrows():
-        serie_key = f"{row['obname']} - {row['varname']}"
-        if serie_key not in std_por_serie:
-            std_por_serie[serie_key] = row.get('std_fg_dep_group_mean', np.nan)
-    
-    # Crear nombres de leyenda con std_fg_dep_group
-    nombres_leyenda = []
+
+    # Calcular stats promedio para la leyenda
+    stats_promedio_por_serie = {}
     for serie in df_estacion['serie'].unique():
-        std_val = std_por_serie.get(serie, np.nan)
-        if not np.isnan(std_val):
-            nombre = f"{serie} (std_grupo: {std_val:.3f})"
+        df_serie = df_estacion[df_estacion['serie'] == serie]
+        if len(df_serie) > 0:
+            # Calcular promedios para la leyenda
+            mean_promedio = df_serie['mean_fg_dep_group'].mean()
+            std_promedio = df_serie['std_fg_dep_group'].mean()
+            stats_promedio_por_serie[serie] = {
+                'mean': mean_promedio,
+                'std': std_promedio
+            }
         else:
-            nombre = f"{serie} (std_grupo: N/A)"
-        nombres_leyenda.append(nombre)
-    
-    # Mapear nombres originales a nombres con std
-    mapeo_leyenda = dict(zip(df_estacion['serie'].unique(), nombres_leyenda))
-    df_estacion['serie_con_std'] = df_estacion['serie'].map(mapeo_leyenda)
-    
+            stats_promedio_por_serie[serie] = {'mean': np.nan, 'std': np.nan}
+
+    # Leyenda con valores promedio de ±4std+mean
+    mapeo = {}
+    for serie in df_estacion['serie'].unique():
+        vals = stats_promedio_por_serie.get(serie, {'std': np.nan, 'mean': np.nan})
+        if not np.isnan(vals['std']) and not np.isnan(vals['mean']):
+            # Calcular los límites promedio ±4std+mean para la leyenda
+            upper_limit_promedio = vals['mean'] + 4 * vals['std']
+            lower_limit_promedio = vals['mean'] - 4 * vals['std']
+            label = f"{serie} [{lower_limit_promedio:.2f}, {upper_limit_promedio:.2f}]"
+        else:
+            label = f"{serie} (μ±4σ: N/A)"
+        mapeo[serie] = label
+    df_estacion['serie_con_stats'] = df_estacion['serie'].map(mapeo)
+
     # Crear título con información del período
     if filtro_inicio and filtro_fin:
         titulo_grafico = f'Evolución Temporal de fg_dep - {statid} (Período: {filtro_inicio} a {filtro_fin})'
@@ -444,61 +429,117 @@ def mostrar_grafico_temporal(click_data, experimento, filtro_inicio, filtro_fin)
         titulo_grafico = f'Evolución Temporal de fg_dep - {statid} (Hasta: {filtro_fin})'
     else:
         titulo_grafico = f'Evolución Temporal de fg_dep - {statid} (Todos los datos)'
-    
-    # Crear el gráfico temporal
-    fig = px.line(
-        df_estacion,
-        x='DTG',
-        y='fg_dep',
-        color='serie_con_std',  # Usar la serie con información de std
-        title=titulo_grafico,
-        labels={'DTG': 'Fecha', 'fg_dep': 'fg_dep', 'serie_con_std': 'Observación - Variable'},
-        height=500
-    )
-    
-    # Personalizar el gráfico
+
+    # Crear gráfico principal con hover personalizado
+    fig = px.line(df_estacion, x='DTG', y='fg_dep', color='serie_con_stats',
+                  title=titulo_grafico, 
+                  labels={'DTG': 'Fecha', 'fg_dep': 'fg_dep', 'serie_con_stats': 'Observación - Variable'}, 
+                  height=500)
+
+    # Personalizar el hover para mostrar solo información esencial
+    for trace in fig.data:
+        # Obtener la serie original del nombre del trace
+        for serie_original, label in mapeo.items():
+            if trace.name == label:
+                # Crear texto de hover personalizado
+                df_serie = df_estacion[df_estacion['serie'] == serie_original].sort_values('DTG')
+                
+                # Crear arrays para el hover personalizado
+                hover_texts = []
+                for idx, row in df_serie.iterrows():
+                    fecha = row['DTG'].strftime('%Y-%m-%d %H:%M')
+                    fg_dep_val = row['fg_dep']
+                    mean_val = row['mean_fg_dep_group']
+                    std_val = row['std_fg_dep_group']
+                    upper_limit = mean_val + 4 * std_val
+                    lower_limit = mean_val - 4 * std_val
+                    
+                    hover_text = (
+                        f"<b>{serie_original}</b><br>"
+                        f"Fecha: {fecha}<br>"
+                        f"fg_dep: {fg_dep_val:.3f}<br>"
+                        f"Umbral: [{lower_limit:.3f}, {upper_limit:.3f}]"
+                    )
+                    hover_texts.append(hover_text)
+                
+                trace.hovertemplate = "%{text}<extra></extra>"
+                trace.text = hover_texts
+                break
+
+    # Añadir líneas de referencia VARIABLES en el tiempo (sin hover)
+    for serie in df_estacion['serie'].unique():
+        df_serie = df_estacion[df_estacion['serie'] == serie].sort_values('DTG')
+        
+        if df_serie.empty:
+            continue
+            
+        # Encontrar el color de la serie
+        label_actual = mapeo[serie]
+        color = next((tr.line.color for tr in fig.data if tr.name == label_actual), None)
+        
+        if color is None:
+            continue
+            
+        # Añadir líneas VARIABLES para cada serie (sin hover)
+        # 1. Línea de la media (variable)
+        fig.add_trace(go.Scatter(
+            x=df_serie['DTG'], 
+            y=df_serie['mean_fg_dep_group'],
+            mode='lines',
+            line=dict(dash='dash', color=color, width=1),
+            opacity=0.7,
+            name=f'Media {serie.split(" - ")[0]}',
+            showlegend=False,
+            hoverinfo='skip'  # Sin hover para las líneas de referencia
+        ))
+        
+        # 2. Límite superior: mean + 4*std (variable)
+        fig.add_trace(go.Scatter(
+            x=df_serie['DTG'], 
+            y=df_serie['mean_fg_dep_group'] + 4 * df_serie['std_fg_dep_group'],
+            mode='lines',
+            line=dict(dash='dot', color=color, width=1),
+            opacity=0.5,
+            name=f'+4σ {serie.split(" - ")[0]}',
+            showlegend=False,
+            hoverinfo='skip'  # Sin hover para las líneas de referencia
+        ))
+        
+        # 3. Límite inferior: mean - 4*std (variable)
+        fig.add_trace(go.Scatter(
+            x=df_serie['DTG'], 
+            y=df_serie['mean_fg_dep_group'] - 4 * df_serie['std_fg_dep_group'],
+            mode='lines',
+            line=dict(dash='dot', color=color, width=1),
+            opacity=0.5,
+            name=f'-4σ {serie.split(" - ")[0]}',
+            showlegend=False,
+            hoverinfo='skip'  # Sin hover para las líneas de referencia
+        ))
+
     fig.update_layout(
-        xaxis_title='Fecha',
-        yaxis_title='fg_dep',
+        xaxis_title='Fecha', 
+        yaxis_title='fg_dep', 
         hovermode='x unified',
-        legend_title='Observación - Variable (std_grupo)',
+        legend_title='Umbral promedio [μ±4σ]',
         legend=dict(
-            font=dict(size=10),
-            yanchor="top",
-            y=0.99,
-            xanchor="left",
-            x=1.02
+            font=dict(size=12),
+            yanchor="top", 
+            y=0.99, 
+            xanchor="left", 
+            x=1.02,
+            bgcolor='rgba(255,255,255,0.8)',
+            bordercolor='black',
+            borderwidth=1
         )
     )
-    
-    # Añadir líneas de referencia para ±4×std_fg_dep_group
-    for serie_original, serie_con_std in mapeo_leyenda.items():
-        std_val = std_por_serie.get(serie_original, np.nan)
-        if not np.isnan(std_val):
-            # Encontrar el color de la línea correspondiente
-            color_linea = None
-            for trace in fig.data:
-                if trace.name == serie_con_std:
-                    color_linea = trace.line.color
-                    break
-            
-            if color_linea:
-                # Añadir líneas de ±4×std
-                fig.add_hline(y=4 * std_val, line_dash="dot", line_color=color_linea, 
-                            opacity=0.7, line_width=1, annotation_text=f"+4σ {serie_original.split(' - ')[0]}")
-                fig.add_hline(y=-4 * std_val, line_dash="dot", line_color=color_linea, 
-                            opacity=0.7, line_width=1, annotation_text=f"-4σ {serie_original.split(' - ')[0]}")
-    
-    # Añadir línea en y=0 para referencia
-    fig.add_hline(y=0, line_dash="dash", line_color="gray", opacity=0.5)
-    
-    # Crear título para el contenedor
-    titulo_container = html.H4(
-        titulo_grafico, 
-        style={'color': '#2c3e50', 'marginBottom': '10px'}
-    )
-    
-    return fig, {'display': 'block'}, titulo_container
+
+    titulo_html = html.H4(titulo_grafico, style={'color': '#2c3e50', 'marginBottom': '10px'})
+    return fig, {'display': 'block'}, titulo_html
+
+# ============================================================
+# MAIN
+# ============================================================
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=9020)
+    app.run(debug=True, host='0.0.0.0', port=9031)
