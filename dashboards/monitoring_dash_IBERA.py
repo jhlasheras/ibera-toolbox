@@ -113,6 +113,49 @@ def cargar_detalle_fg_dep(experimento):
         return pd.DataFrame()
 
 
+def crear_mapa_vacio(experimento, mensaje="No hay observaciones malas para los filtros aplicados"):
+    """Crea un mapa vacío con un mensaje informativo"""
+    fig = go.Figure()
+    
+    # Añadir texto central
+    fig.add_annotation(
+        text=mensaje,
+        xref="paper", yref="paper",
+        x=0.5, y=0.5,
+        showarrow=False,
+        font=dict(size=16, color="red"),
+        bgcolor="white",
+        bordercolor="red",
+        borderwidth=2,
+        borderpad=10
+    )
+    
+    # Configurar el layout del mapa
+    fig.update_layout(
+        title=f"Estaciones Malas - {experimento}",
+        paper_bgcolor='lightgray',
+        plot_bgcolor='lightgray',
+        margin={"r": 0, "t": 50, "l": 0, "b": 0},
+        xaxis=dict(showgrid=False, zeroline=False, showticklabels=False),
+        yaxis=dict(showgrid=False, zeroline=False, showticklabels=False)
+    )
+    
+    # Establecer un viewport global
+    fig.update_geos(
+        projection_type="equirectangular",
+        showland=True,
+        landcolor="lightgray",
+        showocean=True,
+        oceancolor="lightblue",
+        showcountries=True,
+        countrycolor="white",
+        showcoastlines=True,
+        coastlinecolor="white"
+    )
+    
+    return fig
+
+
 # ============================================================
 # CALLBACKS
 # ============================================================
@@ -133,11 +176,7 @@ def actualizar_dashboard(n_clicks_load, n_clicks_show_all, experimento, filtro_i
     
     if not ctx.triggered:
         # Primera carga
-        fig_inicial = go.Figure()
-        fig_inicial.update_layout(
-            title="Seleccione experimento y haga clic en 'Cargar Datos'",
-            paper_bgcolor='lightgray'
-        )
+        fig_inicial = crear_mapa_vacio(experimento, "Seleccione experimento y haga clic en 'Cargar Datos'")
         info = html.Div([
             html.H4("Base de Datos Acumulativa", style={'color': '#2c3e50'}),
             html.P("Seleccione el experimento (IBERA1, IBERA2, IBERA3)")
@@ -148,14 +187,33 @@ def actualizar_dashboard(n_clicks_load, n_clicks_show_all, experimento, filtro_i
     df_completo = cargar_datos(experimento)
     
     if df_completo.empty:
-        fig_empty = go.Figure()
-        fig_empty.update_layout(title=f"No hay datos disponibles para {experimento}")
+        # Archivo vacío o no existe - crear mapa informativo
+        data_file = os.path.join(BASE_DATA_DIR, experimento, "estaciones_malas_acumulativo.pkl")
+        if os.path.exists(data_file):
+            # Archivo existe pero está vacío
+            mensaje = f"No hay observaciones malas para {experimento}. El archivo existe pero está vacío."
+            fecha_actualizacion = datetime.fromtimestamp(os.path.getmtime(data_file)).strftime('%Y-%m-%d %H:%M:%S')
+            mensaje += f"<br>Última actualización: {fecha_actualizacion}"
+        else:
+            # Archivo no existe
+            mensaje = f"No se encontró el archivo de datos para {experimento}"
+            mensaje += "<br>Ejecute primero: python generar_estaciones_malas.py"
+        
+        fig_empty = crear_mapa_vacio(experimento, mensaje)
+        
         info = html.Div([
             html.H4("Base de Datos", style={'color': '#e74c3c'}),
-            html.P(f"No se encontró el archivo de datos para {experimento}"),
-            html.P("Ejecute primero: python generar_estaciones_malas.py")
+            html.P(f"Experimento: {experimento}"),
+            html.P("Estado: Sin datos de estaciones malas")
         ])
-        return fig_empty, html.Div(""), info
+        
+        stats = html.Div([
+            html.H4("Estadísticas", style={'color': '#f39c12'}),
+            html.P("No hay estaciones malas registradas"),
+            html.P("Todas las observaciones están dentro de los límites aceptables")
+        ])
+        
+        return fig_empty, stats, info
     
     # Determinar si mostrar todo o aplicar filtros
     button_id = ctx.triggered[0]['prop_id'].split('.')[0]
@@ -179,7 +237,7 @@ def actualizar_dashboard(n_clicks_load, n_clicks_show_all, experimento, filtro_i
             except ValueError:
                 error_div = html.Div("Formato de fecha inicio inválido. Use YYYY-MM-DD", 
                                    style={'color': 'red'})
-                return go.Figure(), error_div, html.Div("")
+                return crear_mapa_vacio(experimento), error_div, html.Div("")
         
         if filtro_fin:
             try:
@@ -189,7 +247,7 @@ def actualizar_dashboard(n_clicks_load, n_clicks_show_all, experimento, filtro_i
             except ValueError:
                 error_div = html.Div("Formato de fecha fin inválido. Use YYYY-MM-DD", 
                                    style={'color': 'red'})
-                return go.Figure(), error_div, html.Div("")
+                return crear_mapa_vacio(experimento), error_div, html.Div("")
         
         if filtro_aplicado:
             titulo_mapa = f"Estaciones Malas - {experimento} ({filtro_inicio} a {filtro_fin})"
@@ -199,17 +257,32 @@ def actualizar_dashboard(n_clicks_load, n_clicks_show_all, experimento, filtro_i
             info_texto = f"Datos completos: {len(df_completo)} secuencias"
     
     if df_filtrado.empty:
-        fig_empty = go.Figure()
-        fig_empty.update_layout(title="No hay datos con los filtros aplicados")
+        # Datos filtrados están vacíos
+        if filtro_aplicado:
+            mensaje = f"No hay estaciones malas para {experimento} en el período {filtro_inicio} a {filtro_fin}"
+        else:
+            mensaje = f"No hay estaciones malas para {experimento}"
+        
+        # Añadir información de cobertura temporal
+        fecha_min = df_completo['fecha_inicio'].min() if not df_completo.empty else 'N/A'
+        fecha_max = df_completo['fecha_fin'].max() if not df_completo.empty else 'N/A'
+        mensaje += f"<br>Cobertura temporal disponible: {fecha_min} a {fecha_max}"
+        
+        fig_empty = crear_mapa_vacio(experimento, mensaje)
+        
         stats = html.Div([
             html.H4("ℹ️ Sin resultados", style={'color': '#f39c12'}),
-            html.P("No hay estaciones malas con los filtros aplicados")
+            html.P("No hay estaciones malas con los filtros aplicados"),
+            html.P(f"Período disponible: {fecha_min} a {fecha_max}")
         ])
+        
         info = html.Div([
             html.H4("Base de Datos Acumulativa", style={'color': '#2c3e50'}),
             html.P(f"Experimento: {experimento}"),
-            html.P(info_texto)
+            html.P(info_texto),
+            html.P(f"Cobertura temporal: {fecha_min} a {fecha_max}")
         ])
+        
         return fig_empty, stats, info
     
     # Crear un diccionario con todos los periodos por estación, agrupando por obname
@@ -323,7 +396,6 @@ def actualizar_dashboard(n_clicks_load, n_clicks_show_all, experimento, filtro_i
                         for periodos in statid_data.values())
 
     stats = html.Div([
-        html.H4(f"Estaciones Malas - {experimento}", style={'color': '#e74c3c'}),
         html.P(f"Total secuencias anómalas: {total_secuencias}"),
         html.P(f"Estaciones con anomalías: {total_estaciones}"),
         html.P(f"Tipos observación afectados: {tipos_obs}"),
@@ -542,4 +614,4 @@ def mostrar_grafico_temporal(click_data, experimento, filtro_inicio, filtro_fin)
 # ============================================================
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=9031)
+    app.run(debug=True, host='0.0.0.0', port=9034)
