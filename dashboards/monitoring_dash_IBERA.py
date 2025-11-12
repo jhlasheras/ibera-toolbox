@@ -317,6 +317,8 @@ def actualizar_dashboard(n_clicks_load, n_clicks_show_all, experimento, filtro_i
         })
         .reset_index()
     )
+    # Evitar que los puntos de 0 días desaparezcan
+    agrupado['duracion_dias_plot'] = agrupado['duracion_dias'].apply(lambda x: x if x > 0 else 0.1)
 
     def format_popup(row):
         """Formatea la información para el popup del mapa mostrando TODOS los periodos agrupados por obname"""
@@ -371,7 +373,7 @@ def actualizar_dashboard(n_clicks_load, n_clicks_show_all, experimento, filtro_i
         hover_name='statid',
         hover_data={'popup': True},
         color='obname',  # Color por los tipos de observación
-        size='duracion_dias',
+        size='duracion_dias_plot',
         size_max=25,
         title=titulo_mapa,
         zoom=2,
@@ -406,7 +408,7 @@ def actualizar_dashboard(n_clicks_load, n_clicks_show_all, experimento, filtro_i
     info = html.Div([
         html.H4("Base de Datos Acumulativa", style={'color': '#2c3e50'}),
         html.P(f"Experimento: {experimento}"),
-        html.P(f"Parámetros fijos: 4.0×std | 30 días mínimos"),
+        html.P(f"Parámetros fijos: 1.0×std | 10 días mínimos"),
         html.P(info_texto),
         html.P(f"Última actualización: {pd.to_datetime(df_completo['fecha_analisis'].iloc[-1]) if 'fecha_analisis' in df_completo.columns and not df_completo.empty else 'N/A'}")
     ])
@@ -478,17 +480,17 @@ def mostrar_grafico_temporal(click_data, experimento, filtro_inicio, filtro_fin)
         else:
             stats_promedio_por_serie[serie] = {'mean': np.nan, 'std': np.nan}
 
-    # Leyenda con valores promedio de ±4std+mean
+    # Leyenda con valores promedio de ±1std+mean
     mapeo = {}
     for serie in df_estacion['serie'].unique():
         vals = stats_promedio_por_serie.get(serie, {'std': np.nan, 'mean': np.nan})
         if not np.isnan(vals['std']) and not np.isnan(vals['mean']):
             # Calcular los límites promedio ±4std+mean para la leyenda
-            upper_limit_promedio = vals['mean'] + 4 * vals['std']
-            lower_limit_promedio = vals['mean'] - 4 * vals['std']
+            upper_limit_promedio = vals['mean'] + 1 * vals['std']
+            lower_limit_promedio = vals['mean'] - 1 * vals['std']
             label = f"{serie} [{lower_limit_promedio:.2f}, {upper_limit_promedio:.2f}]"
         else:
-            label = f"{serie} (μ±4σ: N/A)"
+            label = f"{serie} (μ±σ: N/A)"
         mapeo[serie] = label
     df_estacion['serie_con_stats'] = df_estacion['serie'].map(mapeo)
 
@@ -523,8 +525,8 @@ def mostrar_grafico_temporal(click_data, experimento, filtro_inicio, filtro_fin)
                     fg_dep_val = row['fg_dep']
                     mean_val = row['mean_fg_dep_group']
                     std_val = row['std_fg_dep_group']
-                    upper_limit = mean_val + 4 * std_val
-                    lower_limit = mean_val - 4 * std_val
+                    upper_limit = mean_val + std_val
+                    lower_limit = mean_val - std_val
                     
                     hover_text = (
                         f"<b>{serie_original}</b><br>"
@@ -565,26 +567,26 @@ def mostrar_grafico_temporal(click_data, experimento, filtro_inicio, filtro_fin)
             hoverinfo='skip'  # Sin hover para las líneas de referencia
         ))
         
-        # 2. Límite superior: mean + 4*std (variable)
+        # 2. Límite superior: mean + 1*std (variable)
         fig.add_trace(go.Scatter(
             x=df_serie['DTG'], 
-            y=df_serie['mean_fg_dep_group'] + 4 * df_serie['std_fg_dep_group'],
+            y=df_serie['mean_fg_dep_group'] + 1 * df_serie['std_fg_dep_group'],
             mode='lines',
             line=dict(dash='dot', color=color, width=1),
             opacity=0.5,
-            name=f'+4σ {serie.split(" - ")[0]}',
+            name=f'+1σ {serie.split(" - ")[0]}',
             showlegend=False,
             hoverinfo='skip'  # Sin hover para las líneas de referencia
         ))
         
-        # 3. Límite inferior: mean - 4*std (variable)
+        # 3. Límite inferior: mean - 1*std (variable)
         fig.add_trace(go.Scatter(
             x=df_serie['DTG'], 
-            y=df_serie['mean_fg_dep_group'] - 4 * df_serie['std_fg_dep_group'],
+            y=df_serie['mean_fg_dep_group'] - 1 * df_serie['std_fg_dep_group'],
             mode='lines',
             line=dict(dash='dot', color=color, width=1),
             opacity=0.5,
-            name=f'-4σ {serie.split(" - ")[0]}',
+            name=f'-1σ {serie.split(" - ")[0]}',
             showlegend=False,
             hoverinfo='skip'  # Sin hover para las líneas de referencia
         ))
@@ -593,7 +595,7 @@ def mostrar_grafico_temporal(click_data, experimento, filtro_inicio, filtro_fin)
         xaxis_title='Fecha', 
         yaxis_title='fg_dep', 
         hovermode='x unified',
-        legend_title='Umbral promedio [μ±4σ]',
+        legend_title='Umbral promedio [μ±σ]',
         legend=dict(
             font=dict(size=12),
             yanchor="top", 
@@ -614,4 +616,4 @@ def mostrar_grafico_temporal(click_data, experimento, filtro_inicio, filtro_fin)
 # ============================================================
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=9034)
+    app.run(debug=True, host='0.0.0.0', port=9037)
