@@ -242,7 +242,6 @@ def procesar_hibrido_corregido(base_dir: str, stations_per_block: int = 500):
     """
     1. Acumula TODAS las anomalías primero
     2. Luego detecta secuencias de 30+ días de forma GLOBAL
-    3. Usa el mismo algoritmo exacto que el Código 1 para detección
     """
     
     pattern = os.path.join(base_dir, "*/ccma.db")
@@ -342,11 +341,8 @@ def procesar_hibrido_corregido(base_dir: str, stations_per_block: int = 500):
             _guardar_acumulacion_parcial(todas_anomalias, todos_detalles)
     
     # ============================================================
-    # FASE 2: DETECTAR SECUENCIAS GLOBALES (30+ DÍAS) - ALGORITMO IDÉNTICO AL CÓDIGO 1
+    # FASE 2: DETECTAR SECUENCIAS GLOBALES (30+ DÍAS)
     # ============================================================
-    print("\n" + "="*50)
-    print("FASE 2: DETECTANDO SECUENCIAS GLOBALES (MISMO ALGORITMO QUE CÓDIGO 1)")
-    print("="*50)
     
     if not todas_anomalias:
         print("No se encontraron anomalías para analizar")
@@ -357,8 +353,8 @@ def procesar_hibrido_corregido(base_dir: str, stations_per_block: int = 500):
     df_todas_anomalias = pd.concat(todas_anomalias, ignore_index=True)
     print(f"Total anomalías acumuladas: {len(df_todas_anomalias)}")
     
-    # DETECTAR SECUENCIAS DE 30+ DÍAS (ALGORITMO IDÉNTICO AL CÓDIGO 1)
-    print("Detectando secuencias de 30+ días (algoritmo idéntico al código original)...")
+    # DETECTAR SECUENCIAS DE 30+ DÍAS 
+    print("Detectando secuencias de 30+ días...")
     df_secuencias_globales = detectar_secuencias_malas_global(df_todas_anomalias)
     
     if df_secuencias_globales.empty:
@@ -441,9 +437,6 @@ def main():
         else:
             print("No hay progreso previo para reiniciar.")
 
-    print("=" * 60)
-    print("VERSIÓN MODIFICADA - MISMO ALGORITMO QUE CÓDIGO ORIGINAL")
-    print("=" * 60)
     print(f"Stations per block: {args.stations_per_block}")
 
     try:
@@ -455,7 +448,6 @@ def main():
         else:
             df_final.to_pickle(OUTPUT_FILE_FIJO)
             df_final.to_csv(HISTORICAL_FILE_FIJO, index=False)
-            print(f"\nCOMPLETADO - SECUENCIAS IDÉNTICAS AL CÓDIGO ORIGINAL")
             print(f"Secuencias de 30+ días: {len(df_final)}")
             print(f"Estaciones únicas: {df_final['statid'].nunique()}")
             print(f"Rango temporal: {df_final['fecha_inicio'].min().strftime('%Y-%m-%d')} a {df_final['fecha_fin'].max().strftime('%Y-%m-%d')}")
