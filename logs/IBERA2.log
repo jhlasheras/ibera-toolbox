@@ -1,0 +1,4 @@
+  File "/home/spred/pn36/ibera-toolbox/scripts/std_calc_IBERA2.py", line 44
+    print(f"Error leyendo última fecha analizada: {e}")
+                                                      ^
+SyntaxError: invalid syntax
