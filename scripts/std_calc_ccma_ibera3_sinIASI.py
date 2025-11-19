@@ -227,7 +227,7 @@ def obtener_fecha_desde_path(db_path: str) -> datetime:
 def procesar_archivo_individual(db_path: str) -> pd.DataFrame:
     """
     Procesa un archivo ccma.db individualmente, calcula estadísticas por grupo
-    y marca observaciones que exceden el threshold de 3×std.
+    y marca observaciones que exceden el threshold de 4×std.
     """
     try:
         print(f"  Procesando: {os.path.basename(os.path.dirname(db_path))}")
@@ -418,7 +418,7 @@ def procesar_archivos_nuevos(base_dir: str, max_archivos: int = None) -> pd.Data
 
     # Procesamiento secuencial de archivos (más estable en memoria)
     datos_nuevos = []
-    print("Procesando archivos secuencialmente (sin multiprocessing)...")
+    print("Procesando archivos secuencialmente")
 
     for i, archivo in enumerate(archivos_a_procesar, 1):
         print(f"[{i}/{len(archivos_a_procesar)}]", end="")
