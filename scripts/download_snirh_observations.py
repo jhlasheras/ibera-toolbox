@@ -2,7 +2,7 @@ import os
 import sys
 import requests
 import pandas as pd
-from datetime import datetime
+from datetime import datetime, timedelta
 from tqdm import tqdm
 import io
 
@@ -25,11 +25,15 @@ def get_snirh_data(year):
     links_path = "/home/esp9013/Tools/links_portugal.txt"
     line_limit = None  # Set to an integer to limit number of lines
 
+    year_end = str(int(year) +1)
     # Date range strings and datetime objects
     date_str_ini = f"01/01/{year}"
-    date_str_end = f"31/12/{year}"
+    date_str_end = f"01/01/{year_end}"
     date_ini = datetime.strptime(date_str_ini, "%d/%m/%Y")
     date_end = datetime.strptime(date_str_end, "%d/%m/%Y")
+
+    #date_api_end = date_end + timedelta(days=2)   # need to set a day more to download 31 december
+    #date_str_end_api = date_api_end.strftime("%d/%m/%Y")
 
     # Read links file
     with open(links_path, "r", encoding="utf-8") as f:
@@ -255,7 +259,7 @@ if __name__ == "__main__":
         cfg = read_json('config/config_paths.json')
 
         get_snirh_data(year)
-        make_complete_summary(year, cfg)
+    #    make_complete_summary(year, cfg)
 
         # Calculate 6 to 6 precipitation
         input_dir = F'{cfg["path_snirh"]["output_obs"]}/Precipitacion_horaria/{year}'.replace("$PERM", os.getenv("PERM"))
