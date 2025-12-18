@@ -2,7 +2,7 @@ import sqlite3
 import pandas as pd
 import matplotlib.pyplot as plt
 import os, re, glob
-from itables import show
+#from itables import show
 
 from datetime import datetime, timedelta
 import numpy as np
@@ -124,27 +124,28 @@ def add_running_stats(df, window="24H", weighted_bias=True, nobs_mode="mean", mi
     return (df.groupby(["obname","varname"], group_keys=False).apply(_one))
 
 
+
 def plot_obname_rows(df, obname, window="24H", weighted_bias=True, nobs_mode="mean",
                      fill_obs=False, min_periods=1, legend_loc="upper left", output_fig=None):
     """
-    One figure per 'obname' with subplots in a SINGLE column (one row per varname with observations).
-    Left axis: fg_bias_win; right axis: nobs_win (dashed line or area).
+    Una figura por 'obname' con subplots en UNA sola columna (una fila por varname con observaciones).
+    Eje izq: fg_bias_win; eje der: nobs_win (línea dashed o área) + LEYENDA.
     """
     d0 = df[df["obname"] == obname].copy()
     if d0.empty:
-        print(f"No data for obname={obname}")
+        print(f"No hay datos para obname={obname}")
         return
 
-    # compute rolling if missing
+    # calcula rolling si falta
     if not {"fg_bias_win","nobs_win"}.issubset(d0.columns):
         d0 = add_running_stats(d0, window=window, weighted_bias=weighted_bias,
                                nobs_mode=nobs_mode, min_periods=min_periods)
 
-    # only varnames with any observations in total
+    # sólo varnames con alguna observación total
     var_ok = (d0.groupby("varname")["nobs_total_sum"].sum() > 0)
     varlist = sorted(var_ok[var_ok].index.tolist())
     if not varlist:
-        print(f"{obname}: no varnames with observations.")
+        print(f"{obname}: sin varnames con observaciones.")
         return
 
     nrows = len(varlist)
@@ -156,13 +157,14 @@ def plot_obname_rows(df, obname, window="24H", weighted_bias=True, nobs_mode="me
         sub = d0[d0["varname"] == var].sort_values("dtg")
         ax2 = ax.twinx()
 
-        # bias (left)
-        ln_bias, = ax.plot(sub["dtg"], sub["fg_bias_win"], label="bias")
+        # bias (izquierda)
+        ln_bias, = ax.plot(sub["dtg"], sub["fg_bias_win"], label="bias", linewidth=0.8, c='darkred', alpha=0.8)
+        ax.axhline(y=0, color='k', linestyle='--', linewidth=0.8)
 
-        # nobs (right)
+        # nobs (derecha)
         if fill_obs:
-            # area with label for the legend
-            fill = ax2.fill_between(sub["dtg"], 0, sub["nobs_win"], alpha=0.2, label="nobs")
+            # área con etiqueta para la leyenda
+            fill = ax2.fill_between(sub["dtg"], 0, sub["nobs_win"], alpha=0.4, label="nobs")
             handles = [ln_bias, fill]
             labels = ["bias", "nobs"]
         else:
@@ -175,19 +177,19 @@ def plot_obname_rows(df, obname, window="24H", weighted_bias=True, nobs_mode="me
         ax.grid(True, linestyle=":", alpha=0.6)
         ax2.set_ylabel("nobs")
 
-        # combined legend (bias + nobs) in each subplot
+        # leyenda combinada (bias + nobs) en cada subplot
         ax.legend(handles, labels, loc=legend_loc, ncol=2, frameon=True, fontsize=9)
 
-    axes[-1].set_xlabel("Date (DTG)")
-    # right-axis label on the last subplot if you prefer:
-    # axes[-1].twinx().set_ylabel("nobs (running)")
+    axes[-1].set_xlabel("Fecha (DTG)")
+    # etiqueta del eje derecho en el último subplot
+   # axes[-1].twinx().set_ylabel("nobs (running)")
 
     fig.suptitle(f"{obname} · window={window} · nobs={nobs_mode} · weighted_bias={weighted_bias}", y=0.99)
     fig.tight_layout()
-    plt.show()
+    #plt.show()
+
+    plt.close()
 
     if output_fig:
         fig.savefig(output_fig, dpi=250)
-        print(f"   Saved: {output_fig}")
-
-    
+        print(f"   Saved: {output_fig}") 
