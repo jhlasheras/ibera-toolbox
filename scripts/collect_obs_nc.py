@@ -46,6 +46,10 @@ vars_descrp = {
     "mslp": {
         "units": "Pa",
         "descrp" : "mean sea level pressure"
+    },
+    "snow": {
+        "units": "m",
+        "descrp" : "snow depth"
     }
 }
 DTG_FORMAT = "%Y%m%d%H"
@@ -273,18 +277,23 @@ def main():
             "options"
         )
 
-    # obs info + subset of the reanalysis
     data_obs = read_json(args.config_obs)
-    if args.var in varname_conv:
-        path_obs = data_obs["path"]["proc"]["ascii"]
+    # var
+    var_name = args.var
+    if var_name in varname_conv:
+        var_get = varname_conv[var_name]
+        model = "SPAN"
         subreanalysis = "IBERA_Land"
     else:
-        path_obs = data_obs["path"]["proc"]["bufr"]
+        var_get = var_name
+        model = "HARMONIE"
         subreanalysis = "IBERA"
+    # obs info
+    path_obs = data_obs["path"][model]["proc"]["value"]
+    obs_format_orig = data_obs["path"][model]["orig"]["format"]
     path_nc_outputs = data_obs["path"]["nc"].replace(
         "@subreanalysis@", subreanalysis
     )
-
     # dates
     dtg_ini = args.dtg_ini
     dtg_end = args.dtg_end
@@ -293,15 +302,6 @@ def main():
     dates_to_find = pd.date_range(
         date_ini, date_end, freq="1h"
     ).to_pydatetime()
-
-    # var
-    var_name = args.var
-    if var_name in varname_conv:
-        var_get = varname_conv[var_name]
-        obs_format_orig = "ascii"
-    else:
-        var_get = var_name
-        obs_format_orig = "bufr"
 
     # collect obs
     db = args.database
@@ -363,7 +363,11 @@ def main():
                     ds_all = ds_all.assign_coords(
                         stations=ds_all.stations.astype("<U18")
                     )
-                    if is_monot_incr(ds_all, ds):
+                    if is_monot_incr(ds_all, ds) and ds.sizes["stations"] > 1:
+                        # En el caso en que un timestep sólo contenga una
+                        # estación, el dataset resultante de aplicar
+                        # xr.combine_by_coords me esta generando una
+                        # duplicidad. Es por ello que lo hackeo de esta forma
                         try:
                             ds_to_save = xr.combine_by_coords(
                                 [ds_all, ds],
