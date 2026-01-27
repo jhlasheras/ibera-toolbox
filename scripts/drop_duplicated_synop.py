@@ -37,7 +37,8 @@ from eccodes import (
     codes_bufr_new_from_file, codes_get, codes_write, codes_release
 )
 
-from scr.processing.manage_bufr import get_data_from_bufr
+from src.utils.utils import configure_logging
+from src.processing.manage_bufr import get_data_from_bufr
 
 
 FILE_LOGGING = "duplicated_obs.log"
@@ -53,15 +54,6 @@ KEYS = [
     'blockNumber', 'stationNumber', 'latitude', 'longitude',
     'heightOfStation', 'year', 'month', 'day', 'hour'
 ]
-
-
-def configure_logging(namefile):
-    """Initialize logging for prints"""
-    logging.basicConfig(
-        filename=namefile,
-        level=logging.INFO,
-        format='%(asctime)s - %(levelname)s - %(message)s'
-    )
 
 
 def build_df_from_bufr(file_bufr):
