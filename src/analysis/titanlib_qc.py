@@ -314,6 +314,10 @@ class QCController:
         """Get params of QC"""
         return self.params
 
+    def get_input_data(self):
+        """Get input data of QC"""
+        return self._data.copy()
+
     def update_var_to_test(self, var):
         """Set var to test
 
