@@ -28,23 +28,34 @@ from sklearn.metrics import mean_squared_error, mean_absolute_error
 from src.utils.dfutils import mask_country_df
 from src.utils.xarrayutils import mask_country, get_dem_iberia, read_grib
 
-def load_observations(date_obs, bbdd):
-    """ Load for a given date_obs (datetime) the stations of the selected Data bases"""
+def load_observations(date_obs, bbdd, variable='pcp24h'):
+    """ Load for a given date_obs (datetime) the stations of the selected Data bases
+        variables to select: pcp24, Tmax, Tmin
+        """
 
     valid_bbdd = ['BNDC', 'SIAR', 'BDAUT', 'IPMA', 'SNIRH', 'SEMA', 'arraFrance']
+    valid_variables = ['pcp24h', 'Tn24h', 'Tx24h']
     df_all = pd.DataFrame()
 
     if type(bbdd) == str:
         bbdd = [bbdd]
         
+    if variable not in valid_variables:
+        print(F"Alert!!  {i} not a valid variable. Please choose: pcp24, Tmin, Tmax")
+        #continue
+            
     for i in bbdd:
         if i not in valid_bbdd:
             print(F"Alert!!  {i} not a valid DataBase")
             continue
-
-        file = F'/ec/res4/hpcperm/esp9013/IBERA_Land/summary/{i}/data_pcp24h_{i}.nc'
-        ds = xr.open_dataset(file)
-        ds = ds.sel(time=F"{date_obs.strftime('%Y-%m-%d')}")
+        
+        file = F'/ec/res4/hpcperm/esp9013/IBERA_Land/summary/{i}/data_{variable}_{i}.nc'
+        try:
+            ds = xr.open_dataset(file)
+            ds = ds.sel(time=F"{date_obs.strftime('%Y-%m-%d')}")
+        except:
+            print(F'No {variable} data for {i}')
+            continue
 
         # Create DataFrame
         df = pd.DataFrame({
@@ -52,15 +63,18 @@ def load_observations(date_obs, bbdd):
             "lon": ds["lon"].values.astype(float),     # coords por estación
             "lat": ds["lat"].values.astype(float),
             "alt": ds["alt"].values.astype(float),
-            "p24h": ds['pcp24h'].values.flatten().astype(float),
+            variable: ds[F'{variable}'].values.flatten().astype(float),
         })
 
         # Basic tidy-up
-        df = df.replace([np.inf, -np.inf], np.nan).dropna(subset=["lon", "lat", "p24h"]).copy()
-        df = df[df["p24h"] >= 0]  # precip no negativa
+        df = df.replace([np.inf, -np.inf], np.nan).dropna(subset=["lon", "lat", variable]).copy()
+        if variable == 'pcp24h':
+            df = df[df[variable] >= 0]  # precip no negativa
+        elif (variable == 'Tn24h') | (variable == 'Tx24h'):
+            df[variable] = df[variable] - 273.25
 
         # If several stations in same lon lat make mean
-        df = df.groupby(["lon","lat"], as_index=False).agg({"id":"first","alt":"mean","p24h":"mean"})
+        df = df.groupby(["lon","lat"], as_index=False).agg({"id":"first","alt":"mean",variable:"mean"})
 
         df['bbdd'] = i
         df_all = pd.concat([df_all, df]).reset_index(drop=True)

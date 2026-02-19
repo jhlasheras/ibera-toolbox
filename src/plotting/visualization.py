@@ -237,7 +237,8 @@ def load_n_hex_colors(palette_name, n=256):
 
 
 def plot_map(df=None, ds=None, ax=None, figsize=(8,6), title="Kriging de precipitación 24h",
-                mask_sea=True, contour=False, limits=[-10, 5, 35, 45]):
+                mask_sea=True, contour=False, limits=[-10, 5, 35, 45],
+                x_var='lon', y_var='lat', varname='p24h'):
     """
 
     """
@@ -261,26 +262,26 @@ def plot_map(df=None, ds=None, ax=None, figsize=(8,6), title="Kriging de precipi
 
         if contour:
             pc = ax.contourf(
-                ds.longitude, ds.latitude, ds.values,  # vmin/vmax opcionales
+                ds[x_var], ds[y_var], ds.values,  # vmin/vmax opcionales
                 cmap=cmap, norm=norm, levels=np.append(norm.boundaries, 270),
                 transform=ccrs.PlateCarree()
             )
             cl = ax.contour(
-                ds.longitude, ds.latitude, ds.values,
+                ds[x_var], ds[y_var], ds.values,
                 levels=norm.boundaries[1:], colors='k', linewidths=0.2,
                 transform=ccrs.PlateCarree()
             )
             ax.clabel(cl, inline=True, fontsize=4, fmt='%d mm')
         else:
             pc = ax.pcolormesh(
-                ds.longitude, ds.latitude, ds.values,
+                ds[x_var], ds[y_var], ds.values,
                 cmap=cmap, norm=norm,
                 transform=ccrs.PlateCarree()
             )
 
     if df is not None:
         pc = ax.scatter(
-            df.lon, df.lat, 5, c=df.p24h,
+            df[x_var], df[y_var], 5, c=df[varname],
             cmap=cmap, norm=norm,
             transform=ccrs.PlateCarree()
         )

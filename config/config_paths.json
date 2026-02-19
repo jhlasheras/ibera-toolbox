@@ -16,6 +16,11 @@
         "DTG_END": "2016032000"
 
 
+    },
+    "krigging": {
+        "shapefile_mask": "/perm/esp9013/shapefiles/world-administrative-boundaries/world-administrative-boundaries.shp",
+        "dem_90": "/ec/res4/hpcperm/esp9013/DEM/iberia_90m_iberia.tif",
+        "dash_observations": "/ec/res4/hpcperm/esp9013/IBERA_Land/summary/"
     }
 }
        
