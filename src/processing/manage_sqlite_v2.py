@@ -455,4 +455,216 @@ def plot_sat_instrument(df_sat,
     #plt.show()
 
 
-    
+
+def plot_obname_rows(df, obname, window="24H", weighted_bias=True, nobs_mode="mean",
+                     fill_obs=False, min_periods=1, legend_loc="upper left", output_fig=None):
+    """
+    Versión compatible con manage_sqlite_v2:
+    - Ignora weighted_bias (v2 siempre pondera con nobs)
+    - Usa add_running_stats de v2 (sin weighted_bias)
+    """
+    d0 = df[df["obname"] == obname].copy()
+    if d0.empty:
+        print(f"No hay datos para obname={obname}")
+        return
+
+    # calcula rolling si falta
+    if not {"fg_bias_win","nobs_win"}.issubset(d0.columns):
+        d0 = add_running_stats(
+            d0, window=window, nobs_mode=nobs_mode, min_periods=min_periods,
+            do_bias=True, do_rms=False
+        )
+
+    var_ok = (d0.groupby("varname")["nobs_total_sum"].sum() > 0)
+    varlist = sorted(var_ok[var_ok].index.tolist())
+    if not varlist:
+        print(f"{obname}: sin varnames con observaciones.")
+        return
+
+    nrows = len(varlist)
+    fig, axes = plt.subplots(nrows, 1, figsize=(11, 2.8*nrows), sharex=True)
+    if nrows == 1:
+        axes = [axes]
+
+    for ax, var in zip(axes, varlist):
+        sub = d0[d0["varname"] == var].sort_values("dtg")
+        ax2 = ax.twinx()
+
+        ln_bias, = ax.plot(sub["dtg"], sub["fg_bias_win"], label="bias", linewidth=0.8, c="darkred", alpha=0.8)
+        ax.axhline(y=0, color="k", linestyle="--", linewidth=0.8)
+
+        if fill_obs:
+            fill = ax2.fill_between(sub["dtg"], 0, sub["nobs_win"], alpha=0.4, label="nobs")
+            handles = [ln_bias, fill]
+            labels = ["bias", "nobs"]
+        else:
+            ln_nobs, = ax2.plot(sub["dtg"], sub["nobs_win"], linestyle="--", label="nobs")
+            handles = [ln_bias, ln_nobs]
+            labels = ["bias", "nobs"]
+
+        ax.set_title(f"{obname} · {var}")
+        ax.set_ylabel("fg_bias")
+        ax.grid(True, linestyle=":", alpha=0.6)
+        ax2.set_ylabel("nobs")
+
+        ax.legend(handles, labels, loc=legend_loc, ncol=2, frameon=True, fontsize=9)
+
+    axes[-1].set_xlabel("Fecha (DTG)")
+    fig.suptitle(f"{obname} · window={window} · nobs={nobs_mode}", y=0.99)
+    fig.tight_layout()
+    plt.close()
+
+    if output_fig:
+        fig.savefig(output_fig, dpi=250)
+        print(f"   Saved: {output_fig}")
+
+
+
+
+
+def _build_file_index(files):
+    rows = []
+    for p in files:
+        try:
+            st = os.stat(p)
+            rows.append({
+                "ccma_path": str(Path(p).resolve()),
+                "mtime": int(st.st_mtime),
+                "size": int(st.st_size),
+            })
+        except FileNotFoundError:
+            continue
+    return pd.DataFrame(rows)
+
+def _load_manifest(path):
+    if os.path.exists(path):
+        m = pd.read_parquet(path)
+        m["ccma_path"] = m["ccma_path"].astype(str)
+        return m
+    return pd.DataFrame(columns=["ccma_path","mtime","size","loaded_at"])
+
+def _diff_new_or_changed(current_idx, manifest):
+    if current_idx.empty:
+        return []
+
+    if manifest.empty:
+        return current_idx["ccma_path"].tolist()
+
+    merged = current_idx.merge(
+        manifest[["ccma_path","mtime","size"]],
+        on="ccma_path",
+        how="left",
+        suffixes=("", "_old")
+    )
+    is_new = merged["mtime_old"].isna()
+    is_changed = (~is_new) & (
+        (merged["mtime"] != merged["mtime_old"]) |
+        (merged["size"]  != merged["size_old"])
+    )
+    return merged[is_new | is_changed]["ccma_path"].tolist()
+
+def _update_manifest(path, current_idx, manifest):
+    now = pd.Timestamp.utcnow()
+    cur = current_idx.copy()
+    cur["loaded_at"] = now
+    out = pd.concat([manifest, cur], ignore_index=True)
+    out = out.sort_values(["ccma_path","loaded_at"]).drop_duplicates("ccma_path", keep="last")
+    out.to_parquet(path, index=False)
+    return out
+
+def _read_parquet_or_none(path):
+    if os.path.exists(path):
+        df = pd.read_parquet(path)
+        if "dtg" in df.columns:
+            df["dtg"] = pd.to_datetime(df["dtg"])
+        return df
+    return None
+
+def _append_and_dedupe(old_df, new_df, subset=None):
+    if old_df is None and new_df is None:
+        return None
+    if old_df is None:
+        out = new_df
+    elif new_df is None:
+        out = old_df
+    else:
+        out = pd.concat([old_df, new_df], ignore_index=True)
+
+    if out is None or out.empty:
+        return out
+
+    # dedupe rápido si defines subset
+    if subset is not None and all(c in out.columns for c in subset):
+        out = out.drop_duplicates(subset=subset, keep="last")
+    else:
+        out = out.drop_duplicates()
+
+    return out
+
+
+def load_all_ccma_incremental(
+    base_dir: str,
+    explicit_files=None,
+    iasi_channels=IASI_CHANNELS_DEFAULT,
+    cache_dir=None,
+    tag="default",
+    conv_latest_name=None,
+    sat_latest_name=None,
+):
+    """
+    Lee SOLO ccma.db nuevos/cambiados desde el último run y actualiza parquets latest.
+    - cache_dir: dónde guardar manifest y parquets (si None -> base_dir)
+    - tag: etiqueta para diferenciar varios streams/instancias
+    """
+    cache_dir = cache_dir or base_dir
+    os.makedirs(cache_dir, exist_ok=True)
+
+    conv_latest = conv_latest_name or os.path.join(cache_dir, f"ccma_postproc_conv_{tag}_latest.parquet")
+    sat_latest  = sat_latest_name  or os.path.join(cache_dir, f"ccma_postproc_sat_{tag}_latest.parquet")
+    manifest_pq = os.path.join(cache_dir, f"ccma_manifest_{tag}.parquet")
+
+    files = [str(p) for p in explicit_files] if explicit_files else sorted(
+        glob.glob(os.path.join(base_dir, "*/ccma.db"))
+    )
+    if not files:
+        raise FileNotFoundError(f"No ccma.db files found under: {base_dir}")
+
+    # index actual vs manifest
+    current_idx = _build_file_index(files)
+    manifest = _load_manifest(manifest_pq)
+    to_read = _diff_new_or_changed(current_idx, manifest)
+
+    # cargar latest existente
+    df_conv_old = _read_parquet_or_none(conv_latest)
+    df_sat_old  = _read_parquet_or_none(sat_latest)
+
+    if len(to_read) == 0:
+        print(f"✅ Incremental: 0 nuevos/cambiados (total disco={len(files)}).")
+        return df_conv_old if df_conv_old is not None else pd.DataFrame(), \
+               df_sat_old  if df_sat_old  is not None else pd.DataFrame()
+
+    print(f"📥 Incremental: leyendo {len(to_read)} de {len(files)} ccma.db ...")
+    df_conv_new, df_sat_new = load_all_ccma(
+        base_dir=base_dir,
+        explicit_files=to_read,
+        iasi_channels=iasi_channels
+    )
+
+    # DEDUPE: define claves razonables para conv/sat (ajusta si tienes más columnas)
+    conv_subset = [c for c in ["dtg","obname","varname"] if (df_conv_old is None or c in df_conv_old.columns)]
+    sat_subset  = [c for c in ["dtg","obname","varname","satname","level"] if (df_sat_old is None or c in df_sat_old.columns)]
+
+    df_conv = _append_and_dedupe(df_conv_old, df_conv_new, subset=conv_subset or None)
+    df_sat  = _append_and_dedupe(df_sat_old,  df_sat_new,  subset=sat_subset  or None)
+
+    # guardar latest actualizados
+    if df_conv is not None:
+        df_conv.to_parquet(conv_latest, index=False)
+    if df_sat is not None:
+        df_sat.to_parquet(sat_latest, index=False)
+
+    # actualizar manifest
+    _update_manifest(manifest_pq, current_idx, manifest)
+
+    return (df_conv if df_conv is not None else pd.DataFrame(),
+            df_sat  if df_sat  is not None else pd.DataFrame())
