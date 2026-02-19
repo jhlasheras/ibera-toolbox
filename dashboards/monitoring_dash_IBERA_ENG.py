@@ -19,7 +19,13 @@ import os
 
 BASE_DATA_DIR = "/MASIVO/pn36/fg_dep_analysis"
 
-app = Dash(__name__)
+#app = Dash(__name__)
+app = Dash(
+    __name__,
+    requests_pathname_prefix="/suspicious_observations/",
+)
+server = app.server
+
 app.title = "Bad Observations"
 
 # ============================================================
@@ -614,4 +620,4 @@ def show_temporal_chart(click_data, experimento, filtro_inicio, filtro_fin):
 # ============================================================
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=8020)
+    app.run(debug=True, host='127.0.0.1', port=9011)  #8020)

@@ -73,7 +73,8 @@ def check_file_exists(
 
 
 # DASHBOARD STYLE
-app = Dash(__name__)
+app = Dash(__name__, requests_pathname_prefix="/observations_dashboard/")
+server = app.server  # to use with gunicorn
 
 app.layout = html.Div([
     html.H2(
@@ -302,5 +303,5 @@ def update_timeseries(
 
 # === Run app ===
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=8051)
+    app.run(debug=True, host='127.0.0.1', port=8051)
 
