@@ -119,7 +119,7 @@ def remove_satellite_obs(df):
 def keep_country_obs(df, country='Portugal'):
     """ Keep (or remove) only observations from a selected country.
      """
-    cfg = read_json('../../config/config_paths.json')
+    cfg = read_json('../../config/config_scripts.json')
     shapefile = cfg["ccma"]["shapefile_countries_lr"]
 
     # Cargar shapefile local
@@ -150,7 +150,7 @@ def keep_country_obs_fast(df, country='Spain', keep=True):
      high resolution shapefiles). 
      """
 
-    cfg = read_json('../../config/config_paths.json')
+    cfg = read_json('../../config/config_scripts.json')
     shapefile = cfg["ccma"]["shapefile_europe_hr"]
 
     # Load shapefile

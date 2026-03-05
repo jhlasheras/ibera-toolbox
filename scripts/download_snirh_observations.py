@@ -256,7 +256,7 @@ if __name__ == "__main__":
 
     try:
         year = int(sys.argv[1])
-        cfg = read_json('config/config_paths.json')
+        cfg = read_json('config/config_scripts.json')
 
         get_snirh_data(year)
     #    make_complete_summary(year, cfg)
