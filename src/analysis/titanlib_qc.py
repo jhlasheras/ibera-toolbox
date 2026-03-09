@@ -370,15 +370,15 @@ class QCController:
         self._adapt_dtype_params()
 
     def detect_environment(self):
+        import socket
+
         host = socket.gethostname().lower()
+        aemet_hosts = ["lgn", "noreste"]
 
-        if host.startswith("lgn") or "noreste" in host:
+        if any(x in host for x in aemet_hosts):
             return "aemet"
-        else:
-            return "ecmwf"
 
-        return "aemet"
-    
+        return "ecmwf"
 
     def _build_data_from_nc(self, dataset):
         """Create DataFrame for _data attribute from netCDF
