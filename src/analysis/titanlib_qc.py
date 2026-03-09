@@ -372,11 +372,10 @@ class QCController:
     def detect_environment(self):
         host = socket.gethostname().lower()
 
-        if host.startswith("ac") or "ecmwf" in host:
-            return "ecmwf"
-
         if host.startswith("lgn") or "noreste" in host:
             return "aemet"
+        else:
+            return "ecmwf"
 
         return "aemet"
     
