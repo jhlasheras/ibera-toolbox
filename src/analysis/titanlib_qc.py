@@ -10,6 +10,8 @@ from scipy.stats import boxcox
 from matplotlib import pyplot as plt
 from matplotlib.lines import Line2D
 import cartopy.crs as ccrs
+from pathlib import Path
+import socket
 
 from src.utils.utils import read_json, read_yaml
 from src.plotting.visualization import create_figure_and_axes
@@ -97,11 +99,16 @@ class QCController:
                 if config_obs != "":
                     cfg_obs = read_json(config_obs)
                 else:
-                    cfg_obs = read_json("config/config_obs.json")
+                    config_file = Path(__file__).resolve().parents[2] / "config" / "config_obs.json"
+                    cfg_obs = read_json(config_file)
+                
+                env = self.detect_environment()
+                path_nc = cfg_obs["path"]["nc"][env]
                 file_nc = os.path.join(
-                    cfg_obs["path"]["nc"].replace("@subreanalysis@", "IBERA_Land").replace("@bbdd@", self._db),
+                    path_nc.replace("@subreanalysis@", "IBERA_Land").replace("@bbdd@", self._db),
                     f"data_{self._var}_{self._db}.nc"
                 )
+
             dataset_nc = xr.load_dataset(file_nc)
             self._data = self._build_data_from_nc(dataset_nc)
             dataset_nc.close()
@@ -243,7 +250,7 @@ class QCController:
         self.qc = self._build_dataframe(stations)
         print("INFO: QC finished!")
 
-    def plot_qc(self, fig_name):
+    def plot_qc(self, fig_name=None):
         """Plot QC in a figure
 
         Args:
@@ -303,8 +310,11 @@ class QCController:
             bbox_to_anchor=(1.02, 0.5),
         )
         fig.tight_layout()
-        fig.savefig(fig_name, dpi=600)
-        plt.close(fig)
+        if fig_name:
+            fig.savefig(fig_name, dpi=600)
+            plt.close(fig)
+        else:
+            plt.show()
 
     def get_qc(self):
         """Get results of QC"""
@@ -358,6 +368,18 @@ class QCController:
             self.params[test].update(prms)
         self._reset_qc()
         self._adapt_dtype_params()
+
+    def detect_environment(self):
+        host = socket.gethostname().lower()
+
+        if host.startswith("ac") or "ecmwf" in host:
+            return "ecmwf"
+
+        if host.startswith("lgn") or "noreste" in host:
+            return "aemet"
+
+        return "aemet"
+    
 
     def _build_data_from_nc(self, dataset):
         """Create DataFrame for _data attribute from netCDF
@@ -417,7 +439,7 @@ class QCController:
     def _check_var_in_data(self):
         """Check if 'var' is in columns of 'data'"""
         return self._var in self._data.columns.to_list()
-
+    
     def _adapt_dtype_params(self):
         params_to_check = (
             "background_elab_type", "condition", "values_mina", "values_maxa",
