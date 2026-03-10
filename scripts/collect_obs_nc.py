@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-from src.utils.utils import read_json, configure_logging
+from src.utils.utils import load_obs_config, configure_logging
 from src.utils.dfutils import create_datetime_column_from_columns
 
 varname_conv = {
@@ -274,7 +274,7 @@ def main():
         )
 
     # obs info + subset of the reanalysis
-    data_obs = read_json(args.config_obs)
+    data_obs = load_obs_config(args.config_obs)
     if args.var in varname_conv:
         path_obs = data_obs["path"]["proc"]["ascii"]
         subreanalysis = "IBERA_Land"

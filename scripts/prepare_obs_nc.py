@@ -6,7 +6,7 @@ from datetime import datetime
 import pandas as pd
 import xarray as xr
 
-from src.utils.utils import read_json
+from src.utils.utils import load_obs_config
 
 varname_conv = {
     "pcp24h": "pluvio24", "Tx24h": "TMAX24k", "Tn24h": "TMIN24k"
@@ -94,7 +94,7 @@ def main():
         )
 
     # obs info + subset of the reanalysis
-    data_obs = read_json(args.config_obs)
+    data_obs = load_obs_config(args.config_obs)
     if args.var in varname_conv:
         path_obs = data_obs["path"]["proc"]["ascii"]
         subreanalysis = "IBERA_Land"

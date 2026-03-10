@@ -8,11 +8,7 @@
             "ascii": "/MASIVO/pnl/REANALISIS/IBERA_Land/@bbdd@/%Y/%m/",
             "bufr": "/MASIVO/pnl/REANALISIS/IBERA/@bbdd@/%Y/%m/%d"
         },
-        "nc": 
-            {
-            "aemet": "/MASIVO/pnl/REANALISIS/@subreanalysis@/summary/@bbdd@/",
-            "ecmwf": "/ec/res4/hpcperm/esp9013/IBERA_Land/summary/@bbdd@/"
-            },
+        "nc": "/MASIVO/pnl/REANALISIS/@subreanalysis@/summary/@bbdd@/",
 
         "maps": "/MASIVO/pnl/REANALISIS/@subreanalysis@/summary/@bbdd@/@region@/%Y/",
         "timeseries": "/MASIVO/pnl/REANALISIS/@subreanalysis@/summary/timeseries/"

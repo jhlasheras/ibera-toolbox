@@ -10,10 +10,8 @@ from scipy.stats import boxcox
 from matplotlib import pyplot as plt
 from matplotlib.lines import Line2D
 import cartopy.crs as ccrs
-from pathlib import Path
-import socket
 
-from src.utils.utils import read_json, read_yaml
+from src.utils.utils import load_obs_config, read_yaml
 from src.plotting.visualization import create_figure_and_axes
 
 DTG_FORMAT = "%Y%m%d%H"
@@ -97,13 +95,11 @@ class QCController:
                 )
             else:
                 if config_obs != "":
-                    cfg_obs = read_json(config_obs)
+                    cfg_obs = load_obs_config(config_obs)
                 else:
-                    config_file = Path(__file__).resolve().parents[2] / "config" / "config_obs.json"
-                    cfg_obs = read_json(config_file)
-                
-                env = self.detect_environment()
-                path_nc = cfg_obs["path"]["nc"][env]
+                    cfg_obs = load_obs_config()
+
+                path_nc = cfg_obs["path"]["nc"]
                 file_nc = os.path.join(
                     path_nc.replace("@subreanalysis@", "IBERA_Land").replace("@bbdd@", self._db),
                     f"data_{self._var}_{self._db}.nc"
@@ -368,17 +364,6 @@ class QCController:
             self.params[test].update(prms)
         self._reset_qc()
         self._adapt_dtype_params()
-
-    def detect_environment(self):
-        import socket
-
-        host = socket.gethostname().lower()
-        aemet_hosts = ["lgn", "noreste"]
-
-        if any(x in host for x in aemet_hosts):
-            return "aemet"
-
-        return "ecmwf"
 
     def _build_data_from_nc(self, dataset):
         """Create DataFrame for _data attribute from netCDF
