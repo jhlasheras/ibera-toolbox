@@ -26,7 +26,7 @@ def filter_category_bufr(bufr_file):
             [
                 "bufr_copy",
                 "-w",
-                f"dataCategory=0/1,dataSubCategory=1/3/9/11/13/19/21/22/23/110/170/172/176/178/180/181/182/183",
+                "dataCategory=0/1,dataSubCategory=1/3/9/11/13/19/21/22/23/110/170/172/176/178/180/181/182/183",
                 bufr_file,
                 f"{bufr_file}_filtered"
             ],
@@ -125,6 +125,8 @@ def main():
     dtg_end = datetime.strptime(args.dtg_end, DATE_FORMAT)
     var_verif = args.var
     ddbb = args.dbs
+    if isinstance(ddbb, str):
+        ddbb = [ddbb]
     path_unpack = args.path_unpack
 
     # unpack monthly tar files if allobs

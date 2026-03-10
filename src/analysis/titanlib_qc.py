@@ -15,6 +15,7 @@ from src.utils.utils import load_obs_config, read_yaml
 from src.plotting.visualization import create_figure_and_axes
 
 DTG_FORMAT = "%Y%m%d%H"
+VARS_SPAN = ["pcp24h", "Tx24h", "Tn24h"]
 TEST_COLOR = {
     "metadata": "black",
     "plaus_range": "tab:red",
@@ -100,8 +101,15 @@ class QCController:
                     cfg_obs = load_obs_config()
 
                 path_nc = cfg_obs["path"]["nc"]
+                if self._var in VARS_SPAN:
+                    reanalysis = "IBERA_Land"
+                else:
+                    reanalysis = "IBERA"
                 file_nc = os.path.join(
-                    path_nc.replace("@subreanalysis@", "IBERA_Land").replace("@bbdd@", self._db),
+                    (
+                        path_nc.replace("@subreanalysis@", reanalysis)
+                               .replace("@bbdd@", self._db)
+                    ),
                     f"data_{self._var}_{self._db}.nc"
                 )
 
@@ -423,7 +431,7 @@ class QCController:
     def _check_var_in_data(self):
         """Check if 'var' is in columns of 'data'"""
         return self._var in self._data.columns.to_list()
-    
+
     def _adapt_dtype_params(self):
         params_to_check = (
             "background_elab_type", "condition", "values_mina", "values_maxa",
