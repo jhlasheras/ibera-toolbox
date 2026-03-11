@@ -1,6 +1,6 @@
 import argparse
 
-from src.utils.utils import read_json
+from src.utils.utils import load_obs_config
 from src.plotting.visualization import create_figure_and_axes
 from src.plotting.plot_time_evolution import plot_monthly_obs_ts
 
@@ -36,7 +36,7 @@ def main():
         )
 
     # obs info + subset of the reanalysis
-    data_obs = read_json(args.config_obs)
+    data_obs = load_obs_config(args.config_obs)
     if args.var in VARS_SURFACE:
         subreanalysis = "IBERA_Land"
         format_obs = "ascii"
@@ -79,4 +79,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

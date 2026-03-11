@@ -1,0 +1,24 @@
+plaus_range:
+  min: [233]
+  max: [333]
+buddy_check:
+  radius: [3000]
+  num_min: [5]
+  threshold: 4
+  max_elev_diff: 100
+  elev_gradient: -0.0065
+  min_std: 1.5
+  num_iterations: 2
+SCT:
+  num_min: 10
+  num_max: 30
+  inner_radius: 20000
+  outer_radius: 50000
+  num_iterations: 5
+  num_min_prof: 50
+  min_elev_diff: 100
+  min_horizonal_scale: 10000
+  vertical_scale: 200
+  pos: 4
+  neg: 4
+  eps2: 0.33
