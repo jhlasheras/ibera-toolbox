@@ -15,11 +15,16 @@ def gridpp_interp(ds, df, max_points=20, L=10_000, ratio=0.8, structure='Barnes'
     Y = ds[y_bg]
     
     if X.ndim == Y.ndim == 1:
+        xdim = 1
         X, Y = np.meshgrid(X, Y)
+    else:
+        xdim = 2
+        X = X.values
+        Y = Y.values
         
     grid = gridpp.Grid(Y, X)
     
-    # # Next, create some trustworthy observations
+    # create some trustworthy observations
     points = gridpp.Points(df[y_obs].values, df[x_obs].values)
     obs = df[var_obs].values.flatten()
     pobs = gridpp.nearest(grid, points, field)
@@ -36,13 +41,33 @@ def gridpp_interp(ds, df, max_points=20, L=10_000, ratio=0.8, structure='Barnes'
                                           obs_to_background_variance_ratio,
                                           pobs, structure, max_points)
 
-    
-    ds_out = xr.Dataset(
-        data_vars={
-            F'{var_bg}_gridpp': (ds[var_bg].dims, output)
-        },
-        coords={dim: ds[dim] for dim in ds[var_bg].dims},  # copia lon/lat
-        attrs=ds.attrs
-    )
+    if xdim==1:
+        ds_out = xr.Dataset(
+            data_vars={
+                F'{var_bg}': (ds[var_bg].dims, output)
+            },
+            coords={dim: ds[dim] for dim in ds[var_bg].dims},  # copia lon/lat
+            attrs=ds.attrs
+        )
+
+    else:
+        coords = {
+            **{dim: ds[dim] for dim in ds[var_bg].dims},
+            "longitude": (("y", "x"), ds[x_bg].values),
+            "latitude":  (("y", "x"), ds[y_bg].values),
+        }
+
+        if "time" in ds:
+            coords["time"] = ds["time"]
+        if "step" in ds:
+            coords["step"] = ds["step"]
+        if "valid_time" in ds:
+            coords["valid_time"] = ds["valid_time"]
+
+        ds_out = xr.Dataset(
+            data_vars={f"{var_bg}": (ds[var_bg].dims, output)},
+            coords=coords,
+            attrs=ds.attrs,
+        )
     
     return ds_out
