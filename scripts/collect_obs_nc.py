@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-from src.utils.utils import read_json, configure_logging
+from src.utils.utils import load_obs_config, configure_logging
 from src.utils.dfutils import create_datetime_column_from_columns
 
 varname_conv = {
@@ -248,18 +248,18 @@ def main():
         )
     )
     parser.add_argument(
+        "database", type=str, help="name of the database to be processed"
+    )
+    parser.add_argument(
         "--config_obs", type=str, help="obs configuration file [.json]"
     )
     parser.add_argument(
-        "--database", type=str, help="name of the database to be processed"
+        "--dtg_ini", type=str, default="2020010100",
+        help="initial date for summary station's data"
     )
     parser.add_argument(
-        "--dtg_ini", type=int, default=2020,
-        help="initial year for summary station's data"
-    )
-    parser.add_argument(
-        "--dtg_end", type=int, default=2020,
-        help="end year for summary station's data"
+        "--dtg_end", type=str, default="2020123123",
+        help="end date for summary station's data"
     )
     parser.add_argument(
         "--var", type=str, default="pcp24h",
@@ -270,14 +270,7 @@ def main():
     )
 
     args = parser.parse_args()
-    if not args.config_obs or not args.database:
-        raise ValueError(
-            "Config file for observations and/or database not especified. "
-            "Please set arguments with '--config_obs' and '--database' "
-            "options"
-        )
-
-    data_obs = read_json(args.config_obs)
+    data_obs = load_obs_config(args.config_obs)
     # var
     var_name = args.var
     if var_name in varname_conv:
@@ -320,7 +313,8 @@ def main():
     )
 
     # make output dir
-    path_save_nc = path_nc_outputs.replace("@bbdd@", db)
+    #path_save_nc = path_nc_outputs.replace("@bbdd@", db)
+    path_save_nc = "/home/spred/pn70/"
     file_nc = os.path.join(
         path_save_nc,
         f"data_{var_name}_{db}.nc"
@@ -331,7 +325,7 @@ def main():
     for date in dates_to_find:
         filename = date.strftime(
             os.path.join(
-                path_obs.replace("@bbdd@", db),
+                path_obs.replace("@bbdd@", db.lower()), # .lower() is mandatory if path_obs == "/MASIVO/harmonie..."
                 data_obs["BBDD"][db]["ascii"]["namefile"].replace(
                     "@var@", var_get
                 )
@@ -342,7 +336,8 @@ def main():
             logging.info(f"Reading '{filename}'")
             df_day = pd.read_csv(
                 filename,
-                sep="\t",
+                #sep="\t",
+                sep="\s+",
                 dtype={"IND": str},
             )
             if not df_day.empty:

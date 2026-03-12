@@ -4,11 +4,10 @@ import numpy as np
 import xarray as xr
 
 from dash import Dash, dcc, html, Input, Output, State, callback_context
-from dash.exceptions import PreventUpdate
 import plotly.express as px
 import plotly.graph_objects as go
 
-from src.utils.utils import read_json
+from src.utils.utils import load_obs_config
 from src.plotting.visualization import load_n_hex_colors
 
 
@@ -17,7 +16,7 @@ VARS_REANALYSIS = {
     "IBERA_Land": ["pcp24h", "Tx24h", "Tn24h"],
     "IBERA": ["T2m", "ws10m", "rh2m", "pcp6h", "mslp"]
 }
-CONFIG_OBS = read_json("config/config_obs.json")
+CONFIG_OBS = load_obs_config()
 PATH_NC = CONFIG_OBS["path"]["nc"]
 FILEFORMAT = "data_{}_{}.nc"
 LIMITS_VARS = {"pcp24h": (0, 40), "Tx24h": (20, 45), "Tn24h": (-5, 20)}

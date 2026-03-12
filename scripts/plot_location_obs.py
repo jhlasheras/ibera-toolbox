@@ -1,6 +1,5 @@
 import os
 import argparse
-import json
 
 import pandas as pd
 import xarray as xr
@@ -8,7 +7,7 @@ import matplotlib.pyplot as plt
 import cartopy.crs as ccrs
 
 from src.plotting.visualization import create_figure_and_axes
-from src.utils.utils import read_json
+from src.utils.utils import load_obs_config
 from src.utils.xarrayutils import crop_domain
 
 NAMEFILE_NC = "n_records_@var@_@bbdd@.nc"
@@ -75,14 +74,9 @@ def main():
     )
 
     args = parser.parse_args()
-    if not args.config_obs:
-        raise ValueError(
-            "Config file for observations not found. Please add the file "
-            "with the '--config_obs' argument"
-        )
 
     # obs info + subset of the reanalysis
-    data_obs = read_json(args.config_obs)
+    data_obs = load_obs_config(args.config_obs)
     if args.var in vars_surface:
         subreanalysis = "IBERA_Land"
         max_records = 31
