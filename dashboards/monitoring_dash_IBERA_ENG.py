@@ -17,7 +17,7 @@ import os
 # CONFIGURATION
 # ============================================================
 
-BASE_DATA_DIR = "/MASIVO/pn36/fg_dep_analysis"
+BASE_DATA_DIR = "/MASIVO/pno/fg_dep_analysis"
 
 #app = Dash(__name__)
 app = Dash(
