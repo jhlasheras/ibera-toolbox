@@ -452,6 +452,7 @@ def plot_sat_instrument(df_sat,
     if output_fig:
         fig.savefig(output_fig, dpi=250)
         print(f"Saved: {output_fig}")
+        plt.close()
     #plt.show()
 
 
