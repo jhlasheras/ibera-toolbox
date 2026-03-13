@@ -313,8 +313,7 @@ def main():
     )
 
     # make output dir
-    #path_save_nc = path_nc_outputs.replace("@bbdd@", db)
-    path_save_nc = "/home/spred/pn70/"
+    path_save_nc = path_nc_outputs.replace("@bbdd@", db)
     file_nc = os.path.join(
         path_save_nc,
         f"data_{var_name}_{db}.nc"
@@ -325,7 +324,7 @@ def main():
     for date in dates_to_find:
         filename = date.strftime(
             os.path.join(
-                path_obs.replace("@bbdd@", db.lower()), # .lower() is mandatory if path_obs == "/MASIVO/harmonie..."
+                path_obs.replace("@bbdd@", db), # .lower() is mandatory if path_obs == "/MASIVO/harmonie..."
                 data_obs["BBDD"][db]["ascii"]["namefile"].replace(
                     "@var@", var_get
                 )
