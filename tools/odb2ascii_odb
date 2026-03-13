@@ -11,7 +11,7 @@
 #   Extract obs statistics from ODB
 #
 #       - Launch: SBATCH odb2ascii_odb
-#          *experiment and paths should be defined in ../config(config_paths.json
+#          *experiment and paths should be defined in ../config(config_scripts.json
 #          *change first lines of the script for log location
 #
 #-------------------------------------------------------------------------------
@@ -22,7 +22,7 @@ module load odb_api
 
 set -x
 
-CONFIG_JSON="../config/config_paths.json"
+CONFIG_JSON="../config/config_scripts.json"
 
 # Read variables from JSON
 TEMP=$(jq -r '.ccma.TEMP' "$CONFIG_JSON")
