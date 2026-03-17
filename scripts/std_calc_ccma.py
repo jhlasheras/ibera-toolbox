@@ -33,6 +33,7 @@ class Config:
         detalle_file,
         last_date_file,
         exclude_obnames=(),
+        exclude_satellite=True,
         std_multiplier=3.0,
         min_duration_days=30,
         description_suffix="",
@@ -45,12 +46,20 @@ class Config:
         self.detalle_file = detalle_file
         self.last_date_file = last_date_file
         self.exclude_obnames = exclude_obnames
+        self.exclude_satellite = exclude_satellite
         self.std_multiplier = std_multiplier
         self.min_duration_days = min_duration_days
         self.description_suffix = description_suffix
 
 
-def build_config(input_stream, output_stream=None, exclude_obnames=None, std_multiplier=4.0, min_duration_days=30):
+def build_config(
+    input_stream,
+    output_stream=None,
+    exclude_obnames=None,
+    exclude_satellite=True,
+    std_multiplier=4.0,
+    min_duration_days=30,
+):
     input_stream = input_stream.upper()
     output_stream = (output_stream or input_stream).upper()
     default_excludes = ["iasi"]
@@ -61,6 +70,8 @@ def build_config(input_stream, output_stream=None, exclude_obnames=None, std_mul
     suffix_parts = []
     if excludes:
         suffix_parts.append("excluye: {0}".format(", ".join(excludes)))
+    if exclude_satellite:
+        suffix_parts.append("sin satelite")
     if std_multiplier != 4.0:
         suffix_parts.append("std x {0}".format(std_multiplier))
     if min_duration_days != 30:
@@ -78,6 +89,7 @@ def build_config(input_stream, output_stream=None, exclude_obnames=None, std_mul
         detalle_file=f"/MASIVO/pno/fg_dep_analysis/{output_stream}/detalle_estaciones_malas.pkl",
         last_date_file=f"/MASIVO/pno/fg_dep_analysis/{output_stream}/ultima_fecha_analizada.txt",
         exclude_obnames=excludes,
+        exclude_satellite=exclude_satellite,
         std_multiplier=std_multiplier,
         min_duration_days=min_duration_days,
         description_suffix=suffix,
@@ -183,6 +195,8 @@ def _read_one_db_station_sat_optimized(config, db_path, chunksize=200000):
             if config.exclude_obnames:
                 quoted = ", ".join(f"'{name}'" for name in config.exclude_obnames)
                 where_clauses.append(f"LOWER(obname) NOT IN ({quoted})")
+            if config.exclude_satellite:
+                where_clauses.append("statid NOT LIKE '%@%'")
 
             q = f"""
                 SELECT DTG, obname, statid, varname, level, fg_dep, latitude, longitude
@@ -399,6 +413,11 @@ def procesar_archivos_nuevos(config, max_archivos=None):
 
     if os.path.exists(config.detalle_file):
         df_existente_detalle = pd.read_pickle(config.detalle_file)
+        if "is_bad" in df_existente_detalle.columns:
+            # El análisis temporal solo necesita observaciones marcadas como malas.
+            # Si existe un detalle histórico antiguo con todas las observaciones,
+            # lo reducimos aquí para evitar crecer sin límite en memoria.
+            df_existente_detalle = df_existente_detalle[df_existente_detalle["is_bad"] == True].copy()
         print(f"Datos existentes cargados: {len(df_existente_detalle)} observaciones")
     else:
         df_existente_detalle = pd.DataFrame()
@@ -411,15 +430,18 @@ def procesar_archivos_nuevos(config, max_archivos=None):
         print(f"[{i}/{len(archivos_a_procesar)}]", end="")
         dfp = procesar_archivo_individual(config, archivo)
         if isinstance(dfp, pd.DataFrame) and not dfp.empty:
-            datos_nuevos.append(dfp)
+            if "is_bad" in dfp.columns:
+                dfp = dfp[dfp["is_bad"] == True].copy()
+            if not dfp.empty:
+                datos_nuevos.append(dfp)
 
     if datos_nuevos:
         df_nuevos_combinados = pd.concat(datos_nuevos, ignore_index=True, copy=False)
-        print(f"Datos nuevos procesados: {len(df_nuevos_combinados)} observaciones")
+        print(f"Datos nuevos procesados: {len(df_nuevos_combinados)} observaciones malas")
 
         if not df_existente_detalle.empty:
             df_todos_detalle = pd.concat([df_existente_detalle, df_nuevos_combinados], ignore_index=True, copy=False)
-            print(f"Total de observaciones combinadas: {len(df_todos_detalle)}")
+            print(f"Total de observaciones malas combinadas: {len(df_todos_detalle)}")
         else:
             df_todos_detalle = df_nuevos_combinados
     else:
@@ -432,7 +454,7 @@ def procesar_archivos_nuevos(config, max_archivos=None):
         print(f"Fecha analizada actualizada: {fecha_maxima.strftime('%Y%m%d%H')}")
 
     if not df_todos_detalle.empty:
-        print(f"\nEvaluando secuencias sobre {len(df_todos_detalle)} observaciones totales...")
+        print(f"\nEvaluando secuencias sobre {len(df_todos_detalle)} observaciones malas totales...")
         df_secuencias = evaluar_secuencias_temporales(df_todos_detalle, min_duration_days=config.min_duration_days)
 
         try:
@@ -503,6 +525,11 @@ def parse_args(argv=None):
         default=[],
         help="Nombre de observación a excluir. Puede repetirse.",
     )
+    parser.add_argument(
+        "--include-satellite",
+        action="store_true",
+        help="Incluir observaciones de satélite (por defecto se excluyen).",
+    )
     parser.add_argument("--std-multiplier", type=float, default=4.0, help="Multiplicador de la desviación estándar para marcar observaciones malas")
     parser.add_argument("--min-duration-days", type=int, default=30, help="Duración mínima en días para confirmar una secuencia mala")
     parser.add_argument("--reset_date", action="store_true", help="Reiniciar el control de fecha y procesar todos los archivos")
@@ -520,6 +547,7 @@ def parse_args(argv=None):
             preset_config.input_stream,
             output_stream=preset_config.output_stream,
             exclude_obnames=extra_excludes,
+            exclude_satellite=not args.include_satellite,
             std_multiplier=args.std_multiplier,
             min_duration_days=args.min_duration_days,
         )
@@ -530,6 +558,7 @@ def parse_args(argv=None):
             args.input_stream,
             args.output_stream,
             args.exclude_obname,
+            exclude_satellite=not args.include_satellite,
             std_multiplier=args.std_multiplier,
             min_duration_days=args.min_duration_days,
         )
