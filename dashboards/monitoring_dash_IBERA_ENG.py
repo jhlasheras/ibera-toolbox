@@ -19,6 +19,7 @@ import os
 
 BASE_DATA_DIR = "/MASIVO/pnl/IBERA_DASHBOARDS/fg_dep_analysis"
 
+
 #app = Dash(__name__)
 app = Dash(
     __name__,
