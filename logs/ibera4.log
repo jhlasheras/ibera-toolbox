@@ -1,0 +1,644 @@
+============================================================
+PROCESAMIENTO INCREMENTAL (VERSIÓN OPTIMIZADA - excluye: iasi | sin satelite)
+============================================================
+Última fecha analizada: 2017051321
+Buscando archivos desde esa fecha...
+Encontrados 309 archivos ccma.db para procesar
+Datos existentes cargados: 94275 observaciones
+Procesando archivos secuencialmente
+[1/309]  Procesando: 2017051321
+    ✓ Observaciones: 17382, Malas: 42
+[2/309]  Procesando: 2017051400
+    ✓ Observaciones: 14679, Malas: 19
+[3/309]  Procesando: 2017051403
+    ✓ Observaciones: 8969, Malas: 18
+[4/309]  Procesando: 2017051406
+    ✓ Observaciones: 15673, Malas: 24
+[5/309]  Procesando: 2017051409
+    ✓ Observaciones: 19937, Malas: 39
+[6/309]  Procesando: 2017051412
+    ✓ Observaciones: 22931, Malas: 40
+[7/309]  Procesando: 2017051415
+    ✓ Observaciones: 14881, Malas: 23
+[8/309]  Procesando: 2017051418
+    ✓ Observaciones: 15651, Malas: 14
+[9/309]  Procesando: 2017051421
+    ✓ Observaciones: 16511, Malas: 40
+[10/309]  Procesando: 2017051500
+    ✓ Observaciones: 13061, Malas: 17
+[11/309]  Procesando: 2017051503
+    ✓ Observaciones: 8129, Malas: 10
+[12/309]  Procesando: 2017051506
+    ✓ Observaciones: 15858, Malas: 24
+[13/309]  Procesando: 2017051509
+    ✓ Observaciones: 20192, Malas: 48
+[14/309]  Procesando: 2017051512
+    ✓ Observaciones: 24764, Malas: 41
+[15/309]  Procesando: 2017051515
+    ✓ Observaciones: 13038, Malas: 31
+[16/309]  Procesando: 2017051518
+    ✓ Observaciones: 13204, Malas: 11
+[17/309]  Procesando: 2017051521
+    ✓ Observaciones: 16428, Malas: 28
+[18/309]  Procesando: 2017051600
+    ✓ Observaciones: 12438, Malas: 15
+[19/309]  Procesando: 2017051603
+    ✓ Observaciones: 7871, Malas: 21
+[20/309]  Procesando: 2017051606
+    ✓ Observaciones: 15269, Malas: 25
+[21/309]  Procesando: 2017051609
+    ✓ Observaciones: 20244, Malas: 47
+[22/309]  Procesando: 2017051612
+    ✓ Observaciones: 25535, Malas: 31
+[23/309]  Procesando: 2017051615
+    ✓ Observaciones: 15166, Malas: 50
+[24/309]  Procesando: 2017051618
+    ✓ Observaciones: 13342, Malas: 27
+[25/309]  Procesando: 2017051621
+    ✓ Observaciones: 16906, Malas: 39
+[26/309]  Procesando: 2017051700
+    ✓ Observaciones: 13788, Malas: 17
+[27/309]  Procesando: 2017051703
+    ✓ Observaciones: 8317, Malas: 18
+[28/309]  Procesando: 2017051706
+    ✓ Observaciones: 16141, Malas: 25
+[29/309]  Procesando: 2017051709
+    ✓ Observaciones: 18655, Malas: 32
+[30/309]  Procesando: 2017051712
+    ✓ Observaciones: 26456, Malas: 48
+[31/309]  Procesando: 2017051715
+    ✓ Observaciones: 16274, Malas: 37
+[32/309]  Procesando: 2017051718
+    ✓ Observaciones: 16513, Malas: 41
+[33/309]  Procesando: 2017051721
+    ✓ Observaciones: 18006, Malas: 54
+[34/309]  Procesando: 2017051800
+    ✓ Observaciones: 14184, Malas: 19
+[35/309]  Procesando: 2017051803
+    ✓ Observaciones: 10358, Malas: 29
+[36/309]  Procesando: 2017051806
+    ✓ Observaciones: 13885, Malas: 37
+[37/309]  Procesando: 2017051809
+    ✓ Observaciones: 19799, Malas: 66
+[38/309]  Procesando: 2017051812
+    ✓ Observaciones: 22782, Malas: 41
+[39/309]  Procesando: 2017051815
+    ✓ Observaciones: 15850, Malas: 49
+[40/309]  Procesando: 2017051818
+    ✓ Observaciones: 16879, Malas: 47
+[41/309]  Procesando: 2017051821
+    ✓ Observaciones: 17649, Malas: 49
+[42/309]  Procesando: 2017051900
+    ✓ Observaciones: 12722, Malas: 20
+[43/309]  Procesando: 2017051903
+    ✓ Observaciones: 9635, Malas: 32
+[44/309]  Procesando: 2017051906
+    ✓ Observaciones: 13402, Malas: 39
+[45/309]  Procesando: 2017051909
+    ✓ Observaciones: 19198, Malas: 46
+[46/309]  Procesando: 2017051912
+    ✓ Observaciones: 25681, Malas: 60
+[47/309]  Procesando: 2017051915
+    ✓ Observaciones: 15070, Malas: 46
+[48/309]  Procesando: 2017051918
+    ✓ Observaciones: 16511, Malas: 39
+[49/309]  Procesando: 2017051921
+    ✓ Observaciones: 17291, Malas: 54
+[50/309]  Procesando: 2017052000
+    ✓ Observaciones: 13214, Malas: 24
+[51/309]  Procesando: 2017052003
+    ✓ Observaciones: 9153, Malas: 32
+[52/309]  Procesando: 2017052006
+    ✓ Observaciones: 14993, Malas: 34
+[53/309]  Procesando: 2017052009
+    ✓ Observaciones: 20364, Malas: 88
+[54/309]  Procesando: 2017052012
+    ✓ Observaciones: 24089, Malas: 50
+[55/309]  Procesando: 2017052015
+    ✓ Observaciones: 16284, Malas: 49
+[56/309]  Procesando: 2017052018
+    ✓ Observaciones: 15823, Malas: 37
+[57/309]  Procesando: 2017052021
+    ✓ Observaciones: 16449, Malas: 32
+[58/309]  Procesando: 2017052100
+    ✓ Observaciones: 12360, Malas: 14
+[59/309]  Procesando: 2017052103
+    ✓ Observaciones: 9044, Malas: 25
+[60/309]  Procesando: 2017052106
+    ✓ Observaciones: 15602, Malas: 29
+[61/309]  Procesando: 2017052109
+    ✓ Observaciones: 20858, Malas: 51
+[62/309]  Procesando: 2017052112
+    ✓ Observaciones: 25016, Malas: 50
+[63/309]  Procesando: 2017052115
+    ✓ Observaciones: 15932, Malas: 37
+[64/309]  Procesando: 2017052118
+    ✓ Observaciones: 15390, Malas: 22
+[65/309]  Procesando: 2017052121
+    ✓ Observaciones: 17276, Malas: 36
+[66/309]  Procesando: 2017052200
+    ✓ Observaciones: 13142, Malas: 13
+[67/309]  Procesando: 2017052203
+    ✓ Observaciones: 9292, Malas: 18
+[68/309]  Procesando: 2017052206
+    ✓ Observaciones: 15013, Malas: 27
+[69/309]  Procesando: 2017052209
+    ✓ Observaciones: 18992, Malas: 53
+[70/309]  Procesando: 2017052212
+    ✓ Observaciones: 25996, Malas: 45
+[71/309]  Procesando: 2017052215
+    ✓ Observaciones: 14174, Malas: 41
+[72/309]  Procesando: 2017052218
+    ✓ Observaciones: 16045, Malas: 33
+[73/309]  Procesando: 2017052221
+    ✓ Observaciones: 18584, Malas: 43
+[74/309]  Procesando: 2017052300
+    ✓ Observaciones: 14906, Malas: 15
+[75/309]  Procesando: 2017052303
+    ✓ Observaciones: 8959, Malas: 18
+[76/309]  Procesando: 2017052306
+    ✓ Observaciones: 16123, Malas: 29
+[77/309]  Procesando: 2017052309
+    ✓ Observaciones: 21798, Malas: 50
+[78/309]  Procesando: 2017052312
+    ✓ Observaciones: 25497, Malas: 41
+[79/309]  Procesando: 2017052315
+    ✓ Observaciones: 15187, Malas: 46
+[80/309]  Procesando: 2017052318
+    ✓ Observaciones: 16622, Malas: 57
+[81/309]  Procesando: 2017052321
+    ✓ Observaciones: 18176, Malas: 55
+[82/309]  Procesando: 2017052400
+    ✓ Observaciones: 14488, Malas: 26
+[83/309]  Procesando: 2017052403
+    ✓ Observaciones: 9421, Malas: 19
+[84/309]  Procesando: 2017052406
+    ✓ Observaciones: 15860, Malas: 37
+[85/309]  Procesando: 2017052409
+    ✓ Observaciones: 20758, Malas: 48
+[86/309]  Procesando: 2017052412
+    ✓ Observaciones: 27114, Malas: 72
+[87/309]  Procesando: 2017052415
+    ✓ Observaciones: 17312, Malas: 68
+[88/309]  Procesando: 2017052418
+    ✓ Observaciones: 16386, Malas: 44
+[89/309]  Procesando: 2017052421
+    ✓ Observaciones: 18476, Malas: 65
+[90/309]  Procesando: 2017052500
+    ✓ Observaciones: 13579, Malas: 20
+[91/309]  Procesando: 2017052503
+    ✓ Observaciones: 8658, Malas: 21
+[92/309]  Procesando: 2017052506
+    ✓ Observaciones: 15712, Malas: 37
+[93/309]  Procesando: 2017052509
+    ✓ Observaciones: 21314, Malas: 58
+[94/309]  Procesando: 2017052512
+    ✓ Observaciones: 24230, Malas: 50
+[95/309]  Procesando: 2017052515
+    ✓ Observaciones: 16485, Malas: 51
+[96/309]  Procesando: 2017052518
+    ✓ Observaciones: 14962, Malas: 29
+[97/309]  Procesando: 2017052521
+    ✓ Observaciones: 17033, Malas: 42
+[98/309]  Procesando: 2017052600
+    ✓ Observaciones: 13649, Malas: 17
+[99/309]  Procesando: 2017052603
+    ✓ Observaciones: 8409, Malas: 20
+[100/309]  Procesando: 2017052606
+    ✓ Observaciones: 1145, Malas: 3
+[101/309]  Procesando: 2017052609
+    ✓ Observaciones: 19669, Malas: 43
+[102/309]  Procesando: 2017052612
+    ✓ Observaciones: 25841, Malas: 37
+[103/309]  Procesando: 2017052615
+    ✓ Observaciones: 16292, Malas: 68
+[104/309]  Procesando: 2017052618
+    ✓ Observaciones: 15483, Malas: 35
+[105/309]  Procesando: 2017052621
+    ✓ Observaciones: 17284, Malas: 34
+[106/309]  Procesando: 2017052700
+    ✓ Observaciones: 12910, Malas: 24
+[107/309]  Procesando: 2017052703
+    ✓ Observaciones: 9353, Malas: 40
+[108/309]  Procesando: 2017052706
+    ✓ Observaciones: 12930, Malas: 29
+[109/309]  Procesando: 2017052709
+    ✓ Observaciones: 17812, Malas: 42
+[110/309]  Procesando: 2017052712
+    ✓ Observaciones: 26875, Malas: 52
+[111/309]  Procesando: 2017052715
+    ✓ Observaciones: 17128, Malas: 43
+[112/309]  Procesando: 2017052718
+    ✓ Observaciones: 17405, Malas: 47
+[113/309]  Procesando: 2017052721
+    ✓ Observaciones: 16752, Malas: 47
+[114/309]  Procesando: 2017052800
+    ✓ Observaciones: 14458, Malas: 28
+[115/309]  Procesando: 2017052803
+    ✓ Observaciones: 9251, Malas: 28
+[116/309]  Procesando: 2017052806
+    ✓ Observaciones: 13505, Malas: 31
+[117/309]  Procesando: 2017052809
+    ✓ Observaciones: 20602, Malas: 44
+[118/309]  Procesando: 2017052812
+    ✓ Observaciones: 25020, Malas: 61
+[119/309]  Procesando: 2017052815
+    ✓ Observaciones: 16223, Malas: 59
+[120/309]  Procesando: 2017052818
+    ✓ Observaciones: 17086, Malas: 36
+[121/309]  Procesando: 2017052821
+    ✓ Observaciones: 17731, Malas: 34
+[122/309]  Procesando: 2017052900
+    ✓ Observaciones: 14435, Malas: 23
+[123/309]  Procesando: 2017052903
+    ✓ Observaciones: 9105, Malas: 26
+[124/309]  Procesando: 2017052906
+    ✓ Observaciones: 15338, Malas: 40
+[125/309]  Procesando: 2017052909
+    ✓ Observaciones: 18522, Malas: 42
+[126/309]  Procesando: 2017052912
+    ✓ Observaciones: 25421, Malas: 38
+[127/309]  Procesando: 2017052915
+    ✓ Observaciones: 15280, Malas: 38
+[128/309]  Procesando: 2017052918
+    ✓ Observaciones: 15376, Malas: 38
+[129/309]  Procesando: 2017052921
+    ✓ Observaciones: 18116, Malas: 45
+[130/309]  Procesando: 2017053000
+    ✓ Observaciones: 13023, Malas: 19
+[131/309]  Procesando: 2017053003
+    ✓ Observaciones: 9137, Malas: 26
+[132/309]  Procesando: 2017053006
+    ✓ Observaciones: 15129, Malas: 41
+[133/309]  Procesando: 2017053009
+    ✓ Observaciones: 21328, Malas: 69
+[134/309]  Procesando: 2017053012
+    ✓ Observaciones: 23569, Malas: 55
+[135/309]  Procesando: 2017053015
+    ✓ Observaciones: 14268, Malas: 36
+[136/309]  Procesando: 2017053018
+    ✓ Observaciones: 16048, Malas: 39
+[137/309]  Procesando: 2017053021
+    ✓ Observaciones: 17390, Malas: 56
+[138/309]  Procesando: 2017053100
+    ✓ Observaciones: 12583, Malas: 27
+[139/309]  Procesando: 2017053103
+    ✓ Observaciones: 9354, Malas: 23
+[140/309]  Procesando: 2017053106
+    ✓ Observaciones: 15545, Malas: 42
+[141/309]  Procesando: 2017053109
+    ✓ Observaciones: 19662, Malas: 62
+[142/309]  Procesando: 2017053112
+    ✓ Observaciones: 26559, Malas: 31
+[143/309]  Procesando: 2017053115
+    ✓ Observaciones: 15492, Malas: 29
+[144/309]  Procesando: 2017053118
+    ✓ Observaciones: 15351, Malas: 39
+[145/309]  Procesando: 2017053121
+    ✓ Observaciones: 17362, Malas: 59
+[146/309]  Procesando: 2017060100
+    ✓ Observaciones: 13818, Malas: 16
+[147/309]  Procesando: 2017060103
+    ✓ Observaciones: 8579, Malas: 18
+[148/309]  Procesando: 2017060106
+    ✓ Observaciones: 15256, Malas: 37
+[149/309]  Procesando: 2017060109
+    ✓ Observaciones: 19217, Malas: 48
+[150/309]  Procesando: 2017060112
+    ✓ Observaciones: 25992, Malas: 47
+[151/309]  Procesando: 2017060115
+    ✓ Observaciones: 14361, Malas: 21
+[152/309]  Procesando: 2017060118
+    ✓ Observaciones: 16288, Malas: 18
+[153/309]  Procesando: 2017060121
+    ✓ Observaciones: 18014, Malas: 40
+[154/309]  Procesando: 2017060200
+    ✓ Observaciones: 14181, Malas: 34
+[155/309]  Procesando: 2017060203
+    ✓ Observaciones: 8761, Malas: 27
+[156/309]  Procesando: 2017060206
+    ✓ Observaciones: 16462, Malas: 30
+[157/309]  Procesando: 2017060209
+    ✓ Observaciones: 20531, Malas: 54
+[158/309]  Procesando: 2017060212
+    ✓ Observaciones: 25380, Malas: 54
+[159/309]  Procesando: 2017060215
+    ✓ Observaciones: 16056, Malas: 26
+[160/309]  Procesando: 2017060218
+    ✓ Observaciones: 14507, Malas: 19
+[161/309]  Procesando: 2017060221
+    ✓ Observaciones: 18263, Malas: 38
+[162/309]  Procesando: 2017060300
+    ✓ Observaciones: 13892, Malas: 34
+[163/309]  Procesando: 2017060303
+    ✓ Observaciones: 7910, Malas: 24
+[164/309]  Procesando: 2017060306
+    ✓ Observaciones: 16566, Malas: 38
+[165/309]  Procesando: 2017060309
+    ✓ Observaciones: 19798, Malas: 56
+[166/309]  Procesando: 2017060312
+    ✓ Observaciones: 25115, Malas: 39
+[167/309]  Procesando: 2017060315
+    ✓ Observaciones: 18146, Malas: 41
+[168/309]  Procesando: 2017060318
+    ✓ Observaciones: 14649, Malas: 46
+[169/309]  Procesando: 2017060321
+    ✓ Observaciones: 17504, Malas: 60
+[170/309]  Procesando: 2017060400
+    ✓ Observaciones: 12710, Malas: 37
+[171/309]  Procesando: 2017060403
+    ✓ Observaciones: 7444, Malas: 27
+[172/309]  Procesando: 2017060406
+    ✓ Observaciones: 15132, Malas: 26
+[173/309]  Procesando: 2017060409
+    ✓ Observaciones: 20790, Malas: 52
+[174/309]  Procesando: 2017060412
+    ✓ Observaciones: 23566, Malas: 31
+[175/309]  Procesando: 2017060415
+    ✓ Observaciones: 16212, Malas: 58
+[176/309]  Procesando: 2017060418
+    ✓ Observaciones: 16448, Malas: 47
+[177/309]  Procesando: 2017060421
+    ✓ Observaciones: 16309, Malas: 60
+[178/309]  Procesando: 2017060500
+    ✓ Observaciones: 13118, Malas: 36
+[179/309]  Procesando: 2017060503
+    ✓ Observaciones: 9359, Malas: 31
+[180/309]  Procesando: 2017060506
+    ✓ Observaciones: 13395, Malas: 34
+[181/309]  Procesando: 2017060509
+    ✓ Observaciones: 18907, Malas: 69
+[182/309]  Procesando: 2017060512
+    ✓ Observaciones: 25976, Malas: 58
+[183/309]  Procesando: 2017060515
+    ✓ Observaciones: 15528, Malas: 50
+[184/309]  Procesando: 2017060518
+    ✓ Observaciones: 15940, Malas: 38
+[185/309]  Procesando: 2017060521
+    ✓ Observaciones: 17518, Malas: 58
+[186/309]  Procesando: 2017060600
+    ✓ Observaciones: 14270, Malas: 18
+[187/309]  Procesando: 2017060603
+    ✓ Observaciones: 9377, Malas: 25
+[188/309]  Procesando: 2017060606
+    ✓ Observaciones: 14512, Malas: 27
+[189/309]  Procesando: 2017060609
+    ✓ Observaciones: 19592, Malas: 79
+[190/309]  Procesando: 2017060612
+    ✓ Observaciones: 24157, Malas: 31
+[191/309]  Procesando: 2017060615
+    ✓ Observaciones: 15438, Malas: 42
+[192/309]  Procesando: 2017060618
+    ✓ Observaciones: 15934, Malas: 37
+[193/309]  Procesando: 2017060621
+    ✓ Observaciones: 17365, Malas: 33
+[194/309]  Procesando: 2017060700
+    ✓ Observaciones: 14953, Malas: 29
+[195/309]  Procesando: 2017060703
+    ✓ Observaciones: 9690, Malas: 23
+[196/309]  Procesando: 2017060706
+    ✓ Observaciones: 16172, Malas: 44
+[197/309]  Procesando: 2017060709
+    ✓ Observaciones: 20100, Malas: 64
+[198/309]  Procesando: 2017060712
+    ✓ Observaciones: 25402, Malas: 55
+[199/309]  Procesando: 2017060715
+    ✓ Observaciones: 15317, Malas: 57
+[200/309]  Procesando: 2017060718
+    ✓ Observaciones: 15656, Malas: 49
+[201/309]  Procesando: 2017060721
+    ✓ Observaciones: 17122, Malas: 62
+[202/309]  Procesando: 2017060800
+    ✓ Observaciones: 13875, Malas: 13
+[203/309]  Procesando: 2017060803
+    ✓ Observaciones: 10601, Malas: 23
+[204/309]  Procesando: 2017060806
+    ✓ Observaciones: 16037, Malas: 34
+[205/309]  Procesando: 2017060809
+    ✓ Observaciones: 19782, Malas: 57
+[206/309]  Procesando: 2017060812
+    ✓ Observaciones: 25311, Malas: 53
+[207/309]  Procesando: 2017060815
+    ✓ Observaciones: 14946, Malas: 41
+[208/309]  Procesando: 2017060818
+    ✓ Observaciones: 16228, Malas: 36
+[209/309]  Procesando: 2017060821
+    ✓ Observaciones: 17457, Malas: 37
+[210/309]  Procesando: 2017060900
+    ✓ Observaciones: 12682, Malas: 16
+[211/309]  Procesando: 2017060903
+    ✓ Observaciones: 9584, Malas: 24
+[212/309]  Procesando: 2017060906
+    ✓ Observaciones: 16015, Malas: 40
+[213/309]  Procesando: 2017060909
+    ✓ Observaciones: 19710, Malas: 57
+[214/309]  Procesando: 2017060912
+    ✓ Observaciones: 25353, Malas: 55
+[215/309]  Procesando: 2017060915
+    ✓ Observaciones: 15417, Malas: 36
+[216/309]  Procesando: 2017060918
+    ✓ Observaciones: 16827, Malas: 42
+[217/309]  Procesando: 2017060921
+    ✓ Observaciones: 17500, Malas: 39
+[218/309]  Procesando: 2017061000
+    ✓ Observaciones: 13991, Malas: 21
+[219/309]  Procesando: 2017061003
+    ✓ Observaciones: 8484, Malas: 24
+[220/309]  Procesando: 2017061006
+    ✓ Observaciones: 16475, Malas: 34
+[221/309]  Procesando: 2017061009
+    ✓ Observaciones: 19498, Malas: 44
+[222/309]  Procesando: 2017061012
+    ✓ Observaciones: 25991, Malas: 48
+[223/309]  Procesando: 2017061015
+    ✓ Observaciones: 17085, Malas: 54
+[224/309]  Procesando: 2017061018
+    ✓ Observaciones: 16573, Malas: 40
+[225/309]  Procesando: 2017061021
+    ✓ Observaciones: 17540, Malas: 49
+[226/309]  Procesando: 2017061100
+    ✓ Observaciones: 14605, Malas: 24
+[227/309]  Procesando: 2017061103
+    ✓ Observaciones: 9143, Malas: 33
+[228/309]  Procesando: 2017061106
+    ✓ Observaciones: 16925, Malas: 33
+[229/309]  Procesando: 2017061109
+    ✓ Observaciones: 22691, Malas: 68
+[230/309]  Procesando: 2017061112
+    ✓ Observaciones: 24277, Malas: 41
+[231/309]  Procesando: 2017061115
+    ✓ Observaciones: 17558, Malas: 53
+[232/309]  Procesando: 2017061118
+    ✓ Observaciones: 15360, Malas: 47
+[233/309]  Procesando: 2017061121
+    ✓ Observaciones: 18109, Malas: 48
+[234/309]  Procesando: 2017061200
+    ✓ Observaciones: 14875, Malas: 34
+[235/309]  Procesando: 2017061203
+    ✓ Observaciones: 8716, Malas: 33
+[236/309]  Procesando: 2017061206
+    ✓ Observaciones: 15941, Malas: 37
+[237/309]  Procesando: 2017061209
+    ✓ Observaciones: 21348, Malas: 57
+[238/309]  Procesando: 2017061212
+    ✓ Observaciones: 27011, Malas: 65
+[239/309]  Procesando: 2017061215
+    ✓ Observaciones: 16869, Malas: 52
+[240/309]  Procesando: 2017061218
+    ✓ Observaciones: 17117, Malas: 76
+[241/309]  Procesando: 2017061221
+    ✓ Observaciones: 17289, Malas: 45
+[242/309]  Procesando: 2017061300
+    ✓ Observaciones: 13519, Malas: 31
+[243/309]  Procesando: 2017061303
+    ✓ Observaciones: 9503, Malas: 30
+[244/309]  Procesando: 2017061306
+    ✓ Observaciones: 15484, Malas: 35
+[245/309]  Procesando: 2017061309
+    ✓ Observaciones: 19934, Malas: 68
+[246/309]  Procesando: 2017061312
+    ✓ Observaciones: 24531, Malas: 41
+[247/309]  Procesando: 2017061315
+    ✓ Observaciones: 15815, Malas: 60
+[248/309]  Procesando: 2017061318
+    ✓ Observaciones: 16618, Malas: 41
+[249/309]  Procesando: 2017061321
+    ✓ Observaciones: 18098, Malas: 40
+[250/309]  Procesando: 2017061400
+    ✓ Observaciones: 13281, Malas: 22
+[251/309]  Procesando: 2017061403
+    ✓ Observaciones: 10120, Malas: 26
+[252/309]  Procesando: 2017061406
+    ✓ Observaciones: 14721, Malas: 34
+[253/309]  Procesando: 2017061409
+    ✓ Observaciones: 19400, Malas: 66
+[254/309]  Procesando: 2017061412
+    ✓ Observaciones: 26126, Malas: 46
+[255/309]  Procesando: 2017061415
+    ✓ Observaciones: 16183, Malas: 45
+[256/309]  Procesando: 2017061418
+    ✓ Observaciones: 15955, Malas: 43
+[257/309]  Procesando: 2017061421
+    ✓ Observaciones: 18676, Malas: 41
+[258/309]  Procesando: 2017061500
+    ✓ Observaciones: 13512, Malas: 30
+[259/309]  Procesando: 2017061503
+    ✓ Observaciones: 9567, Malas: 26
+[260/309]  Procesando: 2017061506
+    ✓ Observaciones: 15826, Malas: 35
+[261/309]  Procesando: 2017061509
+    ✓ Observaciones: 19053, Malas: 54
+[262/309]  Procesando: 2017061512
+    ✓ Observaciones: 26840, Malas: 54
+[263/309]  Procesando: 2017061515
+    ✓ Observaciones: 16271, Malas: 44
+[264/309]  Procesando: 2017061518
+    ✓ Observaciones: 16217, Malas: 38
+[265/309]  Procesando: 2017061521
+    ✓ Observaciones: 18742, Malas: 45
+[266/309]  Procesando: 2017061600
+    ✓ Observaciones: 15430, Malas: 26
+[267/309]  Procesando: 2017061603
+    ✓ Observaciones: 10178, Malas: 27
+[268/309]  Procesando: 2017061606
+    ✓ Observaciones: 15466, Malas: 34
+[269/309]  Procesando: 2017061609
+    ✓ Observaciones: 20947, Malas: 56
+[270/309]  Procesando: 2017061612
+    ✓ Observaciones: 24804, Malas: 59
+[271/309]  Procesando: 2017061615
+    ✓ Observaciones: 16954, Malas: 65
+[272/309]  Procesando: 2017061618
+    ✓ Observaciones: 16423, Malas: 58
+[273/309]  Procesando: 2017061621
+    ✓ Observaciones: 18123, Malas: 41
+[274/309]  Procesando: 2017061700
+    ✓ Observaciones: 14063, Malas: 23
+[275/309]  Procesando: 2017061703
+    ✓ Observaciones: 9152, Malas: 24
+[276/309]  Procesando: 2017061706
+    ✓ Observaciones: 16900, Malas: 34
+[277/309]  Procesando: 2017061709
+    ✓ Observaciones: 21216, Malas: 42
+[278/309]  Procesando: 2017061712
+    ✓ Observaciones: 26541, Malas: 55
+[279/309]  Procesando: 2017061715
+    ✓ Observaciones: 17071, Malas: 51
+[280/309]  Procesando: 2017061718
+    ✓ Observaciones: 17559, Malas: 48
+[281/309]  Procesando: 2017061721
+    ✓ Observaciones: 17565, Malas: 43
+[282/309]  Procesando: 2017061800
+    ✓ Observaciones: 13499, Malas: 16
+[283/309]  Procesando: 2017061803
+    ✓ Observaciones: 8605, Malas: 16
+[284/309]  Procesando: 2017061806
+    ✓ Observaciones: 15597, Malas: 20
+[285/309]  Procesando: 2017061809
+    ✓ Observaciones: 21947, Malas: 53
+[286/309]  Procesando: 2017061812
+    ✓ Observaciones: 25105, Malas: 62
+[287/309]  Procesando: 2017061815
+    ✓ Observaciones: 16103, Malas: 59
+[288/309]  Procesando: 2017061818
+    ✓ Observaciones: 16808, Malas: 49
+[289/309]  Procesando: 2017061821
+    ✓ Observaciones: 17748, Malas: 56
+[290/309]  Procesando: 2017061900
+    ✓ Observaciones: 13443, Malas: 18
+[291/309]  Procesando: 2017061903
+    ✓ Observaciones: 8316, Malas: 17
+[292/309]  Procesando: 2017061906
+    ✓ Observaciones: 16546, Malas: 26
+[293/309]  Procesando: 2017061909
+    ✓ Observaciones: 20263, Malas: 47
+[294/309]  Procesando: 2017061912
+    ✓ Observaciones: 27170, Malas: 67
+[295/309]  Procesando: 2017061915
+    ✓ Observaciones: 16598, Malas: 58
+[296/309]  Procesando: 2017061918
+    ✓ Observaciones: 14825, Malas: 39
+[297/309]  Procesando: 2017061921
+    ✓ Observaciones: 17821, Malas: 36
+[298/309]  Procesando: 2017062000
+    ✓ Observaciones: 13318, Malas: 12
+[299/309]  Procesando: 2017062003
+    ✓ Observaciones: 8744, Malas: 28
+[300/309]  Procesando: 2017062006
+    ✓ Observaciones: 15468, Malas: 30
+[301/309]  Procesando: 2017062009
+    ✓ Observaciones: 19732, Malas: 45
+[302/309]  Procesando: 2017062012
+    ✓ Observaciones: 27961, Malas: 53
+[303/309]  Procesando: 2017062015
+    ✓ Observaciones: 16840, Malas: 33
+[304/309]  Procesando: 2017062018
+    ✓ Observaciones: 15650, Malas: 18
+[305/309]  Procesando: 2017062021
+    ✓ Observaciones: 18043, Malas: 36
+[306/309]  Procesando: 2017062100
+    ✓ Observaciones: 14926, Malas: 19
+[307/309]  Procesando: 2017062103
+    ✓ Observaciones: 8200, Malas: 23
+[308/309]  Procesando: 2017062106
+    ✓ Observaciones: 14920, Malas: 25
+[309/309]  Procesando: 2017062109
+    ✓ Observaciones: 19120, Malas: 38
+Datos nuevos procesados: 11990 observaciones malas
+Total de observaciones malas combinadas: 106265
+Última fecha analizada guardada: 2017062109
+Fecha analizada actualizada: 2017062109
+
+Evaluando secuencias sobre 106265 observaciones malas totales...
+Evaluando secuencias temporales sobre todos los datos...
+  Observaciones malas para análisis temporal: 106265
+  Secuencias temporales identificadas: 147
+Detalle de observaciones guardado: /MASIVO/pno/fg_dep_analysis/IBERA4/detalle_estaciones_malas.pkl (106265 registros)
+
+DataFrame principal guardado: /MASIVO/pno/fg_dep_analysis/IBERA4/estaciones_malas_acumulativo.pkl
+CSV histórico guardado: /MASIVO/pno/fg_dep_analysis/IBERA4/estaciones_malas_historico.csv
+• Secuencias malas: 147
+• Estaciones únicas: 78
+• Actualización: 2026-03-19 12:38:48
+
+COMPLETADO

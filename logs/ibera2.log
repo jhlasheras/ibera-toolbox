@@ -1,0 +1,348 @@
+============================================================
+PROCESAMIENTO INCREMENTAL (VERSIÓN OPTIMIZADA - excluye: iasi | sin satelite)
+============================================================
+Última fecha analizada: 2003020812
+Buscando archivos desde esa fecha...
+Encontrados 161 archivos ccma.db para procesar
+Datos existentes cargados: 4909 observaciones
+Procesando archivos secuencialmente
+[1/161]  Procesando: 2003020812
+    ✓ Observaciones: 10930, Malas: 16
+[2/161]  Procesando: 2003020815
+    ✓ Observaciones: 6639, Malas: 17
+[3/161]  Procesando: 2003020818
+    ✓ Observaciones: 4180, Malas: 3
+[4/161]  Procesando: 2003020821
+    ✓ Observaciones: 4460, Malas: 2
+[5/161]  Procesando: 2003020900
+    ✓ Observaciones: 8514, Malas: 7
+[6/161]  Procesando: 2003020903
+    ✓ Observaciones: 5608, Malas: 11
+[7/161]  Procesando: 2003020906
+    ✓ Observaciones: 3495, Malas: 7
+[8/161]  Procesando: 2003020909
+    ✓ Observaciones: 3490, Malas: 3
+[9/161]  Procesando: 2003020912
+    ✓ Observaciones: 10715, Malas: 11
+[10/161]  Procesando: 2003020915
+    ✓ Observaciones: 6569, Malas: 11
+[11/161]  Procesando: 2003020918
+    ✓ Observaciones: 3935, Malas: 17
+[12/161]  Procesando: 2003020921
+    ✓ Observaciones: 6130, Malas: 7
+[13/161]  Procesando: 2003021000
+    ✓ Observaciones: 5614, Malas: 12
+[14/161]  Procesando: 2003021003
+    ✓ Observaciones: 6365, Malas: 20
+[15/161]  Procesando: 2003021006
+    ✓ Observaciones: 3705, Malas: 15
+[16/161]  Procesando: 2003021009
+    ✓ Observaciones: 4425, Malas: 15
+[17/161]  Procesando: 2003021012
+    ✓ Observaciones: 10518, Malas: 22
+[18/161]  Procesando: 2003021015
+    ✓ Observaciones: 6602, Malas: 16
+[19/161]  Procesando: 2003021018
+    ✓ Observaciones: 3959, Malas: 7
+[20/161]  Procesando: 2003021021
+    ✓ Observaciones: 5832, Malas: 11
+[21/161]  Procesando: 2003021100
+    ✓ Observaciones: 6531, Malas: 8
+[22/161]  Procesando: 2003021103
+    ✓ Observaciones: 6884, Malas: 13
+[23/161]  Procesando: 2003021106
+    ✓ Observaciones: 4009, Malas: 5
+[24/161]  Procesando: 2003021109
+    ✓ Observaciones: 5372, Malas: 10
+[25/161]  Procesando: 2003021112
+    ✓ Observaciones: 9710, Malas: 9
+[26/161]  Procesando: 2003021115
+    ✓ Observaciones: 7574, Malas: 12
+[27/161]  Procesando: 2003021118
+    ✓ Observaciones: 4044, Malas: 6
+[28/161]  Procesando: 2003021121
+    ✓ Observaciones: 5359, Malas: 6
+[29/161]  Procesando: 2003021200
+    ✓ Observaciones: 7691, Malas: 4
+[30/161]  Procesando: 2003021203
+    ✓ Observaciones: 6913, Malas: 12
+[31/161]  Procesando: 2003021206
+    ✓ Observaciones: 3737, Malas: 8
+[32/161]  Procesando: 2003021209
+    ✓ Observaciones: 4434, Malas: 14
+[33/161]  Procesando: 2003021212
+    ✓ Observaciones: 9695, Malas: 8
+[34/161]  Procesando: 2003021215
+    ✓ Observaciones: 7630, Malas: 21
+[35/161]  Procesando: 2003021218
+    ✓ Observaciones: 3923, Malas: 11
+[36/161]  Procesando: 2003021221
+    ✓ Observaciones: 4297, Malas: 14
+[37/161]  Procesando: 2003021300
+    ✓ Observaciones: 8424, Malas: 12
+[38/161]  Procesando: 2003021303
+    ✓ Observaciones: 6907, Malas: 17
+[39/161]  Procesando: 2003021306
+    ✓ Observaciones: 3831, Malas: 6
+[40/161]  Procesando: 2003021309
+    ✓ Observaciones: 3581, Malas: 13
+[41/161]  Procesando: 2003021312
+    ✓ Observaciones: 11709, Malas: 12
+[42/161]  Procesando: 2003021315
+    ✓ Observaciones: 5446, Malas: 11
+[43/161]  Procesando: 2003021318
+    ✓ Observaciones: 3882, Malas: 12
+[44/161]  Procesando: 2003021321
+    ✓ Observaciones: 6301, Malas: 4
+[45/161]  Procesando: 2003021400
+    ✓ Observaciones: 5690, Malas: 6
+[46/161]  Procesando: 2003021403
+    ✓ Observaciones: 6946, Malas: 10
+[47/161]  Procesando: 2003021406
+    ✓ Observaciones: 4107, Malas: 5
+[48/161]  Procesando: 2003021409
+    ✓ Observaciones: 3831, Malas: 7
+[49/161]  Procesando: 2003021412
+    ✓ Observaciones: 11884, Malas: 12
+[50/161]  Procesando: 2003021415
+    ✓ Observaciones: 6148, Malas: 8
+[51/161]  Procesando: 2003021418
+    ✓ Observaciones: 4183, Malas: 11
+[52/161]  Procesando: 2003021421
+    ✓ Observaciones: 5877, Malas: 8
+[53/161]  Procesando: 2003021500
+    ✓ Observaciones: 5998, Malas: 5
+[54/161]  Procesando: 2003021503
+    ✓ Observaciones: 6752, Malas: 16
+[55/161]  Procesando: 2003021506
+    ✓ Observaciones: 3810, Malas: 6
+[56/161]  Procesando: 2003021509
+    ✓ Observaciones: 5540, Malas: 11
+[57/161]  Procesando: 2003021512
+    ✓ Observaciones: 8543, Malas: 9
+[58/161]  Procesando: 2003021515
+    ✓ Observaciones: 6683, Malas: 18
+[59/161]  Procesando: 2003021518
+    ✓ Observaciones: 4263, Malas: 11
+[60/161]  Procesando: 2003021521
+    ✓ Observaciones: 5480, Malas: 6
+[61/161]  Procesando: 2003021600
+    ✓ Observaciones: 9479, Malas: 15
+[62/161]  Procesando: 2003021603
+    ✓ Observaciones: 5639, Malas: 10
+[63/161]  Procesando: 2003021606
+    ✓ Observaciones: 3705, Malas: 7
+[64/161]  Procesando: 2003021609
+    ✓ Observaciones: 5051, Malas: 14
+[65/161]  Procesando: 2003021612
+    ✓ Observaciones: 11142, Malas: 18
+[66/161]  Procesando: 2003021615
+    ✓ Observaciones: 6758, Malas: 7
+[67/161]  Procesando: 2003021618
+    ✓ Observaciones: 3838, Malas: 3
+[68/161]  Procesando: 2003021621
+    ✓ Observaciones: 5149, Malas: 13
+[69/161]  Procesando: 2003021700
+    ✓ Observaciones: 8322, Malas: 11
+[70/161]  Procesando: 2003021703
+    ✓ Observaciones: 5493, Malas: 13
+[71/161]  Procesando: 2003021706
+    ✓ Observaciones: 3873, Malas: 14
+[72/161]  Procesando: 2003021709
+    ✓ Observaciones: 3721, Malas: 14
+[73/161]  Procesando: 2003021712
+    ✓ Observaciones: 9966, Malas: 25
+[74/161]  Procesando: 2003021715
+    ✓ Observaciones: 6554, Malas: 13
+[75/161]  Procesando: 2003021718
+    ✓ Observaciones: 4274, Malas: 14
+[76/161]  Procesando: 2003021721
+    ✓ Observaciones: 4057, Malas: 14
+[77/161]  Procesando: 2003021800
+    ✓ Observaciones: 8017, Malas: 12
+[78/161]  Procesando: 2003021803
+    ✓ Observaciones: 5461, Malas: 16
+[79/161]  Procesando: 2003021806
+    ✓ Observaciones: 3835, Malas: 7
+[80/161]  Procesando: 2003021809
+    ✓ Observaciones: 3894, Malas: 7
+[81/161]  Procesando: 2003021812
+    ✓ Observaciones: 10304, Malas: 20
+[82/161]  Procesando: 2003021815
+    ✓ Observaciones: 6574, Malas: 16
+[83/161]  Procesando: 2003021818
+    ✓ Observaciones: 4042, Malas: 8
+[84/161]  Procesando: 2003021821
+    ✓ Observaciones: 6073, Malas: 7
+[85/161]  Procesando: 2003021900
+    ✓ Observaciones: 5345, Malas: 3
+[86/161]  Procesando: 2003021903
+    ✓ Observaciones: 6343, Malas: 8
+[87/161]  Procesando: 2003021906
+    ✓ Observaciones: 3761, Malas: 5
+[88/161]  Procesando: 2003021909
+    ✓ Observaciones: 4998, Malas: 5
+[89/161]  Procesando: 2003021912
+    ✓ Observaciones: 9853, Malas: 14
+[90/161]  Procesando: 2003021915
+    ✓ Observaciones: 6450, Malas: 7
+[91/161]  Procesando: 2003021918
+    ✓ Observaciones: 4181, Malas: 11
+[92/161]  Procesando: 2003021921
+    ✓ Observaciones: 6020, Malas: 16
+[93/161]  Procesando: 2003022000
+    ✓ Observaciones: 6904, Malas: 13
+[94/161]  Procesando: 2003022003
+    ✓ Observaciones: 6826, Malas: 11
+[95/161]  Procesando: 2003022006
+    ✓ Observaciones: 3708, Malas: 9
+[96/161]  Procesando: 2003022009
+    ✓ Observaciones: 5503, Malas: 15
+[97/161]  Procesando: 2003022012
+    ✓ Observaciones: 9844, Malas: 21
+[98/161]  Procesando: 2003022015
+    ✓ Observaciones: 7084, Malas: 16
+[99/161]  Procesando: 2003022018
+    ✓ Observaciones: 3883, Malas: 12
+[100/161]  Procesando: 2003022021
+    ✓ Observaciones: 5496, Malas: 11
+[101/161]  Procesando: 2003022100
+    ✓ Observaciones: 7642, Malas: 5
+[102/161]  Procesando: 2003022103
+    ✓ Observaciones: 6491, Malas: 7
+[103/161]  Procesando: 2003022106
+    ✓ Observaciones: 3845, Malas: 4
+[104/161]  Procesando: 2003022109
+    ✓ Observaciones: 4279, Malas: 2
+[105/161]  Procesando: 2003022112
+    ✓ Observaciones: 10860, Malas: 22
+[106/161]  Procesando: 2003022115
+    ✓ Observaciones: 7528, Malas: 19
+[107/161]  Procesando: 2003022118
+    ✓ Observaciones: 3916, Malas: 3
+[108/161]  Procesando: 2003022121
+    ✓ Observaciones: 4739, Malas: 4
+[109/161]  Procesando: 2003022200
+    ✓ Observaciones: 8313, Malas: 2
+[110/161]  Procesando: 2003022203
+    ✓ Observaciones: 6950, Malas: 10
+[111/161]  Procesando: 2003022206
+    ✓ Observaciones: 3831, Malas: 1
+[112/161]  Procesando: 2003022209
+    ✓ Observaciones: 3674, Malas: 4
+[113/161]  Procesando: 2003022212
+    ✓ Observaciones: 10664, Malas: 17
+[114/161]  Procesando: 2003022215
+    ✓ Observaciones: 5449, Malas: 18
+[115/161]  Procesando: 2003022218
+    ✓ Observaciones: 3916, Malas: 7
+[116/161]  Procesando: 2003022221
+    ✓ Observaciones: 6285, Malas: 6
+[117/161]  Procesando: 2003022300
+    ✓ Observaciones: 5362, Malas: 4
+[118/161]  Procesando: 2003022303
+    ✓ Observaciones: 7107, Malas: 17
+[119/161]  Procesando: 2003022306
+    ✓ Observaciones: 3727, Malas: 8
+[120/161]  Procesando: 2003022309
+    ✓ Observaciones: 3631, Malas: 11
+[121/161]  Procesando: 2003022312
+    ✓ Observaciones: 11148, Malas: 13
+[122/161]  Procesando: 2003022315
+    ✓ Observaciones: 6094, Malas: 13
+[123/161]  Procesando: 2003022318
+    ✓ Observaciones: 3846, Malas: 5
+[124/161]  Procesando: 2003022321
+    ✓ Observaciones: 6160, Malas: 3
+[125/161]  Procesando: 2003022400
+    ✓ Observaciones: 6242, Malas: 9
+[126/161]  Procesando: 2003022403
+    ✓ Observaciones: 6584, Malas: 12
+[127/161]  Procesando: 2003022406
+    ✓ Observaciones: 3859, Malas: 8
+[128/161]  Procesando: 2003022409
+    ✓ Observaciones: 5650, Malas: 9
+[129/161]  Procesando: 2003022412
+    ✓ Observaciones: 10894, Malas: 19
+[130/161]  Procesando: 2003022415
+    ✓ Observaciones: 6572, Malas: 19
+[131/161]  Procesando: 2003022418
+    ✓ Observaciones: 3864, Malas: 14
+[132/161]  Procesando: 2003022421
+    ✓ Observaciones: 6055, Malas: 11
+[133/161]  Procesando: 2003022500
+    ✓ Observaciones: 9098, Malas: 15
+[134/161]  Procesando: 2003022503
+    ✓ Observaciones: 5771, Malas: 4
+[135/161]  Procesando: 2003022506
+    ✓ Observaciones: 3920, Malas: 11
+[136/161]  Procesando: 2003022509
+    ✓ Observaciones: 4915, Malas: 18
+[137/161]  Procesando: 2003022512
+    ✓ Observaciones: 11768, Malas: 16
+[138/161]  Procesando: 2003022515
+    ✓ Observaciones: 6427, Malas: 9
+[139/161]  Procesando: 2003022518
+    ✓ Observaciones: 4227, Malas: 8
+[140/161]  Procesando: 2003022521
+    ✓ Observaciones: 5123, Malas: 7
+[141/161]  Procesando: 2003022600
+    ✓ Observaciones: 8545, Malas: 9
+[142/161]  Procesando: 2003022603
+    ✓ Observaciones: 2613, Malas: 8
+[143/161]  Procesando: 2003022606
+    ✓ Observaciones: 3962, Malas: 14
+[144/161]  Procesando: 2003022609
+    ✓ Observaciones: 4137, Malas: 14
+[145/161]  Procesando: 2003022612
+    ✓ Observaciones: 10796, Malas: 13
+[146/161]  Procesando: 2003022615
+    ✓ Observaciones: 6203, Malas: 15
+[147/161]  Procesando: 2003022618
+    ✓ Observaciones: 4190, Malas: 7
+[148/161]  Procesando: 2003022621
+    ✓ Observaciones: 4815, Malas: 7
+[149/161]  Procesando: 2003022700
+    ✓ Observaciones: 7655, Malas: 11
+[150/161]  Procesando: 2003022703
+    ✓ Observaciones: 5825, Malas: 19
+[151/161]  Procesando: 2003022706
+    ✓ Observaciones: 3721, Malas: 10
+[152/161]  Procesando: 2003022709
+    ✓ Observaciones: 4087, Malas: 7
+[153/161]  Procesando: 2003022712
+    ✓ Observaciones: 11035, Malas: 7
+[154/161]  Procesando: 2003022715
+    ✓ Observaciones: 6556, Malas: 8
+[155/161]  Procesando: 2003022718
+    ✓ Observaciones: 4275, Malas: 10
+[156/161]  Procesando: 2003022721
+    ✓ Observaciones: 6368, Malas: 12
+[157/161]  Procesando: 2003022800
+    ✓ Observaciones: 5736, Malas: 9
+[158/161]  Procesando: 2003022803
+    ✓ Observaciones: 6507, Malas: 16
+[159/161]  Procesando: 2003022806
+    ✓ Observaciones: 4018, Malas: 8
+[160/161]  Procesando: 2003022809
+    ✓ Observaciones: 5885, Malas: 10
+[161/161]  Procesando: 2003022812
+    ✓ Observaciones: 9432, Malas: 10
+Datos nuevos procesados: 1720 observaciones malas
+Total de observaciones malas combinadas: 6629
+Última fecha analizada guardada: 2003022812
+Fecha analizada actualizada: 2003022812
+
+Evaluando secuencias sobre 6629 observaciones malas totales...
+Evaluando secuencias temporales sobre todos los datos...
+  Observaciones malas para análisis temporal: 6629
+  Secuencias temporales identificadas: 4
+Detalle de observaciones guardado: /MASIVO/pno/fg_dep_analysis/IBERA2/detalle_estaciones_malas.pkl (6629 registros)
+
+DataFrame principal guardado: /MASIVO/pno/fg_dep_analysis/IBERA2/estaciones_malas_acumulativo.pkl
+CSV histórico guardado: /MASIVO/pno/fg_dep_analysis/IBERA2/estaciones_malas_historico.csv
+• Secuencias malas: 4
+• Estaciones únicas: 1
+• Actualización: 2026-03-19 12:35:03
+
+COMPLETADO

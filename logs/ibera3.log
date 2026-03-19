@@ -1,0 +1,112 @@
+============================================================
+PROCESAMIENTO INCREMENTAL (VERSIÓN OPTIMIZADA - excluye: iasi | sin satelite)
+============================================================
+Última fecha analizada: 2013122909
+Buscando archivos desde esa fecha...
+Encontrados 43 archivos ccma.db para procesar
+Datos existentes cargados: 294770 observaciones
+Procesando archivos secuencialmente
+[1/43]  Procesando: 2013122909
+    ✓ Observaciones: 9248, Malas: 11
+[2/43]  Procesando: 2013122915
+    ✓ Observaciones: 11846, Malas: 22
+[3/43]  Procesando: 2013122918
+    ✓ Observaciones: 9269, Malas: 15
+[4/43]  Procesando: 2013122921
+    ✓ Observaciones: 11405, Malas: 35
+[5/43]  Procesando: 2013123000
+    ✓ Observaciones: 11836, Malas: 19
+[6/43]  Procesando: 2013123003
+    ✓ Observaciones: 7915, Malas: 10
+[7/43]  Procesando: 2013123006
+    ✓ Observaciones: 10640, Malas: 17
+[8/43]  Procesando: 2013123009
+    ✓ Observaciones: 11989, Malas: 34
+[9/43]  Procesando: 2013123012
+    ✓ Observaciones: 16560, Malas: 28
+[10/43]  Procesando: 2013123015
+    ✓ Observaciones: 11144, Malas: 31
+[11/43]  Procesando: 2013123018
+    ✓ Observaciones: 8952, Malas: 27
+[12/43]  Procesando: 2013123021
+    ✓ Observaciones: 10215, Malas: 21
+[13/43]  Procesando: 2013123100
+    ✓ Observaciones: 11539, Malas: 9
+[14/43]  Procesando: 2013123103
+    ✓ Observaciones: 8299, Malas: 18
+[15/43]  Procesando: 2013123106
+    ✓ Observaciones: 11487, Malas: 12
+[16/43]  Procesando: 2013123109
+    ✓ Observaciones: 11008, Malas: 15
+[17/43]  Procesando: 2013123112
+    ✓ Observaciones: 16451, Malas: 20
+[18/43]  Procesando: 2013123115
+    ✓ Observaciones: 10124, Malas: 45
+[19/43]  Procesando: 2013123118
+    ✓ Observaciones: 9922, Malas: 24
+[20/43]  Procesando: 2013123121
+    ✓ Observaciones: 9512, Malas: 32
+[21/43]  Procesando: 2014010100
+    ✓ Observaciones: 12340, Malas: 27
+[22/43]  Procesando: 2014010103
+    ✓ Observaciones: 8197, Malas: 16
+[23/43]  Procesando: 2014010106
+    ✓ Observaciones: 12265, Malas: 15
+[24/43]  Procesando: 2014010109
+    ✓ Observaciones: 9909, Malas: 22
+[25/43]  Procesando: 2014010112
+    ✓ Observaciones: 18070, Malas: 39
+[26/43]  Procesando: 2014010115
+    ✓ Observaciones: 11213, Malas: 35
+[27/43]  Procesando: 2014010118
+    ✓ Observaciones: 10572, Malas: 23
+[28/43]  Procesando: 2014010121
+    ✓ Observaciones: 10541, Malas: 47
+[29/43]  Procesando: 2014010200
+    ✓ Observaciones: 13045, Malas: 37
+[30/43]  Procesando: 2014010203
+    ✓ Observaciones: 8466, Malas: 38
+[31/43]  Procesando: 2014010206
+    ✓ Observaciones: 13550, Malas: 33
+[32/43]  Procesando: 2014010209
+    ✓ Observaciones: 30781, Malas: 56
+[33/43]  Procesando: 2014010212
+    ✓ Observaciones: 27177, Malas: 47
+[34/43]  Procesando: 2014010215
+    ✓ Observaciones: 11016, Malas: 22
+[35/43]  Procesando: 2014010218
+    ✓ Observaciones: 11812, Malas: 22
+[36/43]  Procesando: 2014010221
+    ✓ Observaciones: 40944, Malas: 207
+[37/43]  Procesando: 2014010303
+    ✓ Observaciones: 8707, Malas: 32
+[38/43]  Procesando: 2014010306
+    ✓ Observaciones: 14499, Malas: 25
+[39/43]  Procesando: 2014010309
+    ✓ Observaciones: 31432, Malas: 112
+[40/43]  Procesando: 2014010312
+    ✓ Observaciones: 37107, Malas: 80
+[41/43]  Procesando: 2014010315
+    ✓ Observaciones: 12079, Malas: 43
+[42/43]  Procesando: 2014010318
+    ✓ Observaciones: 12804, Malas: 32
+[43/43]  Procesando: 2014010321
+    ✓ Observaciones: 39239, Malas: 206
+Datos nuevos procesados: 1661 observaciones malas
+Total de observaciones malas combinadas: 296431
+Última fecha analizada guardada: 2014010321
+Fecha analizada actualizada: 2014010321
+
+Evaluando secuencias sobre 296431 observaciones malas totales...
+Evaluando secuencias temporales sobre todos los datos...
+  Observaciones malas para análisis temporal: 296431
+  Secuencias temporales identificadas: 136
+Detalle de observaciones guardado: /MASIVO/pno/fg_dep_analysis/IBERA3/detalle_estaciones_malas.pkl (296431 registros)
+
+DataFrame principal guardado: /MASIVO/pno/fg_dep_analysis/IBERA3/estaciones_malas_acumulativo.pkl
+CSV histórico guardado: /MASIVO/pno/fg_dep_analysis/IBERA3/estaciones_malas_historico.csv
+• Secuencias malas: 136
+• Estaciones únicas: 26
+• Actualización: 2026-03-19 12:36:14
+
+COMPLETADO
