@@ -26,6 +26,11 @@ Se establecen los siguientes filtros de manera iterativa:
             muy próximas o se trata de la misma estacion con datos
             incongruentes. Procedemos como en el caso 2.2.1 pero, esta vez, si
             no se puede seleccionar un registro sobre otro, descartamos ambos.
+3) agrupación por ID idéntico pero coordenadas distintas: se persiguen
+    aquellos registros que presentan los mismos campos de blockNumber y
+    stationNumber pero por alguna razón tienen coordenadas latitud y longitud
+    diferentes cuando son truncadas al segundo decimal. Una vez identificados,
+    se procede a seleccionar como en los distintos apartados de los casos 2.
 
 """
 import logging
@@ -44,11 +49,18 @@ from src.processing.manage_bufr import get_data_from_bufr
 FILE_LOGGING = "duplicated_obs.log"
 VARS = {
     'totalSnowDepth': "snow",
+    'pressureReducedToMeanSeaLevel': "mslp",
     'dewpointTemperatureAt2M': "Td2m",
     'relativeHumidity': "rh",
     'airTemperatureAt2M': "T2m",
     'windSpeedAt10M': "ws",
     'windDirectionAt10M': "wd"
+}
+ADDITIONAL_VARS = {
+    'T2m': 'airTemperature',
+    'Td2m': 'dewpointTemperature',
+    'wd': 'windDirection',
+    'ws': 'windSpeed'
 }
 KEYS = [
     'blockNumber', 'stationNumber', 'latitude', 'longitude',
@@ -64,13 +76,25 @@ def build_df_from_bufr(file_bufr):
     keys_to_get = KEYS.copy()
     for key in VARS:
         keys_to_get.append(key)
+    for key in ADDITIONAL_VARS.values():
+        keys_to_get.append(key)
     df = get_data_from_bufr(file_bufr, keys_to_get)
+    # formatea el identificativo de la estacion apropiadamente
     for column, n_digits in zip(("blockNumber", "stationNumber"), (2, 3)):
         df[column] = df[column].apply(
             lambda x: str(int(x)).zfill(n_digits) if pd.notnull(x) else np.nan
         )
+    # sustituye los posibles diccionarios con el primer valor encontrado
+    for column in df.columns:
+        df[column] = df[column].apply(
+            lambda x: list(x.values())[0] if isinstance(x, dict) else x
+        )
     df.rename(columns=VARS, inplace=True)
     df.drop("msg", axis=1, inplace=True)
+    # algunas magnitudes hay que buscarlas con dos keys distintas
+    for key_to_modif, key_orig in ADDITIONAL_VARS.items():
+        df[key_to_modif] = df[key_to_modif].combine_first(df[key_orig])
+    df.drop(ADDITIONAL_VARS.values(), axis=1, inplace=True)
     return df.copy()
 
 
@@ -122,10 +146,50 @@ def add_label_coords(df_old):
 
     """
     df = df_old.copy()
-    df["id_loc"] = (
+    df["group_id"] = (
         df["latitude"].astype(str) +
         "," +
         df["longitude"].astype(str) +
+        "_" +
+        df["year"].astype(str) +
+        df["month"].astype(str).str.zfill(2) +
+        df["day"].astype(str).str.zfill(2) +
+        df["hour"].astype(str).str.zfill(2)
+    )
+    return df
+
+
+def loc_same_ids(df):
+    """Devuelve los registros duplicados de un dataframe con la misma
+    id pero distintas coordenadas
+
+    """
+    df_cat = pd.DataFrame()
+    columns = [x for x in KEYS if x not in ['latitude', 'longitude', 'heightOfStation']]
+    for idx in df[df.duplicated(subset=columns)].index:
+        block, stat, yyyy, mm, dd, hh = df.loc[idx, columns].values
+        df_subset = df[(
+            (df["blockNumber"] == block) &
+            (df["stationNumber"] == stat) &
+            (df["year"] == yyyy) &
+            (df["month"] == mm) &
+            (df["day"] == dd) &
+            (df["hour"] == hh)
+        )].copy()
+        df_cat = pd.concat([df_cat.copy(), df_subset.copy()])
+    df_cat.sort_index(inplace=True)
+    return df_cat
+
+
+def add_label_ids(df_old):
+    """Devuelve un nuevo pandas.DataFrame con una nueva columna que contiene
+    el identificativo del ID y la fecha
+
+    """
+    df = df_old.copy()
+    df["group_id"] = (
+        df["blockNumber"].astype(str) +
+        df["stationNumber"].astype(str) +
         "_" +
         df["year"].astype(str) +
         df["month"].astype(str).str.zfill(2) +
@@ -208,34 +272,54 @@ def select_worst_stations(df_old, select_one):
             return df.index
 
 
-def find_case_2(df):
+def get_bad_idx(df_complete, df_group, case_n):
+    idx_to_mask = []
+    for id in df_group["group_id"].unique():
+        idx = df_group[df_group["group_id"] == id].index
+        df_crop = df_complete[df_complete.index.isin(idx)].copy()
+        logging.info(f"\n{df_crop}")
+        if are_complementary(df_crop):
+            idx_worst = []
+            idx_comp = df_crop.index
+            msg_comp = [idx + 1 for idx in idx_comp]
+            logging.info(f"Mensajes {msg_comp} son complementarios (caso {case_n}.1). Se mantienen todos")
+        elif are_redundant(df_crop):
+            idx_worst = select_worst_stations(df_crop, select_one=True)
+            msg_worst = [idx + 1 for idx in idx_worst]
+            logging.info(f"Mensaje/s {msg_worst} descartado/s por caso {case_n}.2.1")
+        else:
+            idx_worst = select_worst_stations(df_crop, select_one=False)
+            msg_worst = [idx + 1 for idx in idx_worst]
+            logging.info(f"Mensaje/s {msg_worst} descartado/s por caso {case_n}.2.2")
+        for idx_iter in idx_worst:
+            idx_to_mask.append(idx_iter)
+    return idx_to_mask
+
+
+def find_cases_2(df):
     """Aplica las condiciones de selección del caso 2 (ver informacion del
     preámbulo) y devuelve la máscara de registros a eliminar
 
     """
-    idx_to_mask = []
     df_subset = loc_approx_coords(df)
     if not df_subset.empty:
         df_group = add_label_coords(df_subset)
-        for id in df_group["id_loc"].unique():
-            idx = df_subset[df_group["id_loc"] == id].index
-            df_crop = df[df.index.isin(idx)].copy()
-            logging.info(f"\n{df_crop}")
-            if are_complementary(df_crop):
-                idx_worst = []
-                idx_comp = df_crop.index
-                msg_comp = [idx + 1 for idx in idx_comp]
-                logging.info(f"Mensajes {msg_comp} son complementarios (caso 2.1). Se mantienen todos")
-            elif are_redundant(df_crop):
-                idx_worst = select_worst_stations(df_crop, select_one=True)
-                msg_worst = [idx + 1 for idx in idx_worst]
-                logging.info(f"Mensaje/s {msg_worst} descartado/s por caso 2.2.1")
-            else:
-                idx_worst = select_worst_stations(df_crop, select_one=False)
-                msg_worst = [idx + 1 for idx in idx_worst]
-                logging.info(f"Mensaje/s {msg_worst} descartado/s por caso 2.2.2")
-            for idx_iter in idx_worst:
-                idx_to_mask.append(idx_iter)
+        idx_to_mask = get_bad_idx(df, df_group, case_n=2)
+        mask = df.index.isin(idx_to_mask)
+    else:
+        mask = [False] * len(df)
+    return mask
+
+
+def find_cases_3(df):
+    """Aplica las condiciones de selección del caso 2 (ver informacion del
+    preámbulo) y devuelve la máscara de registros a eliminar
+
+    """
+    df_subset = loc_same_ids(df)
+    if not df_subset.empty:
+        df_group = add_label_ids(df_subset)
+        idx_to_mask = get_bad_idx(df, df_group, case_n=3)
         mask = df.index.isin(idx_to_mask)
     else:
         mask = [False] * len(df)
@@ -276,7 +360,7 @@ def main():
     logging.info(f"Leyendo {args.file_bufr}")
     df_orig = build_df_from_bufr(args.file_bufr)
     df_filt = df_orig.copy()
-    for test in (find_duplicates, find_case_2):
+    for test in (find_duplicates, find_cases_2, find_cases_3):
         mask = test(df_filt)
         df_filt = rm_masked(df_filt, mask)
     idx_to_rm = df_orig.index.difference(df_filt.index).values
