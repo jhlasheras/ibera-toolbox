@@ -1,10 +1,9 @@
 import argparse
 
-from src.utils.utils import read_json
-from src.plotting.visualization import create_figure_and_axes
+from src.utils.utils import load_obs_config
 from src.plotting.plot_time_evolution import plot_monthly_obs_ts
 
-NAMEFILE_NC = "n_records_@var@_@bbdd@.nc"
+
 VARS_SURFACE = ["pcp24h", "Tx24h", "Tn24h"]
 
 
@@ -29,14 +28,9 @@ def main():
     )
 
     args = parser.parse_args()
-    if not args.config_obs:
-        raise ValueError(
-            "Config file for observations not found. Please add the file "
-            "with the '--config_obs' argument"
-        )
 
     # obs info + subset of the reanalysis
-    data_obs = read_json(args.config_obs)
+    data_obs = load_obs_config(args.config_obs)
     if args.var in VARS_SURFACE:
         subreanalysis = "IBERA_Land"
         format_obs = "ascii"
@@ -50,7 +44,6 @@ def main():
 
     # var
     var_name = args.var
-    var_nc = f"n_records_{var_name}"
 
     # databases to plot
     if args.database:

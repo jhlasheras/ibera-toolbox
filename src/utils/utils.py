@@ -3,10 +3,14 @@
 import json
 import subprocess
 import logging
+import socket
+from copy import deepcopy
 from glob import glob
+from pathlib import Path
 import pandas as pd
 import unicodedata
 import re
+
 
 def read_json(file_json):
     """
@@ -19,6 +23,40 @@ def read_json(file_json):
     with open(file_json, 'r', encoding='utf-8') as file:
         data = json.load(file)
     return data
+
+
+def detect_runtime_environment():
+    """Return the runtime environment name based on the hostname."""
+    host = socket.gethostname().lower()
+    aemet_hosts = ["lgn", "noreste"]
+
+    if any(name in host for name in aemet_hosts):
+        return "aemet"
+
+    return "ecmwf"
+
+
+def load_obs_config(config_file=None):
+    """Load observation config and overlay ECMWF path overrides when needed."""
+    if config_file is None:
+        config_file = Path(__file__).resolve().parents[2] / "config" / "config_obs.json"
+    else:
+        config_file = Path(config_file)
+
+    config_obs = read_json(config_file)
+
+    if detect_runtime_environment() != "ecmwf":
+        return config_obs
+
+    override_file = config_file.with_name(f"{config_file.stem}_ecmwf{config_file.suffix}")
+    if not override_file.exists():
+        return config_obs
+
+    override_cfg = read_json(override_file)
+    merged_cfg = deepcopy(config_obs)
+    merged_cfg.setdefault("path", {})
+    merged_cfg["path"].update(override_cfg.get("path", {}))
+    return merged_cfg
 
 
 def exec_bash(command_line):
