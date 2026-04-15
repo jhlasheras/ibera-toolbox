@@ -1,8 +1,8 @@
 {
     "path_snirh": {
         "links_portugal": "/home/esp9013/Tools/links_portugal.txt",
-        "output_obs": "/perm/esp9013/Portugal_snirh/",
-        "output_summary": "/perm/esp9013/Portugal_snirh/",
+        "output_obs": "$PERM/Portugal_snirh/",
+        "output_summary": "$PERM/Portugal_snirh/",
         "shapefile": "/perm/esp9013/SNIRH/D307_SNIRH_METEO/D307_SNIRH_METEO_altitude.shp"
 
     },
