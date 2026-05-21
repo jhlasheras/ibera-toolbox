@@ -41,7 +41,7 @@ def load_observations(date_obs, bbdd, variable='pcp24h'):
         bbdd = [bbdd]
         
     if variable not in valid_variables:
-        print(F"Alert!!  {i} not a valid variable. Please choose: pcp24, Tmin, Tmax")
+        print(F"Alert!!  {i} not a valid variable. Please choose: pcp24, Tn24h, Tx24h")
         #continue
             
     for i in bbdd:
@@ -71,7 +71,7 @@ def load_observations(date_obs, bbdd, variable='pcp24h'):
         if variable == 'pcp24h':
             df = df[df[variable] >= 0]  # precip no negativa
         elif (variable == 'Tn24h') | (variable == 'Tx24h'):
-            df[variable] = df[variable] - 273.25
+            df[variable] = df[variable] - 273.15
 
         # If several stations in same lon lat make mean
         df = df.groupby(["lon","lat"], as_index=False).agg({"id":"first","alt":"mean",variable:"mean"})
