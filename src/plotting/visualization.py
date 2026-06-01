@@ -8,6 +8,9 @@ import cartopy.feature as cfeature
 from matplotlib.ticker import FuncFormatter
 import matplotlib.dates as mdates
 import cmocean
+import matplotlib.ticker as mticker
+
+from cartopy.mpl.gridliner import LONGITUDE_FORMATTER, LATITUDE_FORMATTER
 
 from src.utils.xarrayutils import mask_country
 
@@ -307,3 +310,56 @@ def plot_map(df=None, ds=None, ax=None, figsize=(8,6), title="Kriging de precipi
         cbar.set_label("Precipitación 24h (mm)")
 
     return pc  # devuelve el mappable para colorbar externo
+
+
+
+
+def make_map(limits=[-6, 37, 31.0, 45.5], subplot_dim=None, title=None, continents=False, landres='10m',
+             fsize=12, xloc=None, yloc=None, ax=None):
+    """ Plot Basemap
+            ax, gl = make_map( limits, continents, subplot_dim, landres)
+            To plot any data over the map use when plotting  'transform=gl.crs'  """
+
+    if ax is None:
+        if subplot_dim==None:
+            ax = plt.subplot(111,projection=ccrs.Mercator())
+
+        else:
+            if type(subplot_dim)==int:
+                subplot_dim = [int(s) for s in str(subplot_dim)]
+
+            ax = plt.subplot(subplot_dim[0], subplot_dim[1], subplot_dim[2], projection=ccrs.Mercator())
+
+    ax.set_extent(limits, crs=ccrs.PlateCarree())
+
+    # configure nice plot
+    gl = ax.gridlines(crs=ccrs.PlateCarree(), draw_labels=True, linewidth=0)
+
+    gl.bottom_labels = True
+    gl.left_labels = True
+
+    if xloc:
+        gl.xlocator = mticker.FixedLocator(xloc)
+    if yloc:
+        gl.ylocator = mticker.FixedLocator(yloc)
+
+    gl.xformatter = LONGITUDE_FORMATTER
+    gl.yformatter = LATITUDE_FORMATTER
+    gl.xlabel_style = {'size': fsize}
+    gl.ylabel_style = {'size': fsize}
+
+    # Add continents and coastline as a festure
+    if continents==True:
+        land = cfeature.NaturalEarthFeature('physical', 'land', landres,
+                                            edgecolor='face',
+                                            facecolor=[0.94,0.94,0.94])#cfeature.COLORS['land'])
+        ax.add_feature(land)
+        ax.coastlines(resolution=landres)
+    else:
+        ax.coastlines('10m')
+
+    if title:
+        ax.set_title(title, fontsize=fsize, fontweight='bold')
+
+
+    return ax, gl
