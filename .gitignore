@@ -7,3 +7,5 @@
 # Ignore GNSS outputs
 tools/GNSS/oogetp
 tools/GNSS/ooG
+
+experiments/
