@@ -5,6 +5,8 @@ from datetime import datetime, timedelta
 import numpy as np
 import argparse
 import os
+import sys
+from pathlib import Path
 
 
 from src.utils.dfutils import mask_country_df
@@ -20,8 +22,12 @@ from src.analysis.gridpp_interp import (
 )
 from src.plotting.visualization import plot_map
 from src.utils.xarrayutils import *
+from src.utils.utils import load_obs_config, load_paths_config
 
 from tqdm import tqdm
+
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def parse_args():
@@ -44,8 +50,10 @@ def parse_args():
         "--path-fg",
         type=str,
         default=None,
-        help="Background directory. Defaults to /ec/res4/hpcperm/esp9013/IBERA_FG/<bg_dir>.",
+        help="Background directory. Defaults to <gridpp.first_guess>/<bg_dir> from config_paths.",
     )
+    parser.add_argument("--config-paths", default=str(REPO_ROOT / "config" / "config_paths.json"))
+    parser.add_argument("--config-obs", default=None)
     parser.add_argument("--outdir", type=str, default="./gridpp_scores")
 
     parser.add_argument("--max-points", type=int, default=20)
@@ -98,9 +106,11 @@ def main():
     var_cfg = VARIABLE_CONFIG[args.variable]
     obs_var = var_cfg["obs_var"]
     bg_var = var_cfg["bg_var"]
+    paths_cfg = load_paths_config(args.config_paths)
+    load_obs_config(args.config_obs)
     path_fg = args.path_fg
     if path_fg is None:
-        path_fg = f'/ec/res4/hpcperm/esp9013/IBERA_FG/{var_cfg["bg_dir"]}'
+        path_fg = f'{paths_cfg["gridpp"]["first_guess"].rstrip("/")}/{var_cfg["bg_dir"]}'
 
     if structure == "Barnes":
         outdir = args.outdir
@@ -109,7 +119,7 @@ def main():
 
     os.makedirs(outdir, exist_ok=True)
 
-    ds_mdt = get_mdt_orography()
+    ds_mdt = get_mdt_orography(paths_cfg["gridpp"]["orography"])
 
     dates = pd.date_range(args.start, args.end, freq="D")
 
@@ -123,7 +133,7 @@ def main():
             # -------------------------
             # Observaciones
             # -------------------------
-            df = load_observations(date, "BNDC", variable=obs_var)
+            df = load_observations(date, "BNDC", variable=obs_var, config_obs=args.config_obs)
 
             df = df.dropna(subset=["lon", "lat", "alt", obs_var]).copy()
 

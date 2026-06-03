@@ -27,8 +27,9 @@ from sklearn.metrics import mean_squared_error, mean_absolute_error
 
 from src.utils.dfutils import mask_country_df
 from src.utils.xarrayutils import mask_country, get_dem_iberia, read_grib
+from src.utils.utils import load_obs_config
 
-def load_observations(date_obs, bbdd, variable='pcp24h'):
+def load_observations(date_obs, bbdd, variable='pcp24h', config_obs=None):
     """ Load for a given date_obs (datetime) the stations of the selected Data bases
         variables to select: pcp24, Tmax, Tmin
         """
@@ -39,6 +40,9 @@ def load_observations(date_obs, bbdd, variable='pcp24h'):
 
     if type(bbdd) == str:
         bbdd = [bbdd]
+
+    cfg_obs = load_obs_config(config_obs)
+    path_nc = cfg_obs["path"]["nc"]
         
     if variable not in valid_variables:
         print(F"Alert!!  {i} not a valid variable. Please choose: pcp24, Tn24h, Tx24h")
@@ -49,7 +53,8 @@ def load_observations(date_obs, bbdd, variable='pcp24h'):
             print(F"Alert!!  {i} not a valid DataBase")
             continue
         
-        file = F'/ec/res4/hpcperm/esp9013/IBERA_Land/summary/{i}/data_{variable}_{i}.nc'
+        file = path_nc.replace("@bbdd@", i).rstrip("/")
+        file = F"{file}/data_{variable}_{i}.nc"
         try:
             ds = xr.open_dataset(file)
             ds = ds.sel(time=F"{date_obs.strftime('%Y-%m-%d')}")

@@ -15,6 +15,7 @@ if str(REPO_ROOT) not in sys.path:
 from src.analysis.gridpp_interp import get_mdt_orography, gridpp_interp  # noqa: E402
 from src.analysis.krigging import load_observations  # noqa: E402
 from src.analysis.titanlib_qc import QCController  # noqa: E402
+from src.utils.utils import load_obs_config, load_paths_config  # noqa: E402
 from src.utils.xarrayutils import read_grib  # noqa: E402
 
 
@@ -61,10 +62,9 @@ def parse_args():
     parser.add_argument("--dbs", nargs="+", default=["BNDC"])
     parser.add_argument("--outdir", default="./pipeline_titanlib_gridpp")
     parser.add_argument("--path-fg", default=None)
-    parser.add_argument(
-        "--orography",
-        default="/ec/res4/hpcperm/esp9013/IBERA_FG/static_fields/oro.grib2",
-    )
+    parser.add_argument("--orography", default=None)
+    parser.add_argument("--config-paths", default=str(REPO_ROOT / "config" / "config_paths.json"))
+    parser.add_argument("--config-obs", default=None)
     parser.add_argument("--Lx", type=int, default=10_000)
     parser.add_argument("--Ly", type=int, default=400)
     parser.add_argument("--ratio", type=float, default=0.2)
@@ -74,10 +74,10 @@ def parse_args():
     return parser.parse_args()
 
 
-def load_background(date, cfg, path_fg=None):
+def load_background(date, cfg, paths_cfg, path_fg=None):
     datestr = date.strftime("%Y%m%d")
     if path_fg is None:
-        path_fg = f"/ec/res4/hpcperm/esp9013/IBERA_FG/{cfg['bg_dir']}"
+        path_fg = f"{paths_cfg["gridpp"]["first_guess"].rstrip("/")}/{cfg['bg_dir']}"
 
     file_fg = (
         f"{path_fg}/{date.year}/{datestr[4:6]}/"
@@ -121,12 +121,15 @@ def main():
     cfg = VARIABLE_CONFIG[args.variable]
     obs_var = cfg["obs_var"]
     bg_var = cfg["bg_var"]
+    paths_cfg = load_paths_config(args.config_paths)
+    load_obs_config(args.config_obs)
+    orography = args.orography or paths_cfg["gridpp"]["orography"]
 
     outdir = Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
 
     print(f"INFO: loading observations {datestr} {args.dbs} {obs_var}")
-    df_obs = load_observations(date, args.dbs, variable=obs_var)
+    df_obs = load_observations(date, args.dbs, variable=obs_var, config_obs=args.config_obs)
     df_obs = df_obs.dropna(subset=["lon", "lat", "alt", obs_var]).copy()
     if len(df_obs) == 0:
         raise ValueError(f"No observations found for {datestr} {obs_var}")
@@ -167,8 +170,8 @@ def main():
         raise ValueError(f"Only {len(df_gridpp)} stations passed QC; need >= 3")
 
     print(f"INFO: loading background and running GridPP with {len(df_gridpp)} stations")
-    ds_fg = load_background(date, cfg, path_fg=args.path_fg)
-    ds_mdt = None if args.no_mdt else get_mdt_orography(args.orography)
+    ds_fg = load_background(date, cfg, paths_cfg, path_fg=args.path_fg)
+    ds_mdt = None if args.no_mdt else get_mdt_orography(orography)
 
     ds_analysis = gridpp_interp(
         ds_fg,

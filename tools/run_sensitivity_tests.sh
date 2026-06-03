@@ -43,7 +43,11 @@
 # =========================================================
 
 
-mkdir -p logs
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+REPO_ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
+CONFIG_PATHS=${CONFIG_PATHS:-$REPO_ROOT/config/config_paths.json}
+
+mkdir -p "$REPO_ROOT/logs"
 
 module purge
 module load conda/24.11.3-2
@@ -79,12 +83,24 @@ if [ "$VARIABLE" != "tmax" ] && [ "$VARIABLE" != "precip" ]  && [ "$VARIABLE" !=
   exit 2
 fi
 
+BG_DIR=$VARIABLE
 if [ "$VARIABLE" = "precip" ]; then
-  PATH_FG=${PATH_FG:-/ec/res4/hpcperm/esp9013/IBERA_FG/ppt0606}
-elif [ "$VARIABLE" = "tmin" ]; then
-  PATH_FG=${PATH_FG:-/ec/res4/hpcperm/esp9013/IBERA_FG/tmin}
-else
-  PATH_FG=${PATH_FG:-/ec/res4/hpcperm/esp9013/IBERA_FG/tmax}
+  BG_DIR=ppt0606
+fi
+
+if [ -z "${PATH_FG:-}" ]; then
+  PATH_FG=$(python -c 'import copy, json, socket, sys; from pathlib import Path; p=Path(sys.argv[1]); cfg=json.load(open(p)); host=socket.gethostname().lower(); ov=p.with_name(f"{p.stem}_ecmwf{p.suffix}");
+if not any(name in host for name in ("lgn", "noreste")) and ov.exists():
+    override=json.load(open(ov))
+    def deep_update(base, extra):
+        for key, value in extra.items():
+            if isinstance(value, dict) and isinstance(base.get(key), dict):
+                deep_update(base[key], value)
+            else:
+                base[key]=value
+        return base
+    cfg=deep_update(copy.deepcopy(cfg), override)
+print(str(Path(cfg["gridpp"]["first_guess"]) / sys.argv[2]))' "$CONFIG_PATHS" "$BG_DIR")
 fi
 
 if [ "$DEPEND" != "indep" ] && [ "$DEPEND" != "noindep" ]; then
@@ -99,18 +115,19 @@ fi
 
 echo "Running variable=$VARIABLE depend=$DEPEND structure=$STRUCTURE Lx=$LX Ly=$LY ratio=$RATIO path_fg=$PATH_FG"
 
-cd /home/esp9013/GIT/dev_krig/
-export PYTHONPATH=/home/esp9013/GIT/dev_krig:${PYTHONPATH:-}
+cd "$REPO_ROOT"
+export PYTHONPATH="$REPO_ROOT:${PYTHONPATH:-}"
 
-python experiments/run_sensitivity_test.py \
+python scripts/run_sensitivity_test.py \
   --Lx $LX \
   --Ly $LY \
   --ratio $RATIO \
   --variable $VARIABLE \
   --start 2012-01-01 \
   --end 2012-06-30 \
-  --path-fg $PATH_FG \
-  --depend $DEPEND \
-  --outdir ./gridpp_scores_${VARIABLE}_${DEPEND} \
-  --structure $STRUCTURE
+  --path-fg "$PATH_FG" \
+  --depend "$DEPEND" \
+  --outdir "./gridpp_scores_${VARIABLE}_${DEPEND}" \
+  --structure "$STRUCTURE" \
+  --config-paths "$CONFIG_PATHS"
 
