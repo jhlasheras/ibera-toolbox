@@ -1,3 +1,43 @@
+#!/usr/bin/env python
+
+"""
+Titanlib QC + GridPP pipeline
+
+This script loads observations, runs Titanlib QC,
+performs GridPP interpolation and saves the analysis.
+
+Examples
+--------
+Single date:
+
+    python pipeline_titanlib_gridpp.py \
+        --date 2012-02-10 \
+        --variable tmax \
+        --outdir ./results
+
+Date range:
+
+    python pipeline_titanlib_gridpp.py \
+        --start-date 2012-02-01 \
+        --end-date 2012-02-29 \
+        --variable precip \
+        --outdir ./results
+
+Full year:
+
+    python pipeline_titanlib_gridpp.py \
+        --year 2012 \
+        --variable tmax \
+        --outdir ./results_2012
+
+Outputs
+-------
+obs_raw_<var>_<date>.parquet
+obs_qc_<var>_<date>.parquet
+obs_gridpp_<var>_<date>.parquet
+analysis_gridpp_<var>_<date>.nc
+"""
+
 import argparse
 import os
 import sys
@@ -6,7 +46,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
@@ -19,6 +58,7 @@ from src.utils.utils import load_obs_config, load_paths_config  # noqa: E402
 from src.utils.xarrayutils import read_grib  # noqa: E402
 
 
+
 VARIABLE_CONFIG = {
     "tmax": {
         "obs_var": "Tx24h",
@@ -28,6 +68,17 @@ VARIABLE_CONFIG = {
         "grib_var": "mx2t",
         "bg_var": "tmax",
         "bg_dir": "tmax",
+        "forecast_step": "024",
+        "convert_background": lambda da: da - 273.15,
+    },
+    "tmin": {
+        "obs_var": "Tn24h",
+        "qc_config": "config/paramstitan_Tmax.yaml",
+        "qc_offset": 273.15,
+        "grib_short_name": "tmin",
+        "grib_var": "mn2t",
+        "bg_var": "tmin",
+        "bg_dir": "tmin",
         "forecast_step": "024",
         "convert_background": lambda da: da - 273.15,
     },
@@ -46,11 +97,12 @@ VARIABLE_CONFIG = {
 
 
 def parse_args():
+
     parser = argparse.ArgumentParser(
-        description=(
-            "Load observations for one day, run titanlib QC, run GridPP OI, "
-            "and save the analysis field plus the intermediate dataframes."
-        )
+        description="""
+    Load observations, run Titanlib QC and GridPP interpolation,
+    and save the resulting analysis field.
+    """
     )
     parser.add_argument("--date", default="2012-02-10", help="Date YYYY-MM-DD")
     parser.add_argument(
@@ -133,7 +185,7 @@ def get_dates(args):
 
     raise ValueError("Use --date, --start-date/--end-date, or --year")
     
-    
+
 
 def run_one_day(args, date):
     datestr = date.strftime("%Y%m%d")
