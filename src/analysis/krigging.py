@@ -43,6 +43,7 @@ def load_observations(date_obs, bbdd, variable='pcp24h', config_obs=None):
 
     cfg_obs = load_obs_config(config_obs)
     path_nc = cfg_obs["path"]["nc"]
+    path_nc = path_nc.replace("@subreanalysis@", "IBERA_Land")
         
     if variable not in valid_variables:
         print(F"Alert!!  {i} not a valid variable. Please choose: pcp24, Tn24h, Tx24h")

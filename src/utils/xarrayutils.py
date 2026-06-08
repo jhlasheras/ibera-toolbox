@@ -57,19 +57,23 @@ def wrap_longitudes(da, lon_name="longitude"):
 
 
 
-def read_grib(file, var='tp', harmonie=False):
-    ds = xr.open_dataset(
-            file, engine="cfgrib",
-            filter_by_keys= {'shortName': var},
-            backend_kwargs={"indexpath": ""}, 
-        )
-    
-    if harmonie == True:
+def read_grib(file, var=None, harmonie=False):
+
+    kwargs = {
+        "engine": "cfgrib",
+        "backend_kwargs": {"indexpath": ""}
+    }
+
+    if var is not None:
+        kwargs["filter_by_keys"] = {"shortName": var}
+
+    ds = xr.open_dataset(file, **kwargs)
+
+    if harmonie:
         ds = wrap_longitudes(ds)
         ds = ds.rio.write_crs("EPSG:4326")
 
     return ds
-
 
 def get_dem_iberia(factor=None):
     """ Loads the DEM generated for Iberian peninsula and south of France.

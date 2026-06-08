@@ -59,7 +59,7 @@ def parse_args():
         default="tmax",
         help="Variable preset: tmax uses Tx24h/mx2t, precip uses pcp24h/tp.",
     )
-    parser.add_argument("--dbs", nargs="+", default=["BNDC"])
+    parser.add_argument("--dbs", nargs="+", default=["BNDC", "SIAR", "SEMA", "IPMA", "SNIRH"])
     parser.add_argument("--outdir", default="./pipeline_titanlib_gridpp")
     parser.add_argument("--path-fg", default=None)
     parser.add_argument("--orography", default=None)
@@ -77,13 +77,13 @@ def parse_args():
 def load_background(date, cfg, paths_cfg, path_fg=None):
     datestr = date.strftime("%Y%m%d")
     if path_fg is None:
-        path_fg = f"{paths_cfg["gridpp"]["first_guess"].rstrip("/")}/{cfg['bg_dir']}"
+        path_fg = f"{paths_cfg['gridpp']['first_guess'].rstrip('/')}/{cfg['bg_dir']}"
 
     file_fg = (
         f"{path_fg}/{date.year}/{datestr[4:6]}/"
         f"fc{datestr}00+{cfg['forecast_step']}"
     )
-    ds_fg = read_grib(file_fg, var=cfg["grib_short_name"])
+    ds_fg = read_grib(file_fg) #, var=cfg["grib_short_name"])
     ds_fg[cfg["grib_var"]] = cfg["convert_background"](ds_fg[cfg["grib_var"]])
 
     if cfg["grib_var"] != cfg["bg_var"]:
@@ -113,14 +113,36 @@ def format_qc_for_gridpp(df_qc, obs_var, qc_offset=0.0):
     return df_gridpp[["id", "lon", "lat", "alt", obs_var, "DB", "QC"]]
 
 
-def main():
-    args = parse_args()
-    date = datetime.strptime(args.date, "%Y-%m-%d")
+def get_dates(args):
+    if args.year is not None:
+        return pd.date_range(
+            f"{args.year}-01-01",
+            f"{args.year}-12-31",
+            freq="D"
+        ).to_pydatetime()
+
+    if args.start_date is not None and args.end_date is not None:
+        return pd.date_range(
+            args.start_date,
+            args.end_date,
+            freq="D"
+        ).to_pydatetime()
+
+    if args.date is not None:
+        return [datetime.strptime(args.date, "%Y-%m-%d")]
+
+    raise ValueError("Use --date, --start-date/--end-date, or --year")
+    
+    
+
+def run_one_day(args, date):
     datestr = date.strftime("%Y%m%d")
     dtg = f"{datestr}00"
+
     cfg = VARIABLE_CONFIG[args.variable]
     obs_var = cfg["obs_var"]
     bg_var = cfg["bg_var"]
+
     paths_cfg = load_paths_config(args.config_paths)
     load_obs_config(args.config_obs)
     orography = args.orography or paths_cfg["gridpp"]["orography"]
@@ -128,6 +150,7 @@ def main():
     outdir = Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
 
+    print(f"INFO: processing {datestr} {args.variable}")
     print(f"INFO: loading observations {datestr} {args.dbs} {obs_var}")
     df_obs = load_observations(date, args.dbs, variable=obs_var, config_obs=args.config_obs)
     df_obs = df_obs.dropna(subset=["lon", "lat", "alt", obs_var]).copy()
@@ -196,6 +219,7 @@ def main():
             "gridpp_Ly": args.Ly if not args.no_mdt else np.nan,
             "gridpp_ratio": args.ratio,
             "gridpp_max_points": args.max_points,
+            "Obs_DDBB": ', '.join(args.dbs), 
             "n_obs_raw": len(df_obs),
             "n_obs_qc_ok": len(df_gridpp),
         }
@@ -209,6 +233,15 @@ def main():
     print(f"INFO: saved GridPP observations: {gridpp_obs_file}")
     print(f"INFO: saved analysis field: {analysis_file}")
 
+
+def main():
+    args = parse_args()
+
+    for date in get_dates(args):
+        try:
+            run_one_day(args, date)
+        except Exception as e:
+            print(f"ERROR: failed {date:%Y-%m-%d}: {e}")
 
 if __name__ == "__main__":
     main()

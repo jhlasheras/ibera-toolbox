@@ -68,7 +68,7 @@ VARIABLE_CONFIG = {
     "tmax": {
         "obs_var": "Tx24h",
         "grib_short_name": "tmax",
-        "grib_var": "mx2t",
+        "grib_var": "mx2t",  #ECMWF
         "bg_var": "tmax",
         "bg_dir": "tmax",
         "forecast_step": "024",
