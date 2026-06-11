@@ -10,3 +10,5 @@ tools/GNSS/ooG
 
 experiments/
 logs/
+.vscode/launch.json
+.vscode/settings.json
