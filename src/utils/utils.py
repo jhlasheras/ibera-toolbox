@@ -39,7 +39,7 @@ def read_json(file_json):
 def detect_runtime_environment():
     """Return the runtime environment name based on the hostname."""
     host = socket.gethostname().lower()
-    aemet_hosts = ["lgn", "noreste"]
+    aemet_hosts = ["lgn", "noreste", "cirrus"]
 
     if any(name in host for name in aemet_hosts):
         return "aemet"

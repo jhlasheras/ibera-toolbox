@@ -24,8 +24,11 @@
     },
 
     "gridpp": {
-        "first_guess": "/MASIVO/harmonie/ibera/harmonie/IBERA/",
-        "orography": "/MASIVO/harmonie/ibera/harmonie/IBERA/static_fields/oro.grib2"
+        "first_guess": "/lustre/utmp/pno/IBERA_Land/First-guess/",
+        "analysis_output": "/lustre/utmp/pno/IBERA_Land/Analysis/",
+        "orography":  "/lustre/utmp/pno/IBERA_Land/static_fields/oro.grib2",
+        "_first_guess_old": "/MASIVO/harmonie/ibera/harmonie/IBERA/",
+        "_orography_old":  "/MASIVO/harmonie/ibera/harmonie/IBERA/static_fields/oro.grib2"
     }
 }
        

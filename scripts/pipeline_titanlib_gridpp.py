@@ -46,6 +46,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from eccodes import *   
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
@@ -104,7 +105,10 @@ def parse_args():
     and save the resulting analysis field.
     """
     )
-    parser.add_argument("--date", default="2012-02-10", help="Date YYYY-MM-DD")
+    parser.add_argument("--date", default=None, help="Single date YYYY-MM-DD")
+    parser.add_argument("--start-date", default=None, help="Start date YYYY-MM-DD")
+    parser.add_argument("--end-date", default=None, help="End date YYYY-MM-DD")
+    parser.add_argument("--year", type=int, default=None, help="Run full year")
     parser.add_argument(
         "--variable",
         choices=VARIABLE_CONFIG.keys(),
@@ -126,7 +130,7 @@ def parse_args():
     return parser.parse_args()
 
 
-def load_background(date, cfg, paths_cfg, path_fg=None):
+def get_background_filename(date, cfg, paths_cfg, path_fg=None):
     datestr = date.strftime("%Y%m%d")
     if path_fg is None:
         path_fg = f"{paths_cfg['gridpp']['first_guess'].rstrip('/')}/{cfg['bg_dir']}"
@@ -135,7 +139,17 @@ def load_background(date, cfg, paths_cfg, path_fg=None):
         f"{path_fg}/{date.year}/{datestr[4:6]}/"
         f"fc{datestr}00+{cfg['forecast_step']}"
     )
-    ds_fg = read_grib(file_fg) #, var=cfg["grib_short_name"])
+    return file_fg
+
+
+def load_background(date, cfg, paths_cfg, path_fg=None):
+    
+    if path_fg is None:
+        path_fg = f"{paths_cfg['gridpp']['first_guess'].rstrip('/')}/{cfg['bg_dir']}"
+
+    file_fg = get_background_filename(date, cfg, paths_cfg, path_fg)
+
+    ds_fg = read_grib(file_fg, var=cfg["grib_short_name"])
     ds_fg[cfg["grib_var"]] = cfg["convert_background"](ds_fg[cfg["grib_var"]])
 
     if cfg["grib_var"] != cfg["bg_var"]:
@@ -184,7 +198,22 @@ def get_dates(args):
         return [datetime.strptime(args.date, "%Y-%m-%d")]
 
     raise ValueError("Use --date, --start-date/--end-date, or --year")
-    
+
+
+def save_analysis_grib(ds, template_grib, outfile, variable):   
+
+    values = ds[variable].values.flatten()
+
+    with open(template_grib, "rb") as fin:
+        gid = codes_grib_new_from_file(fin)
+
+        codes_set_values(gid, values)
+
+        with open(outfile, "wb") as fout:
+            codes_write(gid, fout)
+
+        codes_release(gid)
+
 
 
 def run_one_day(args, date):
@@ -199,7 +228,9 @@ def run_one_day(args, date):
     load_obs_config(args.config_obs)
     orography = args.orography or paths_cfg["gridpp"]["orography"]
 
-    outdir = Path(args.outdir)
+    #outdir = Path(args.outdir)
+    outdir = paths_cfg["gridpp"]["analysis_output"]
+    outdir = Path(F"{outdir}{datestr[0:4]}/{datestr[4:6]}/{datestr[6:8]}/")
     outdir.mkdir(parents=True, exist_ok=True)
 
     print(f"INFO: processing {datestr} {args.variable}")
@@ -279,6 +310,12 @@ def run_one_day(args, date):
 
     analysis_file = outdir / f"analysis_gridpp_{args.variable}_{datestr}.nc"
     ds_analysis.to_netcdf(analysis_file)
+
+    file_fg = get_background_filename(date, cfg, paths_cfg, path_fg=args.path_fg)
+    save_analysis_grib(ds_analysis, 
+                       template_grib=file_fg, 
+                       outfile=analysis_file.with_suffix(".grib2"), 
+                       variable=bg_var)
 
     print(f"INFO: saved raw observations: {obs_raw_file}")
     print(f"INFO: saved QC observations: {qc_file}")
