@@ -72,7 +72,7 @@ VARIABLE_CONFIG = {
         "bg_var": "tmax",
         "bg_dir": "tmax",
         "forecast_step": "024",
-        "convert_background": lambda da: da - 273.15,
+        "convert_background": lambda da: da, # - 273.15, # uncomment to convert to Celsius
     },
     "tmin": {
         "obs_var": "Tn24h",
@@ -81,7 +81,7 @@ VARIABLE_CONFIG = {
         "bg_var": "tmin",
         "bg_dir": "tmin",
         "forecast_step": "024",
-        "convert_background": lambda da: da - 273.15,
+        "convert_background": lambda da: da, # - 273.15, # uncomment to convert to Celsius
     },
     "precip": {
         "obs_var": "pcp24h",
