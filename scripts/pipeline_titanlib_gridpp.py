@@ -41,7 +41,7 @@ analysis_gridpp_<var>_<date>.nc
 import argparse
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -231,7 +231,9 @@ def run_one_day(args, date):
     #outdir = Path(args.outdir)
     outdir = paths_cfg["gridpp"]["analysis_output"]
     outdir = Path(F"{outdir}{datestr[0:4]}/{datestr[4:6]}/{datestr[6:8]}/")
+    outdir_obs = Path(F"{outdir}/observations/")
     outdir.mkdir(parents=True, exist_ok=True)
+    outdir_obs.mkdir(parents=True, exist_ok=True)
 
     print(f"INFO: processing {datestr} {args.variable}")
     print(f"INFO: loading observations {datestr} {args.dbs} {obs_var}")
@@ -240,7 +242,7 @@ def run_one_day(args, date):
     if len(df_obs) == 0:
         raise ValueError(f"No observations found for {datestr} {obs_var}")
 
-    obs_raw_file = outdir / f"obs_raw_{args.variable}_{datestr}.parquet"
+    obs_raw_file = outdir_obs / f"obs_raw_{args.variable}_{datestr}.parquet"
     df_obs.to_parquet(obs_raw_file, index=False)
 
     print(f"INFO: running titanlib QC with {len(df_obs)} observations")
@@ -258,18 +260,18 @@ def run_one_day(args, date):
     qc.run_qc()
 
     df_qc = qc.get_qc()
-    qc_file = outdir / f"obs_qc_{args.variable}_{datestr}.parquet"
+    qc_file = outdir_obs / f"obs_qc_{args.variable}_{datestr}.parquet"
     df_qc.to_parquet(qc_file)
 
     if args.plot_qc:
-        qc.plot_qc(str(outdir / f"qc_{args.variable}_{datestr}.png"))
+        qc.plot_qc(str(outdir_obs / f"qc_{args.variable}_{datestr}.png"))
 
     df_gridpp = format_qc_for_gridpp(
         df_qc,
         obs_var,
         qc_offset=cfg["qc_offset"],
     )
-    gridpp_obs_file = outdir / f"obs_gridpp_{args.variable}_{datestr}.parquet"
+    gridpp_obs_file = outdir_obs / f"obs_gridpp_{args.variable}_{datestr}.parquet"
     df_gridpp.to_parquet(gridpp_obs_file, index=False)
 
     if len(df_gridpp) < 3:
@@ -308,10 +310,19 @@ def run_one_day(args, date):
         }
     )
 
-    analysis_file = outdir / f"analysis_gridpp_{args.variable}_{datestr}.nc"
+    file_fg = get_background_filename(date, cfg, paths_cfg, path_fg=args.path_fg)
+
+    if args.variable == 'precip':
+        datestr_pcp = (date + timedelta(days=1)).strftime("%Y%m%d")
+        analysis_file = outdir / f"an{datestr_pcp}06_000.nc"
+        ds_analysis[bg_var].attrs["long_name2"] = f"Accumulated pcp24 from the previous day at 06 UTC to the present day at 06 UTC."
+
+    else:
+        analysis_file = outdir / f"an{datestr}00_000{cfg['bg_var']}.nc"
+        ds_analysis[bg_var].attrs["long_name2"] = f"{cfg['bg_var']} during present day (24h)"
+
     ds_analysis.to_netcdf(analysis_file)
 
-    file_fg = get_background_filename(date, cfg, paths_cfg, path_fg=args.path_fg)
     save_analysis_grib(ds_analysis, 
                        template_grib=file_fg, 
                        outfile=analysis_file.with_suffix(".grib2"), 
