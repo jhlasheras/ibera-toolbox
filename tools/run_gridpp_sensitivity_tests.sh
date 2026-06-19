@@ -26,11 +26,11 @@
 #   Barnes | Toar
 #
 # Usage:
-#   sbatch run_sensitivity_test.sh [VARIABLE] [DEPEND] [STRUCTURE]
+#   sbatch tools/run_sensitivity_test.sh [VARIABLE] [DEPEND] [STRUCTURE]
 #
 # Examples:
-#   sbatch run_sensitivity_test.sh tmax indep Barnes
-#   sbatch run_sensitivity_test.sh precip noindep Toar
+#   sbatch tools/run_sensitivity_test.sh tmax indep Barnes
+#   sbatch tools/run_sensitivity_test.sh precip noindep Toar
 #
 # Default values:
 #   VARIABLE  = tmax
@@ -43,9 +43,15 @@
 # =========================================================
 
 
-SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-REPO_ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
+SCRIPT_DIR=$(pwd)
+#REPO_ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
+REPO_ROOT="$SLURM_SUBMIT_DIR"
 CONFIG_PATHS=${CONFIG_PATHS:-$REPO_ROOT/config/config_paths.json}
+
+echo "SCRIPT_DIR=$SCRIPT_DIR"
+echo "REPO_ROOT=$REPO_ROOT"
+echo "CONFIG_PATHS=$CONFIG_PATHS"
+
 
 mkdir -p "$REPO_ROOT/logs"
 
@@ -78,7 +84,7 @@ VARIABLE=${1:-${VARIABLE:-tmax}}
 DEPEND=${2:-${DEPEND:-indep}}
 STRUCTURE=${3:-${STRUCTURE:-Barnes}}
 
-if [ "$VARIABLE" != "tmax" ] && [ "$VARIABLE" != "precip" ]  && [ "$VARIABLE" != "tmin" ]; then
+if [ "$VARIABLE" != "tmax" ] && [ "$VARIABLE" != "precip" ]  && [ "$VARIABLE" != "precip3" ]  && [ "$VARIABLE" != "tmin" ]; then
   echo "ERROR: VARIABLE must be 'tmax' or 'tmin' or 'precip' (got '$VARIABLE')" >&2
   exit 2
 fi
@@ -86,6 +92,8 @@ fi
 BG_DIR=$VARIABLE
 if [ "$VARIABLE" = "precip" ]; then
   BG_DIR=ppt0606
+elif [ "$VARIABLE" = "precip3" ]; then
+  BG_DIR=ppt0606a3
 fi
 
 if [ -z "${PATH_FG:-}" ]; then
@@ -127,7 +135,7 @@ python scripts/run_sensitivity_test.py \
   --end 2012-06-30 \
   --path-fg "$PATH_FG" \
   --depend "$DEPEND" \
-  --outdir "./gridpp_scores_${VARIABLE}_${DEPEND}" \
+  --outdir "./experiments/gridpp_scores_${VARIABLE}_${DEPEND}" \
   --structure "$STRUCTURE" \
   --config-paths "$CONFIG_PATHS"
 

@@ -39,7 +39,7 @@ def parse_args():
 
     parser.add_argument(
         "--variable",
-        choices=["tmax", "tmin", "precip"],
+        choices=["tmax", "tmin", "precip", "precip3"],
         default="tmax",
         help="Variable preset to process: tmax uses Tx24h/mx2t, tmin uses Tn24h/mn2t, precip uses pcp24h/tp.",
     )
@@ -89,6 +89,15 @@ VARIABLE_CONFIG = {
         "grib_var": "tp",
         "bg_var": "tp",
         "bg_dir": "ppt0606",
+        "forecast_step": "030",
+        "convert_background": lambda da: da,
+    },
+    "precip3": {
+        "obs_var": "pcp24h",
+        "grib_short_name": "tp",
+        "grib_var": "tp",
+        "bg_var": "tp",
+        "bg_dir": "ppt0606a3",
         "forecast_step": "030",
         "convert_background": lambda da: da,
     },
