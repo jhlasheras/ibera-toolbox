@@ -70,7 +70,7 @@ VARIABLE_CONFIG = {
         "bg_var": "tmax",
         "bg_dir": "tmax",
         "forecast_step": "024",
-        "convert_background": lambda da: da, # - 273.15,
+        "convert_background": lambda da: da - 273.15,
     },
     "tmin": {
         "obs_var": "Tn24h",
@@ -81,7 +81,7 @@ VARIABLE_CONFIG = {
         "bg_var": "tmin",
         "bg_dir": "tmin",
         "forecast_step": "024",
-        "convert_background": lambda da: da, # - 273.15,
+        "convert_background": lambda da: da - 273.15,
     },
     "precip": {
         "obs_var": "pcp24h",
@@ -127,6 +127,7 @@ def parse_args():
     parser.add_argument("--max-points", type=int, default=20)
     parser.add_argument("--no-mdt", action="store_true")
     parser.add_argument("--plot-qc", action="store_true")
+    parser.add_argument("--structure", choices=["Barnes", "Toar"], default="Barnes")
     return parser.parse_args()
 
 
@@ -223,6 +224,7 @@ def run_one_day(args, date):
     cfg = VARIABLE_CONFIG[args.variable]
     obs_var = cfg["obs_var"]
     bg_var = cfg["bg_var"]
+    structure = args.structure
 
     paths_cfg = load_paths_config(args.config_paths)
     load_obs_config(args.config_obs)
@@ -288,7 +290,7 @@ def run_one_day(args, date):
         Lx=args.Lx,
         Ly=args.Ly,
         ratio=args.ratio,
-        structure="Barnes",
+        structure=structure,
         var_bg=bg_var,
         x_bg="longitude",
         y_bg="latitude",
@@ -320,6 +322,8 @@ def run_one_day(args, date):
     else:
         analysis_file = outdir / f"an{datestr}00_000{cfg['bg_var']}.nc"
         ds_analysis[bg_var].attrs["long_name2"] = f"{cfg['bg_var']} during present day (24h)"
+        # convert to Kelvin
+        ds_analysis[bg_var] = ds_analysis[bg_var] + 273.15
 
     ds_analysis.to_netcdf(analysis_file)
 

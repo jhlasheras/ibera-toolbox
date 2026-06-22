@@ -66,8 +66,8 @@ set -euo pipefail
 
 VARIABLE=$1
 
-cd /pred/pno/python_tools/dev_krig
-
+SCRIPT_DIR=$(pwd)
+cd ${SCRIPTS_DIR}
 #source ~/micromamba/etc/profile.d/micromamba.sh
 #micromamba activate ibera
 

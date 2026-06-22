@@ -77,7 +77,7 @@ def load_observations(date_obs, bbdd, variable='pcp24h', config_obs=None):
         if variable == 'pcp24h':
             df = df[df[variable] >= 0]  # precip no negativa
         elif (variable == 'Tn24h') | (variable == 'Tx24h'):
-            df[variable] = df[variable] #- 273.15  # uncomment to convert to Celsius
+            df[variable] = df[variable] - 273.15  # uncomment to convert to Celsius
 
         # If several stations in same lon lat make mean
         df = df.groupby(["lon","lat"], as_index=False).agg({"id":"first","alt":"mean",variable:"mean"})
