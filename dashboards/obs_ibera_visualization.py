@@ -4,7 +4,6 @@ import numpy as np
 import xarray as xr
 
 from dash import Dash, dcc, html, Input, Output, State, callback_context
-from dash.exceptions import PreventUpdate
 import plotly.express as px
 import plotly.graph_objects as go
 
@@ -17,7 +16,7 @@ VARS_REANALYSIS = {
     "IBERA_Land": ["pcp24h", "Tx24h", "Tn24h"],
     "IBERA": ["T2m", "ws10m", "rh2m", "pcp6h", "mslp"]
 }
-CONFIG_OBS = load_obs_config("config/config_obs.json")
+CONFIG_OBS = load_obs_config()
 PATH_NC = CONFIG_OBS["path"]["nc"]
 FILEFORMAT = "data_{}_{}.nc"
 LIMITS_VARS = {"pcp24h": (0, 40), "Tx24h": (20, 45), "Tn24h": (-5, 20)}
@@ -73,7 +72,8 @@ def check_file_exists(
 
 
 # DASHBOARD STYLE
-app = Dash(__name__)
+app = Dash(__name__, requests_pathname_prefix="/observations_dashboard/")
+server = app.server  # to use with gunicorn
 
 app.layout = html.Div([
     html.H2(
@@ -302,4 +302,5 @@ def update_timeseries(
 
 # === Run app ===
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=8051)
+    app.run(debug=True, host='127.0.0.1', port=8051)
+

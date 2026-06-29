@@ -1,12 +1,24 @@
 {
     "path": {
-        "orig": {
-            "ascii": "/MASIVO/pnl/REANALISIS/@bbdd@/%Y/%m/",
-            "bufr": "/MASIVO/harmonie/ibera/observations/bufr/@bbdd@/%Y/"
+        "SPAN": {
+            "orig": {
+                "value": "/MASIVO/pnl/REANALISIS/@bbdd@/%Y/%m/",
+                "format": "ascii"
+            },
+            "proc": {
+                "value": "/MASIVO/pnl/REANALISIS/IBERA_Land/@bbdd@/%Y/%m/",
+                "format": "ascii"
+            }
         },
-        "proc": {
-            "ascii": "/MASIVO/pnl/REANALISIS/IBERA_Land/@bbdd@/%Y/%m/",
-            "bufr": "/MASIVO/pnl/REANALISIS/IBERA/@bbdd@/%Y/%m/%d"
+        "HARMONIE": {
+            "orig": {
+                "value": "/MASIVO/harmonie/ibera/observations/bufr/@bbdd@/%Y/",
+                "format": "bufr"
+            },
+            "proc": {
+                "value": "/MASIVO/pnl/REANALISIS/IBERA/@bbdd@/%Y/%m/%d",
+                "format": "ascii"
+            }
         },
         "nc": "/lustre/utmp/pno/IBERA_Land/observations/@bbdd@/",
         "_nc_noreste": "/MASIVO/pnl/REANALISIS/@subreanalysis@/summary/@bbdd@/",
@@ -57,7 +69,8 @@
                     "pcp6h": "totalPrecipitationPast6Hours", 
                     "rh2m": "relativeHumidity",
                     "T2m": "airTemperatureAt2M",
-                    "ws10m": "windSpeedAt10M"
+                    "ws10m": "windSpeedAt10M",
+                    "snow": "totalSnowDepth"
                 }
             }
         },
@@ -107,9 +120,9 @@
         "arraFrance": {
             "ascii": {
                 "namefile": "@var@_%Y%m%d%H",
-		"column_values": {
-		    "pcp24h": "PACU7a7"
-		}
+                "column_values": {
+                    "pcp24h": "PACU7a7"
+                }
             },
             "bufr": {
                 "namefile": {
@@ -121,7 +134,8 @@
                     "pcp6h": "totalPrecipitationPast6Hours", 
                     "rh2m": "relativeHumidity",
                     "T2m": "airTemperatureAt2M",
-                    "ws10m": "windSpeedAt10M"
+                    "ws10m": "windSpeedAt10M",
+                    "snow": "totalSnowDepth"
                 }
             }
         },
@@ -139,7 +153,8 @@
                     "pcp6h": "totalPrecipitationPast6Hours", 
                     "rh2m": "relativeHumidity",
                     "T2m": "airTemperatureAt2M",
-                    "ws10m": "windSpeedAt10M"
+                    "ws10m": "windSpeedAt10M",
+                    "snow": "totalSnowDepth"
                 }
             }
         },
@@ -148,6 +163,24 @@
                 "namefile": "@var@_%Y%m%d%H",
                 "column_values": {
                     "pcp24h": "PACU7a7"
+                }
+            }
+        },
+        "dgm": {
+            "ascii": {
+                "namefile": "@var@_%Y%m%d%H"
+            },
+            "bufr": {
+                "namefile": {
+                    "tar": "ob%Y%m.tar.gz",
+                    "untar": "ob%Y%m%d%H"
+                },
+                "column_values": {
+                    "mslp": "pressureReducedToMeanSeaLevel",
+                    "pcp6h": "totalPrecipitationPast6Hours", 
+                    "rh2m": "relativeHumidity",
+                    "T2m": "airTemperatureAt2M",
+                    "ws10m": "windSpeedAt10M"
                 }
             }
         }

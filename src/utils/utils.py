@@ -8,7 +8,9 @@ import socket
 from copy import deepcopy
 from glob import glob
 from pathlib import Path
-
+import pandas as pd
+import unicodedata
+import re
 
 def read_yaml(file_yaml):
     """
@@ -21,6 +23,7 @@ def read_yaml(file_yaml):
     with open(file_yaml) as f:
         data = yaml.safe_load(f)
     return data
+
 
 
 def read_json(file_json):
@@ -146,6 +149,17 @@ def configure_logging(namefile):
         level=logging.INFO,
         format='%(asctime)s - %(levelname)s - %(message)s'
     )
+    
+def normalize_names(text):
+    """Normalize station names: uppercase, remove accents/special characters."""
+    if pd.isna(text):
+        return ""
+    text = text.upper()
+    text = unicodedata.normalize("NFKD", text)
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    text = re.sub(r"[^A-Z0-9 ]", "", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    return text
 
 
 

@@ -1,6 +1,5 @@
 import os
 import argparse
-import json
 from datetime import datetime
 
 import pandas as pd
@@ -87,20 +86,16 @@ def main():
     )
 
     args = parser.parse_args()
-    if not args.config_obs:
-        raise ValueError(
-            "Config file for observations not found. Please add the file "
-            "with the '--config_obs' argument"
-        )
 
     # obs info + subset of the reanalysis
     data_obs = load_obs_config(args.config_obs)
     if args.var in varname_conv:
-        path_obs = data_obs["path"]["proc"]["ascii"]
+        model = "SPAN"
         subreanalysis = "IBERA_Land"
     else:
-        path_obs = data_obs["path"]["proc"]["bufr"]
+        model = "HARMONIE"
         subreanalysis = "IBERA"
+    path_obs = data_obs["path"][model]["proc"]["value"]
     path_nc_outputs = data_obs["path"]["nc"].replace(
         "@subreanalysis@", subreanalysis
     )
