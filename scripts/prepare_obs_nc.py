@@ -1,12 +1,11 @@
 import os
 import argparse
-import json
 from datetime import datetime
 
 import pandas as pd
 import xarray as xr
 
-from src.utils.utils import read_json
+from src.utils.utils import load_obs_config
 
 varname_conv = {
     "pcp24h": "pluvio24", "Tx24h": "TMAX24k", "Tn24h": "TMIN24k"
@@ -87,20 +86,16 @@ def main():
     )
 
     args = parser.parse_args()
-    if not args.config_obs:
-        raise ValueError(
-            "Config file for observations not found. Please add the file "
-            "with the '--config_obs' argument"
-        )
 
     # obs info + subset of the reanalysis
-    data_obs = read_json(args.config_obs)
+    data_obs = load_obs_config(args.config_obs)
     if args.var in varname_conv:
-        path_obs = data_obs["path"]["proc"]["ascii"]
+        model = "SPAN"
         subreanalysis = "IBERA_Land"
     else:
-        path_obs = data_obs["path"]["proc"]["bufr"]
+        model = "HARMONIE"
         subreanalysis = "IBERA"
+    path_obs = data_obs["path"][model]["proc"]["value"]
     path_nc_outputs = data_obs["path"]["nc"].replace(
         "@subreanalysis@", subreanalysis
     )
@@ -166,6 +161,7 @@ def main():
                 )
                 # check file exists
                 if os.path.isfile(filename):
+                    print(f"INFO: reading '{filename}'")
                     df_day = pd.read_csv(
                         filename,
                         sep="\t",

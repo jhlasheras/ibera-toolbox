@@ -2,22 +2,13 @@ import pandas as pd
 import xarray as xr
 import numpy as np
 import matplotlib.pyplot as plt
-from visualization import create_figure_and_axes
 import matplotlib.dates as mdates
 import os
+from datetime import datetime
 
+from .visualization import create_figure_and_axes, english_month_formatter
+from ..utils.xarrayutils import crop_domain
 
-def filter_domain(dataset):
-    """
-    Filtra las observaciones dentro del dominio de lon, lat: [-22., 9.0, 25.5, 47.5]
-    """
-    lon_min, lon_max = -22, 9.0
-    lat_min, lat_max = 25.5, 47.5
-    
-    mask = (dataset.lon >= lon_min) & (dataset.lon <= lon_max) & \
-           (dataset.lat >= lat_min) & (dataset.lat <= lat_max)
-    
-    return dataset.where(mask, drop=True)
 
 def plot_yearly_cumulative_ts(path, fuentes, variable, fig_width=40, fig_height=10, font_size=10, save_fig=False):
     """
@@ -27,7 +18,7 @@ def plot_yearly_cumulative_ts(path, fuentes, variable, fig_width=40, fig_height=
 
     for fuente in fuentes:
         dataset = xr.open_dataset(f"{path}/{fuente}/n_records_{variable}_{fuente}.nc")
-        dataset = filter_domain(dataset)  # Aplicar filtro de dominio
+        dataset = crop_domain(dataset, [-22, 9.0, 25.5, 47.5])  # Aplicar filtro de dominio
 
         dataset_year = dataset.groupby('time.year')
         years = np.array(list(dataset_year.groups.keys()))
@@ -64,22 +55,28 @@ def plot_yearly_cumulative_ts(path, fuentes, variable, fig_width=40, fig_height=
     return df_combined
 
 
-def plot_monthly_obs_ts(path, fuentes, variable, fig_width=40, fig_height=10, font_size=12, save_fig=False):
+def plot_monthly_obs_ts(path_data, path_output, fuentes, variable, fig_width=40, fig_height=10, font_size=12, save_fig=False):
     """
     Genera gráficos de líneas mostrando la evolución mensual del número de observaciones.
+
+    Args:
+        path_data (str): 
     """
     decadal_data = {}
+    cmap = plt.get_cmap("tab10")
+    colors = {name: cmap(i) for i, name in enumerate(fuentes)}
 
     for fuente in fuentes:
-        dataset = xr.open_dataset(f"{path}/{fuente}/n_records_{variable}_{fuente}.nc")
-        dataset = filter_domain(dataset)  # Aplicar filtro de dominio
+        path_db_replace = path_data.replace("@bbdd@", fuente)
+        dataset = xr.open_dataset(f"{path_db_replace}n_records_{variable}_{fuente}.nc")
+        dataset = crop_domain(dataset, [-22, 9.0, 25.5, 47.5])  # Aplicar filtro de dominio
 
         time = dataset.time.values
         data = getattr(dataset, f"n_records_{variable}").sum(dim="stations").values
         years = np.array([t.astype('datetime64[Y]').astype(int) + 1970 for t in time])
         
-        mask = years >= 1990  # Filtrar datos antes de 1990
-        time, data, years = time[mask], data[mask], years[mask]
+        #mask = years >= 1990  # Filtrar datos antes de 1990
+        #time, data, years = time[mask], data[mask], years[mask]
 
         decades = (years // 10) * 10  # Agrupar en décadas
 
@@ -101,30 +98,37 @@ def plot_monthly_obs_ts(path, fuentes, variable, fig_width=40, fig_height=10, fo
 
         # Ajustar al inicio de la década si no termina en 0
         decade_start = (start_year // 10) * 10
+        decade_end = decade_start + 10
 
-        fig, axes = create_figure_and_axes(fig_width=fig_width, fig_height=fig_height, ncols=1, nrows=1, font_size=font_size)
+        fig, axes = create_figure_and_axes(
+            fig_width=fig_width,
+            fig_height=fig_height,
+            title=f"{variable} {decade_start}'s",
+            ylabel="Number of Records",
+            font_size=font_size,
+            extent=[datetime(decade_start, 1, 1), datetime(decade_end - 1, 12, 31), 0, 166000]
+        )
         ax = axes[0][0]  # Acceder al único eje
-
         for fuente, (time, data) in data_dict["fuentes"].items():
-            ax.plot(time, data, linestyle="-", marker='o', markersize=4, label=fuente)
+            ax.plot(time, data, linestyle="-", marker='o', markersize=4, color=colors[fuente], label=fuente)
 
-        # Formatear ejes
+        # additional formatting
+        ax.ticklabel_format(axis="y", style="sci", scilimits=(0, 0))
         ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 4, 7, 10]))  # Mostrar meses específicos
-        ax.xaxis.set_major_formatter(mdates.DateFormatter("%b"))  # Formato de meses
+        ax.xaxis.set_major_formatter(english_month_formatter())  # Formato de meses
         secax = ax.secondary_xaxis("bottom")  # Eje secundario con años
         secax.xaxis.set_major_locator(mdates.YearLocator())
         secax.xaxis.set_major_formatter(mdates.DateFormatter("\n%Y"))
-
-        ax.tick_params(axis="x", rotation=0, pad=5)
-        secax.tick_params(axis="x", rotation=0, pad=15)
-        ax.set_ylabel("Number of Records", fontsize=15)
-
-        ax.set_title(f"{variable} {decade_start}'s", fontsize=font_size, fontweight='bold')
-        ax.legend()
-        ax.grid(True, linestyle="--", alpha=0.6)
+        secax.tick_params(axis="x", direction="in", labelsize=font_size)
+        ax.legend(
+            loc="upper center",
+            bbox_to_anchor=(0.5, -0.15),
+            ncol=len(fuentes),
+            fontsize=font_size
+        )
 
         if save_fig:
-            filename = f"{path}timeseries/timeseries_{variable}_{decade_start}.png"
+            filename = f"{path_output}timeseries_{variable}_{decade_start}.png"
             plt.savefig(filename, dpi=400, bbox_inches='tight', facecolor='white')
 
         plt.show()

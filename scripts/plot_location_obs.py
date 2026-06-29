@@ -1,6 +1,5 @@
 import os
 import argparse
-import json
 
 import pandas as pd
 import xarray as xr
@@ -8,7 +7,8 @@ import matplotlib.pyplot as plt
 import cartopy.crs as ccrs
 
 from src.plotting.visualization import create_figure_and_axes
-from src.utils.utils import read_json
+from src.utils.utils import load_obs_config
+from src.utils.xarrayutils import crop_domain
 
 NAMEFILE_NC = "n_records_@var@_@bbdd@.nc"
 region_plot_params = {
@@ -74,14 +74,9 @@ def main():
     )
 
     args = parser.parse_args()
-    if not args.config_obs:
-        raise ValueError(
-            "Config file for observations not found. Please add the file "
-            "with the '--config_obs' argument"
-        )
 
     # obs info + subset of the reanalysis
-    data_obs = read_json(args.config_obs)
+    data_obs = load_obs_config(args.config_obs)
     if args.var in vars_surface:
         subreanalysis = "IBERA_Land"
         max_records = 31
@@ -103,7 +98,6 @@ def main():
     region_to_plot = args.region
     fig_hgt = region_plot_params[region_to_plot]["fig_hgt"]
     map_ext = region_plot_params[region_to_plot]["extent"]
-    lon_min, lon_max, lat_min, lat_max = map_ext
     size_point = region_plot_params[region_to_plot]["size_point"]
     proj_map = region_plot_params[region_to_plot]["proj"]
     show_admins = region_plot_params[region_to_plot]["admins"]
@@ -122,12 +116,8 @@ def main():
         for date in dates:
             # data filtering
             data_date = ds[var_nc].sel(time=date)
-            mask_region = (
-                (data_date.lat >= lat_min) & (data_date.lat <= lat_max) &
-                (data_date.lon >= lon_min) & (data_date.lon <= lon_max)
-            )
             try:
-                data_filter_region = data_date.where(mask_region, drop=True)
+                data_filter_region = crop_domain(data_date, map_ext)
                 data_filter = data_filter_region.where(
                     data_filter_region > 0, drop=True
                 )

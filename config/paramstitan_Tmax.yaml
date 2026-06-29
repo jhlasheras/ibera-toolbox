@@ -1,0 +1,33 @@
+plaus_range:
+  min: [233]
+  max: [333]
+buddy_check:
+  radius: [100000]
+  num_min: [7]
+  threshold: 7
+  max_elev_diff: -1
+  elev_gradient: -0.0065
+  min_std: 1.5
+  num_iterations: 2
+SCT_resistant:
+  background_elab_type: VerticalProfileTheilSen
+  num_min_outer: 7
+  num_max_outer: 100
+  inner_radius: 80000.0
+  outer_radius: 125000.0
+  num_iterations: 1
+  num_min_prof: 5
+  min_elev_diff: 50.0
+  min_horizontal_scale: 500.0
+  max_horizontal_scale: 500000.0
+  kth_closest_obs_horizontal_scale: 20
+  vertical_scale: 530.0
+  values_mina: -15.0
+  values_maxa: 15.0
+  values_minv: -0.5
+  values_maxv: 0.5
+  eps2: 0.5
+  tpos: 8
+  tneg: 8
+  debug: False
+  basic: True

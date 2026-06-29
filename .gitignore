@@ -3,3 +3,19 @@
 
 # Ignore Python cache
 **/__pycache__/
+
+# Ignore GNSS outputs
+tools/GNSS/oogetp
+tools/GNSS/ooG
+
+<<<<<<< HEAD
+experiments/
+logs/
+.vscode/launch.json
+.vscode/settings.json
+=======
+
+logs/
+
+.vscode/
+>>>>>>> origin/development

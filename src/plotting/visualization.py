@@ -2,11 +2,23 @@
 
 import json
 import matplotlib.pyplot as plt
-from matplotlib.colors import from_levels_and_colors
+from matplotlib.colors import from_levels_and_colors, to_hex
 import cartopy.crs as ccrs
 import cartopy.feature as cfeature
+from matplotlib.ticker import FuncFormatter
+import matplotlib.dates as mdates
+import cmocean
+import matplotlib.ticker as mticker
+
+from cartopy.mpl.gridliner import LONGITUDE_FORMATTER, LATITUDE_FORMATTER
+
+from src.utils.xarrayutils import mask_country
 
 INCH_TO_CM = 1. / 2.54
+MONTH_NAMES_EN= [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+]
 
 
 def create_figure_and_axes(
@@ -158,10 +170,20 @@ def format_axis(
             ax.set_ylabel(ylabel, size=font_size)
         if extent is not None:
             x_min, x_max, y_min, y_max = extent
-            ax.set_xlim(x_min, x_max)
-            ax.set_ylim(y_min, y_max)
+            if x_min is not None and x_max is not None:
+                ax.set_xlim(x_min, x_max)
+            if y_min is not None and y_max is not None:
+                ax.set_ylim(y_min, y_max)
 
     return ax
+
+
+def english_month_formatter():
+    """Descrp."""
+    def _formatter(x, pos):
+        date = mdates.num2date(x)
+        return MONTH_NAMES_EN[date.month - 1]
+    return FuncFormatter(_formatter)
 
 
 def create_colormap_from_json(file_json, name):
@@ -199,3 +221,145 @@ def load_palette_attrs_from_json(file_json, name):
     colors = [tuple(color) for color in palette["colors"]]
     extend = palette["extend"]
     return breaks, colors, extend
+
+
+def load_n_hex_colors(palette_name, n=256):
+    """
+    Returns a list of hex colours from a palette name.
+
+    Args:
+        palette_name (str): Name of the palette.
+        n (int): number of colours to discretise the palette. Default is 256.
+    """
+    if palette_name == "dense":
+        cmap = cmocean.cm.dense
+        return [to_hex(cmap(i)) for i in range(n)]
+    else:
+        raise ValueError(f"Palette '{palette_name}' not found. Try 'dense'")
+
+
+
+def plot_map(df=None, ds=None, ax=None, figsize=(8,6), title="Kriging de precipitación 24h",
+                mask_sea=True, contour=False, limits=[-10, 5, 35, 45],
+                x_var='lon', y_var='lat', varname='p24h'):
+    """
+
+    """
+    cmap, norm = create_colormap_from_json('/home/esp9013/GIT/colormaps_antonio.json', 'aplicaciones')
+
+    if ax is None:
+        fig, ax = plt.subplots(
+            figsize=figsize,
+            subplot_kw={"projection": ccrs.LambertAzimuthalEqualArea()}
+        )
+
+        plot_colorbar = True
+    else:
+        plot_colorbar = False
+
+    pc = None
+
+    if ds is not None:
+        if mask_sea:
+            ds = mask_country(ds, ('Spain', 'Portugal', 'France'))
+
+        if contour:
+            pc = ax.contourf(
+                ds[x_var], ds[y_var], ds.values,  # vmin/vmax opcionales
+                cmap=cmap, norm=norm, levels=np.append(norm.boundaries, 270),
+                transform=ccrs.PlateCarree()
+            )
+            cl = ax.contour(
+                ds[x_var], ds[y_var], ds.values,
+                levels=norm.boundaries[1:], colors='k', linewidths=0.2,
+                transform=ccrs.PlateCarree()
+            )
+            ax.clabel(cl, inline=True, fontsize=4, fmt='%d mm')
+        else:
+            pc = ax.pcolormesh(
+                ds[x_var], ds[y_var], ds.values,
+                cmap=cmap, norm=norm,
+                transform=ccrs.PlateCarree()
+            )
+
+    if df is not None:
+        pc = ax.scatter(
+            df[x_var], df[y_var], 5, c=df[varname],
+            cmap=cmap, norm=norm,
+            transform=ccrs.PlateCarree()
+        )
+
+    # Features
+    ax.coastlines(resolution="10m", linewidth=0.8)
+    ax.add_feature(cfeature.BORDERS, linewidth=0.5, linestyle=":")
+    ax.add_feature(cfeature.LAND, facecolor="lightgray", alpha=0.3)
+
+    # Gridlines (etiquetas solo en el de la izquierda para no saturar)
+    gl = ax.gridlines(draw_labels=True, dms=True, x_inline=False, y_inline=False)
+    gl.right_labels = False
+    gl.top_labels = False
+
+    # Extensión peninsular
+    ax.set_extent(limits, crs=ccrs.PlateCarree())
+
+    ax.set_title(title, fontsize=12, fontweight='bold')
+
+    if plot_colorbar:
+        # Colorbar
+        cbar = plt.colorbar(pc, ax=ax, shrink=0.7, pad=0.05)
+        cbar.set_label("Precipitación 24h (mm)")
+
+    return pc  # devuelve el mappable para colorbar externo
+
+
+
+
+def make_map(limits=[-6, 37, 31.0, 45.5], subplot_dim=None, title=None, continents=False, landres='10m',
+             fsize=12, xloc=None, yloc=None, ax=None):
+    """ Plot Basemap
+            ax, gl = make_map( limits, continents, subplot_dim, landres)
+            To plot any data over the map use when plotting  'transform=gl.crs'  """
+
+    if ax is None:
+        if subplot_dim==None:
+            ax = plt.subplot(111,projection=ccrs.Mercator())
+
+        else:
+            if type(subplot_dim)==int:
+                subplot_dim = [int(s) for s in str(subplot_dim)]
+
+            ax = plt.subplot(subplot_dim[0], subplot_dim[1], subplot_dim[2], projection=ccrs.Mercator())
+
+    ax.set_extent(limits, crs=ccrs.PlateCarree())
+
+    # configure nice plot
+    gl = ax.gridlines(crs=ccrs.PlateCarree(), draw_labels=True, linewidth=0)
+
+    gl.bottom_labels = True
+    gl.left_labels = True
+
+    if xloc:
+        gl.xlocator = mticker.FixedLocator(xloc)
+    if yloc:
+        gl.ylocator = mticker.FixedLocator(yloc)
+
+    gl.xformatter = LONGITUDE_FORMATTER
+    gl.yformatter = LATITUDE_FORMATTER
+    gl.xlabel_style = {'size': fsize}
+    gl.ylabel_style = {'size': fsize}
+
+    # Add continents and coastline as a festure
+    if continents==True:
+        land = cfeature.NaturalEarthFeature('physical', 'land', landres,
+                                            edgecolor='face',
+                                            facecolor=[0.94,0.94,0.94])#cfeature.COLORS['land'])
+        ax.add_feature(land)
+        ax.coastlines(resolution=landres)
+    else:
+        ax.coastlines('10m')
+
+    if title:
+        ax.set_title(title, fontsize=fsize, fontweight='bold')
+
+
+    return ax, gl
