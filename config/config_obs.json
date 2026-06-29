@@ -20,7 +20,9 @@
                 "format": "ascii"
             }
         },
-        "nc": "/MASIVO/pnl/REANALISIS/@subreanalysis@/summary/@bbdd@/",
+        "nc": "/lustre/utmp/pno/IBERA_Land/observations/@bbdd@/",
+        "_nc_noreste": "/MASIVO/pnl/REANALISIS/@subreanalysis@/summary/@bbdd@/",
+
         "maps": "/MASIVO/pnl/REANALISIS/@subreanalysis@/summary/@bbdd@/@region@/%Y/",
         "timeseries": "/MASIVO/pnl/REANALISIS/@subreanalysis@/summary/timeseries/"
     },

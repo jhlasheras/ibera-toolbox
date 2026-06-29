@@ -1,6 +1,7 @@
 """Module providing useful functions for python"""
 
 import json
+import yaml
 import subprocess
 import logging
 import socket
@@ -10,6 +11,19 @@ from pathlib import Path
 import pandas as pd
 import unicodedata
 import re
+
+def read_yaml(file_yaml):
+    """
+    Load data from YAML file
+
+    Args:
+        file_yaml (str): Filename of the YAML file
+
+    """
+    with open(file_yaml) as f:
+        data = yaml.safe_load(f)
+    return data
+
 
 
 def read_json(file_json):
@@ -28,7 +42,7 @@ def read_json(file_json):
 def detect_runtime_environment():
     """Return the runtime environment name based on the hostname."""
     host = socket.gethostname().lower()
-    aemet_hosts = ["lgn", "noreste"]
+    aemet_hosts = ["lgn", "noreste", "cirrus"]
 
     if any(name in host for name in aemet_hosts):
         return "aemet"
@@ -36,27 +50,43 @@ def detect_runtime_environment():
     return "ecmwf"
 
 
+def _deep_update(base, override):
+    """Recursively update nested dictionaries."""
+    for key, value in override.items():
+        if isinstance(value, dict) and isinstance(base.get(key), dict):
+            _deep_update(base[key], value)
+        else:
+            base[key] = value
+    return base
+
+
+def load_config(config_file):
+    """Load a JSON config and overlay *_ecmwf.json when running at ECMWF."""
+    config_file = Path(config_file)
+    config = read_json(config_file)
+
+    if detect_runtime_environment() != "ecmwf":
+        return config
+
+    override_file = config_file.with_name(f"{config_file.stem}_ecmwf{config_file.suffix}")
+    if not override_file.exists():
+        return config
+
+    return _deep_update(deepcopy(config), read_json(override_file))
+
+
 def load_obs_config(config_file=None):
     """Load observation config and overlay ECMWF path overrides when needed."""
     if config_file is None:
         config_file = Path(__file__).resolve().parents[2] / "config" / "config_obs.json"
-    else:
-        config_file = Path(config_file)
+    return load_config(config_file)
 
-    config_obs = read_json(config_file)
 
-    if detect_runtime_environment() != "ecmwf":
-        return config_obs
-
-    override_file = config_file.with_name(f"{config_file.stem}_ecmwf{config_file.suffix}")
-    if not override_file.exists():
-        return config_obs
-
-    override_cfg = read_json(override_file)
-    merged_cfg = deepcopy(config_obs)
-    merged_cfg.setdefault("path", {})
-    merged_cfg["path"].update(override_cfg.get("path", {}))
-    return merged_cfg
+def load_paths_config(config_file=None):
+    """Load paths config and overlay ECMWF path overrides when needed."""
+    if config_file is None:
+        config_file = Path(__file__).resolve().parents[2] / "config" / "config_paths.json"
+    return load_config(config_file)
 
 
 def exec_bash(command_line):
@@ -130,4 +160,6 @@ def normalize_names(text):
     text = re.sub(r"[^A-Z0-9 ]", "", text)
     text = re.sub(r"\s+", " ", text).strip()
     return text
+
+
 

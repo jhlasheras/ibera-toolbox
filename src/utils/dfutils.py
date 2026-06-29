@@ -1,6 +1,8 @@
 """Module providing useful functions for working with pandas.DataFrames"""
 
 import pandas as pd
+import geopandas as gpd
+from shapely.geometry import Point
 
 
 def join_date_columns(df, *columns):
@@ -88,3 +90,48 @@ def get_values_filter_dataframe(df, filter_dict, cols):
     else:
         return values
 
+
+
+def mask_country_df(df, countries=("Spain", "Portugal"), df_crs=4326,
+                    x_col="lon", y_col="lat"):
+    """
+    Filter a DataFrame of point locations, keeping only those within the
+    specified countries.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Must contain columns with coordinates (x_col, y_col).
+    countries : tuple of str
+        Names of the countries to keep (must match the 'name' field in the shapefile).
+    df_crs : int or str
+        EPSG code of the coordinate system of the DataFrame (e.g., 4326 for lon/lat).
+    x_col, y_col : str
+        Column names for coordinates in the DataFrame.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Filtered DataFrame with the same columns as the original.
+    """
+    shp_file = "/perm/esp9013/shapefiles/world-administrative-boundaries/world-administrative-boundaries.shp"
+    world = gpd.read_file(shp_file)
+
+    # Select countries of interest
+    subset = world[world["name"].isin(countries)]
+
+    # Convert df into a GeoDataFrame
+    gdf_pts = gpd.GeoDataFrame(
+        df.copy(),
+        geometry=[Point(xy) for xy in zip(df[x_col], df[y_col])],
+        crs=df_crs
+    )
+
+    # Ensure both have the same CRS
+    if subset.crs != gdf_pts.crs:
+        subset = subset.to_crs(gdf_pts.crs)
+
+    # Keep only points within the selected countries
+    mask = gdf_pts.within(subset.unary_union)
+
+    return df.loc[mask.values].copy()
